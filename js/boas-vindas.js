@@ -66,7 +66,7 @@
   }
   function instrucoes(n) {
     return '<p><b>Tudo certo, ' + esc(n) + '!</b> Veja como funciona o MecaTech LAB:</p><ol class="mta-passos">' +
-      '<li><b>Escolha um laboratório:</b> Multímetro, Circuitos ou Robótica industrial.</li>' +
+      '<li><b>Escolha um laboratório:</b> Multímetro, Circuitos, Robótica industrial, CLP ou Motor trifásico.</li>' +
       '<li><b>Desafios e modo livre:</b> cada laboratório tem desafios guiados e um modo livre para você explorar.</li>' +
       '<li><b>Ajuda:</b> nos botões <b>Dica</b> você encontra apoio quando travar. No robô, toque em <b>HABILITAR</b> antes de mover.</li></ol>' +
       '<p class="nota">Ao concluir os desafios de um laboratório, você recebe um certificado de conclusão.</p>';

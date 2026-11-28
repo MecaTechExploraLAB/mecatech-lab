@@ -20,3 +20,8 @@ laboratórios) e são enviadas à planilha do Google. Para ligar a planilha:
 3) Implantar > Nova implantação > Aplicativo da Web > Executar como: Eu > Quem tem acesso: Qualquer pessoa.
 4) Cole o endereço /exec em js/config.js (urlPlanilha). Em js/config.js também ficam exigirTudo e permitirPular.
 Certificados: cada laboratório gera um certificado de conclusão ao terminar os desafios (js/aprendizado.js).
+
+CLP E MOTOR (laboratorios/clp.html e laboratorios/motor.html)
+Bancada virtual de CLP (alimentação 220 V, fonte 24 Vcc, entradas, saídas a relé, botões NA/NF e sinaleiros) e simulador de motor
+trifásico de 12 terminais (220, 380, 440 e 760 V). Os fios são arrastáveis (js/fiacao.js); a lógica elétrica fica em js/clp-logica.js
+e js/motor-logica.js. Tudo é simulado. As ligações do motor seguem o padrão de 12 terminais; confira sempre a placa do fabricante.

@@ -8,7 +8,9 @@
     ['inicio', 'index.html', 'Início'],
     ['multimetro', 'laboratorios/multimetro.html', 'Multímetro'],
     ['circuitos', 'laboratorios/circuitos.html', 'Circuitos'],
-    ['robotica', 'laboratorios/robotica.html', 'Robótica']
+    ['robotica', 'laboratorios/robotica.html', 'Robótica'],
+    ['clp', 'laboratorios/clp.html', 'CLP'],
+    ['motor', 'laboratorios/motor.html', 'Motor']
   ];
   var current = document.body.getAttribute('data-page');
 
@@ -56,7 +58,7 @@
   nav.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
   document.addEventListener('click', function (e) { if (!header.contains(e.target)) setMenu(false); });
-  window.addEventListener('resize', function () { if (window.innerWidth > 980) setMenu(false); });
+  window.addEventListener('resize', function () { if (window.innerWidth > 1060) setMenu(false); });
 
   /* rodapé */
   var footer = el('footer', { 'class': 'mt-footer' });

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bancada virtual de CLP | MecaTech LAB</title>
+<link rel="icon" href="../imagens/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/identidade.css">
+<script src="../js/global.js" defer></script>
+<style>
+.lab-main{width:100%;max-width:1000px;margin:0 auto;padding:16px 14px 24px}
+.lab-main h1{font-size:clamp(22px,4vw,32px);margin:0 0 4px}
+.sub{color:var(--mt-mut);margin:0 0 8px}
+.chl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--mt-surf);border:1px solid var(--mt-metal);border-radius:12px;padding:10px 14px;margin-bottom:6px;font-size:14px}
+.chl-info{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1;min-width:220px}
+.chl-act{display:flex;flex-wrap:wrap;gap:6px}
+.badge.ok{background:#0b3d2a;border-color:#2ea372;color:#7ef2be}
+#hint{display:none;background:#13203F;border:1px dashed var(--mt-metal2);border-radius:12px;padding:10px 14px;margin:0 0 8px;font-size:14px;color:var(--mt-mut)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.ctl .btn.on{background:#0f5a3f;border-color:#2ee59d;color:#b6ffe0}
+#stage{display:block;width:100%;height:auto;border:1px solid var(--mt-metal);border-radius:16px;background:#0a1226}
+.diag{margin-top:12px;background:var(--mt-surf);border:1px solid var(--mt-metal);border-radius:14px;padding:12px 14px}
+.diag h2{font-size:18px;margin:0 0 8px}
+#dl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#dl li{padding:8px 12px;border-radius:10px;border:1px solid var(--mt-metal);font-size:14px;background:#0d162c}
+#dl li.ok{border-color:#2ea372;color:#bff5dd}#dl li.aviso{border-color:#b8891a;color:#ffe29a}#dl li.erro{border-color:#c0504d;color:#ffc2c0}#dl li.perigo{border-color:#ff4d4d;background:#3a1212;color:#ffd6d6;font-weight:700}#dl li.dica{color:var(--mt-mut)}
+details{background:var(--mt-surf);border:1px solid var(--mt-metal);border-radius:12px;padding:10px 14px;color:var(--mt-mut);font-size:14px;margin-top:12px}
+summary{cursor:pointer;color:var(--mt-text);font-weight:700}details p{margin:8px 0 0}details b{color:var(--mt-text)}
+</style>
+</head>
+<body data-page="clp">
+<main class="lab-main">
+<h1>Bancada virtual de CLP</h1>
+<p class="sub">Aprenda a ligar um CLP: alimentação, entradas, saídas, botões e sinaleiros. Tudo simulado, sem nenhuma tensão real.</p>
+<p id="coach" class="coach" role="status" aria-live="polite"></p>
+<div class="chl">
+  <div class="chl-info"><span class="badge" id="cBadge">Desafio 1/4</span><span id="cText"></span></div>
+  <div class="chl-act"><button class="btn sm" id="cHint" type="button">Dica</button><button class="btn sm" id="cNext" type="button">Próximo desafio</button><button class="btn sm" id="cFree" type="button">Modo livre</button><button class="btn sm" id="cCert" type="button" style="display:none">Ver meu certificado</button></div>
+</div>
+<small class="nota">Ao concluir os 4 desafios, você recebe um certificado de conclusão.</small>
+<p id="hint"></p>
+<div class="ctl">
+  <button class="btn sm" id="bRst" type="button">Reiniciar bancada</button><button class="btn sm" id="bClr" type="button">Limpar fios</button>
+  <span style="color:var(--mt-mut);font-size:13px">Arraste de um terminal a outro (ou toque em um e depois no outro). Toque num fio para apagá-lo.</span>
+</div>
+<svg id="stage" role="application" aria-label="Bancada com rede 220 V, fonte 24 Vcc, CLP, botões e sinaleiros. Arraste de um terminal a outro para criar fios."><g id="gS"></g><g id="gF"></g><g id="gW"></g><g id="gL" pointer-events="none"></g></svg>
+<section class="diag"><h2>Diagnóstico das ligações</h2><ul id="dl"></ul></section>
+<details><summary>Entenda a bancada</summary>
+<p><b>Rede 220 V:</b> fase (RL) e neutro (RN), liberados pelo disjuntor geral. Alimentam o CLP e a fonte.</p>
+<p><b>Fonte 24 Vcc:</b> transforma 220 V em 24 Vcc (+24 V e 0 V) para as entradas e para o sinaleiro de 24 V.</p>
+<p><b>Entradas (I0.0, I0.1):</b> recebem +24 V pelo contato do botão. O terminal 1M é o retorno e deve ir ao 0 V.</p>
+<p><b>Saídas (Q0.0, Q0.1):</b> são contatos de relé, isolados. O comum (1L ou 2L) recebe a tensão da carga, e o contato a entrega ao sinaleiro. O outro terminal do sinaleiro volta ao neutro ou ao 0 V.</p>
+<p><b>Botões:</b> NA (normalmente aberto, terminais 13 e 14) fecha ao pressionar. NF (normalmente fechado, terminais 11 e 12) abre ao pressionar.</p>
+<p><b>Sinaleiros:</b> SL1 é de 24 Vcc e SL2 é de 220 V. Ligar na tensão errada não acende ou queima.</p>
+<p>O programa do CLP é fixo: Q0.0 acompanha I0.0 e Q0.1 acompanha I0.1. O foco aqui é a ligação elétrica.</p></details>
+</main>
+<script src="../js/aprendizado.js"></script>
+<script src="../js/clp-logica.js"></script>
+<script src="../js/fiacao.js"></script>
+<script>
+const CL=ClpLogica,F=MTA.fmt,$=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',svg=$('stage'),gS=$('gS'),gW=$('gW'),gL=$('gL'),FONT='"Chakra Petch",Arial,sans-serif';
+const E=(t,a,p,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;(p||gS).appendChild(e);return e};
+const CH=[
+ {t:'Energize a bancada.',d:'Ligue a rede 220 V ao CLP e à fonte 24 Vcc e ligue o disjuntor geral. O CLP precisa entrar em RUN e a fonte deve acusar 24 V.',h:'Fios: RL ao borne L1 do CLP, RN ao borne N do CLP, RL ao L da fonte e RN ao N da fonte. Depois toque no disjuntor para ligá-lo.'},
+ {t:'Ligue uma entrada.',d:'Ligue o botão NA (B1) à entrada I0.0, com o retorno 1M no 0 V, e pressione o botão: o LED I0.0 deve acender.',h:'Fios: F+ ao terminal 13 do B1, terminal 14 do B1 a I0.0, e F0 (0 V) a 1M. Segure o botão para pressioná-lo.'},
+ {t:'Acenda o sinaleiro de 24 Vcc.',d:'Faça o botão B1 acender o SL1 pela saída Q0.0. O comum 1L recebe +24 V e o outro terminal do sinaleiro volta ao 0 V.',h:'Fios: F+ a 1L, Q0.0 a X1 do SL1 e X2 do SL1 a F0. Pressione o B1.'},
+ {t:'Botão NF e sinaleiro de 220 V.',d:'Ligue o botão NF (B2) em I0.1 e o SL2 (220 V) na saída Q0.1. Observe: o sinaleiro acende em repouso e apaga ao pressionar o botão.',h:'Fios: F+ ao terminal 11 do B2, terminal 12 do B2 a I0.1, RL a 2L, Q0.1 a X1 do SL2 e X2 do SL2 a RN. Segure o B2 para ver apagar.'}];
+let st=CL.novoEstado(),res=null,L,TT,fio,V={},free=false,ch=0,done=[0,0,0,0],ann=[0,0,0,0],certShown=false,trk={},prev={},lat={b1:false,b2:false};
+
+function layout(){const p=innerWidth<760;
+  return p?{p,w:420,h:940,rede:[10,20,190,150],brk:[26,46],RL:[50,142],RN:[150,142],fonte:[215,20,195,150],FL:[245,92],FN:[325,92],'F+':[245,146],F0:[325,146],
+    plc:[10,200,400,270],PL:[45,252],PN:[105,252],'1M':[205,252],I0:[285,252],I1:[365,252],'1L':[60,440],Q0:[150,440],'2L':[270,440],Q1:[360,440],
+    b1:[10,500,195,190],B1a:[55,665],B1b:[160,665],b2:[215,500,195,190],B2a:[260,665],B2b:[365,665],
+    s1:[10,710,195,200],S1a:[55,880],S1b:[160,880],s2:[215,710,195,200],S2a:[260,880],S2b:[365,880]}
+  :{p,w:940,h:640,rede:[20,30,200,160],brk:[36,56],RL:[62,152],RN:[162,152],fonte:[20,210,200,190],FL:[62,290],FN:[162,290],'F+':[62,372],F0:[162,372],
+    plc:[260,30,660,270],PL:[310,82],PN:[380,82],'1M':[540,82],I0:[630,82],I1:[720,82],'1L':[420,270],Q0:[510,270],'2L':[640,270],Q1:[740,270],
+    b1:[260,340,150,240],B1a:[290,550],B1b:[380,550],b2:[430,340,150,240],B2a:[460,550],B2b:[550,550],
+    s1:[620,340,150,240],S1a:[650,550],S1b:[740,550],s2:[790,340,130,240],S2a:[810,550],S2b:[900,550]}}
+
+function bloco(r,tit){E('rect',{x:r[0],y:r[1],width:r[2],height:r[3],rx:14,fill:'#111b2e',stroke:'#2d3a46','stroke-width':2});
+  E('text',{x:r[0]+12,y:r[1]+22,'font-size':12,'font-weight':700,fill:'#94A3B8','font-family':FONT,'letter-spacing':1,'paint-order':'stroke',stroke:'#0a1226','stroke-width':3.5,'stroke-linejoin':'round'},gL,tit)}
+function term(id,rot,lab,acima){const p=L[id];TT.push({id,x:p[0],y:p[1]});
+  E('circle',{cx:p[0],cy:p[1],r:14,fill:'#cfd6de',stroke:'#1b2128','stroke-width':2});E('circle',{cx:p[0],cy:p[1],r:6.5,fill:'#202830'});E('rect',{x:p[0]-5,y:p[1]-1.3,width:10,height:2.6,fill:'#8a949f',transform:'rotate('+(rot||35)+' '+p[0]+' '+p[1]+')'});
+  E('text',{x:p[0],y:p[1]-21,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#e8eef8','font-family':FONT,'paint-order':'stroke',stroke:'#0a1226','stroke-width':3.5,'stroke-linejoin':'round'},gL,lab)}
+function led(x,y,nome,cor){const c=E('circle',{cx:x,cy:y,r:7,fill:'#27303a',stroke:'#0b0f14','stroke-width':1.5});V['led'+nome]={c,cor};
+  E('text',{x:x+11,y:y+4,'text-anchor':'start','font-size':10,fill:'#2a323c','font-weight':700,'font-family':FONT},gS,nome);return c}
+
+function desenhar(){
+  gS.textContent='';gW.textContent='';gL.textContent='';TT=[];V={};L=layout();svg.setAttribute('viewBox','0 0 '+L.w+' '+L.h);
+  E('rect',{width:L.w,height:L.h,fill:'#0a1226'});
+  bloco(L.rede,'REDE 220 V');bloco(L.fonte,'FONTE 24 Vcc');
+  term('RL',20,'L (fase)',1);term('RN',60,'N (neutro)',1);
+  term('FL',20,'L',1);term('FN',50,'N',1);term('F+',30,'+24 V',1);term('F0',45,'0 V',1);
+  V.fled=led(L.fonte[0]+L.fonte[2]-66,L.fonte[1]+17,'24V','#2ee59d');
+  /* CLP genérico compacto */
+  const [px,py,pw,ph]=L.plc;
+  E('rect',{x:px,y:py,width:pw,height:ph,rx:12,fill:'#d4d9df',stroke:'#8c96a1','stroke-width':2});
+  E('rect',{x:px+6,y:py+6,width:pw-12,height:56,rx:8,fill:'#2a323c'});E('rect',{x:px+6,y:py+ph-62,width:pw-12,height:56,rx:8,fill:'#2a323c'});
+  E('rect',{x:px,y:py+ph/2-26,width:pw,height:5,fill:'#35d0ff',opacity:.9});
+  E('text',{x:px+pw/2,y:py+ph/2+12,'text-anchor':'middle','font-size':22,'font-weight':700,fill:'#2a323c','font-family':FONT},gS,'CLP MT-12');
+  E('text',{x:px+pw/2,y:py+ph/2+31,'text-anchor':'middle','font-size':11,fill:'#4d5966','font-family':FONT},gS,'24 Vcc · relé · 220 Vca');
+  term('PL',20,'L1',1);term('PN',60,'N',1);term('1M',40,'1M',1);term('I0',30,'I0.0',1);term('I1',70,'I0.1',1);
+  term('1L',20,'1L');term('Q0',50,'Q0.0');term('2L',35,'2L');term('Q1',65,'Q0.1');
+  led(px+46,py+ph/2-48,'RUN');led(px+130,py+ph/2-48,'ERRO');
+  led(L.I0[0],L.I0[1]+44,'I0.0');led(L.I1[0],L.I1[1]+44,'I0.1');const dq=L.p?52:56;led(L.Q0[0],L.Q0[1]-dq,'Q0.0');led(L.Q1[0],L.Q1[1]-dq,'Q0.1');
+  /* botões, sinaleiros */
+  bloco(L.b1,'B1 · BOTÃO NA');bloco(L.b2,'B2 · BOTÃO NF');bloco(L.s1,'SL1 · 24 Vcc');bloco(L.s2,'SL2 · 220 V');
+  term('B1a',20,'13');term('B1b',45,'14');term('B2a',20,'11');term('B2b',45,'12');term('S1a',20,'X1');term('S1b',45,'X2');term('S2a',20,'X1');term('S2b',45,'X2');
+  /* lâmpadas */
+  [['s1','#35e07a','l1'],['s2','#ff5a4d','l2']].forEach(([k,cor,n])=>{const r=L[k],cx=r[0]+r[2]/2,cy=r[1]+r[3]/2-10;
+    V[n+'g']=E('circle',{cx,cy,r:58,fill:cor,opacity:0},gS);E('circle',{cx,cy,r:32,fill:'#1c2733',stroke:'#4a5d70','stroke-width':3});V[n]=E('circle',{cx,cy,r:26,fill:'#2a3441'},gS);
+    V[n+'x']=E('path',{d:'M'+(cx-14)+' '+(cy-14)+'L'+(cx+14)+' '+(cy+14)+'M'+(cx+14)+' '+(cy-14)+'L'+(cx-14)+' '+(cy+14),stroke:'#ff9a52','stroke-width':5,'stroke-linecap':'round',opacity:0},gS);V[n+'c']=cor});
+  /* fios */
+  fio.setTerminals(TT);
+  /* componentes interativos (acima dos fios) */
+  const bx=L.brk[0],by=L.brk[1];
+  V.brkBody=E('rect',{x:bx,y:by,width:150,height:40,rx:8,fill:'#1c2733',stroke:'#4a5d70','stroke-width':2,style:'cursor:pointer'},gW);
+  V.brkLev=E('rect',{x:bx+6,y:by+6,width:60,height:28,rx:6,fill:'#c0504d',style:'cursor:pointer'},gW);
+  V.brkTxt=E('text',{x:bx+110,y:by+25,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#e8eef8','font-family':FONT,'pointer-events':'none'},gW,'DESLIGADO');
+  [['b1','#35d0ff'],['b2','#ff6a00']].forEach(([k,cor])=>{const r=L[k],cx=r[0]+r[2]/2,cy=r[1]+r[3]/2-14;
+    E('circle',{cx,cy,r:40,fill:'#0e1624',stroke:'#2d3a46','stroke-width':3},gW);
+    V[k+'cap']=E('circle',{cx,cy,r:32,fill:cor,stroke:'#0b0f14','stroke-width':3,style:'cursor:pointer;touch-action:none'},gW);V[k+'cx']=cx;V[k+'cy']=cy;
+    E('text',{x:cx,y:cy+5,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#04141a','font-family':FONT,'pointer-events':'none'},gW,k==='b1'?'NA':'NF');
+    const tx=cx,ty=r[1]+r[3]-50;V[k+'lk']=E('rect',{x:tx-34,y:ty-14,width:68,height:26,rx:13,fill:'#1c2733',stroke:'#4a5d70','stroke-width':2,style:'cursor:pointer'},gW);
+    V[k+'lkt']=E('text',{x:tx,y:ty+4,'text-anchor':'middle','font-size':11,fill:'#c7d0da','font-family':FONT,'pointer-events':'none'},gW,'travar');
+    const ap=()=>{st[k]=true;recalc()},so=()=>{st[k]=lat[k];recalc()};
+    V[k+'cap'].addEventListener('pointerdown',e=>{e.preventDefault();ap()});['pointerup','pointerleave','pointercancel'].forEach(t=>V[k+'cap'].addEventListener(t,so));
+    V[k+'lk'].addEventListener('pointerdown',e=>{e.preventDefault();lat[k]=!lat[k];st[k]=lat[k];recalc()})});
+  [V.brkBody,V.brkLev].forEach(x=>x.addEventListener('pointerdown',e=>{e.preventDefault();if(st.desarmou){coach(F('{n}, o disjuntor desarmou. Corrija a ligação e toque em Reiniciar bancada.'));return}st.disj=!st.disj;recalc()}));
+  pintar();
+}
+
+function pintar(){
+  if(!res)return;const on=(k,c)=>{const l=V['led'+k];if(l)l.c.setAttribute('fill',c?l.cor:'#27303a')};
+  on('RUN',res.clp.run);on('ERRO',res.clp.danificado);on('I0.0',res.entradas[0]);on('I0.1',res.entradas[1]);on('Q0.0',res.saidas[0]);on('Q0.1',res.saidas[1]);on('24V',res.fonte.ligada);
+  V.ledRUN.cor='#2ee59d';V.ledERRO.cor='#ff4d4d';V['ledI0.0'].cor=V['ledI0.1'].cor='#2ee59d';V['ledQ0.0'].cor=V['ledQ0.1'].cor='#ffb020';
+  [['l1',0],['l2',1]].forEach(([n,i])=>{const l=res.lamp[i];V[n].setAttribute('fill',l.acesa?V[n+'c']:l.queimada?'#111':'#2a3441');V[n+'g'].setAttribute('opacity',l.acesa?.75:0);V[n+'x'].setAttribute('opacity',l.queimada?1:0)});
+  V.brkLev.setAttribute('fill',st.desarmou?'#ff4d4d':st.disj?'#2ea372':'#c0504d');V.brkLev.setAttribute('x',L.brk[0]+(st.disj&&!st.desarmou?84:6));
+  V.brkTxt.textContent=st.desarmou?'DESARMOU':st.disj?'LIGADO':'DESLIGADO';V.brkTxt.setAttribute('x',L.brk[0]+(st.disj&&!st.desarmou?45:110));
+  ['b1','b2'].forEach(k=>{V[k+'cap'].setAttribute('cy',V[k+'cy']+(st[k]?5:0));V[k+'lk'].setAttribute('fill',lat[k]?'#0f5a3f':'#1c2733');V[k+'lkt'].textContent=lat[k]?'travado':'travar'});
+}
+
+const NIV={ok:'✓',aviso:'⚠',erro:'✖',perigo:'⛔',dica:'ℹ'};
+function recalc(){
+  res=CL.avaliar(fio.wires,st);const dg=CL.diagnosticar(fio.wires,st,res);
+  $('dl').innerHTML=dg.map(x=>'<li class="'+x.nivel+'">'+NIV[x.nivel]+' '+x.texto+'</li>').join('');
+  if(st.desarmou&&!prev.d)coach(F('Calma, {n}: o disjuntor desarmou por causa de uma ligação errada. É assim que a proteção evita acidentes. Corrija e toque em Reiniciar bancada.'));
+  if(st.clpDanificado&&!prev.c)coach(F('Ops, {n}: 220 V entrou em uma entrada de 24 Vcc e o CLP foi danificado. Na prática, confira sempre a tensão antes de ligar. Toque em Reiniciar bancada.'));
+  if(st.l1Queimada&&!prev.l)coach(F('{n}, o sinaleiro de 24 Vcc queimou ao receber 220 V. Confira a tensão da carga antes de energizar.'));
+  if(st.fonteProt&&!prev.f)coach(F('{n}, +24 V e 0 V ficaram em curto e a proteção da fonte atuou.'));
+  prev={d:st.desarmou,c:st.clpDanificado,l:st.l1Queimada,f:st.fonteProt};
+  if(res.entradas[0])trk.i0=1;if(res.lamp[0].acesa)trk.l1=1;if(res.lamp[1].acesa&&!st.b2)trk.nf=1;if(trk.nf&&st.b2&&!res.lamp[1].acesa&&!res.entradas[1])trk.nfo=1;
+  pintar();challenge();
+}
+function challenge(){
+  const c=CH[ch];
+  if(!free&&!done[ch]){const ok=[res.clp.run&&res.fonte.ligada,trk.i0,trk.l1,trk.nfo][ch];if(ok)done[ch]=1}
+  $('cBadge').textContent=free?'Modo livre':'Desafio '+(ch+1)+'/4'+(done[ch]?' ✓':'');$('cBadge').className='badge'+(free||done[ch]?' ok':'');
+  $('cText').textContent=free?'Monte do seu jeito: ligue o que quiser e leia o diagnóstico.':c.t+' '+c.d;
+  $('cNext').style.display=free?'none':'';$('cHint').style.display=free?'none':'';$('cFree').textContent=free?'Voltar aos desafios':'Modo livre';
+  $('hint').textContent=c.h;
+  if(!free&&done[ch]&&!ann[ch]){ann[ch]=1;coach(F('Muito bem, {n}! Desafio '+(ch+1)+' concluído.'))}
+  const todos=done.every(Boolean);$('cCert').style.display=todos?'':'none';if(todos&&!certShown&&!free){certShown=true;showCert()}
+}
+function coach(t){$('coach').textContent=t}
+function showCert(){MTA.certificado({titulo:'Bancada Virtual de CLP',texto:'concluiu os 4 desafios da bancada de CLP: alimentação, entrada de 24 Vcc, saída com sinaleiro e botão NF com carga de 220 V.'})}
+function reiniciar(){st=CL.novoEstado();lat={b1:false,b2:false};prev={};trk={};recalc();coach(F('{n}, bancada reiniciada. Os fios continuam no lugar: confira o disjuntor.'))}
+function pickChallenge(i){ch=i;trk={};$('hint').style.display='none';recalc();coach(F('{n}, próxima etapa: '+CH[i].t))}
+
+fio=new Fiacao(svg,{layer:$('gF'),onChange:()=>{if(res)recalc()},max:30});
+$('bRst').onclick=reiniciar;$('bClr').onclick=()=>fio.clear();
+$('cHint').onclick=()=>{const h=$('hint');h.style.display=h.style.display==='block'?'none':'block'};
+$('cNext').onclick=()=>pickChallenge((ch+1)%4);$('cFree').onclick=()=>{free=!free;$('hint').style.display='none';recalc();coach(free?F('{n}, modo livre ativado. Monte do seu jeito.'):F('{n}, de volta aos desafios.'))};
+$('cCert').onclick=showCert;
+let ultimaLarg=innerWidth<760;addEventListener('resize',()=>{const p=innerWidth<760;if(p!==ultimaLarg){ultimaLarg=p;desenhar();recalc()}});
+desenhar();res=CL.avaliar(fio.wires,st);recalc();coach(F('{n}, siga os desafios abaixo ou use o modo livre. Comece energizando a bancada.'));
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f125d56c27d24f99a3ac41567d6e7537"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
