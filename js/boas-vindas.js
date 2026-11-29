@@ -14,7 +14,7 @@
   var ADM = '**rudson';
   try { if (/[?&]adm=off\b/.test(location.search)) localStorage.removeItem('mt_adm'); } catch (e) {}
   function ehAdm() { try { return localStorage.getItem('mt_adm') === '1'; } catch (e) { return false; } }
-  function entrarAdm() { try { localStorage.setItem('mt_adm', '1'); } catch (e) {} MTA.salvar({ nome: 'Rudson', sobrenome: '', idade: '', cidade: '', estado: '', adm: 1, ts: new Date().toISOString() }); saudar(); }
+  function entrarAdm() { try { localStorage.setItem('mt_adm', '1'); } catch (e) {} MTA.salvar({ nome: 'MecaTech', sobrenome: '', idade: '', cidade: '', estado: '', adm: 1, ts: new Date().toISOString() }); saudar(); }
   var pulou = false; try { pulou = sessionStorage.getItem('mt_pulou') === '1'; } catch (e) {}
   if (ehAdm()) { if (!MTA.dados()) entrarAdm(); else saudar(); return; }
   if (MTA.dados()) { saudar(); return; }
