@@ -166,7 +166,7 @@
     el.innerHTML = '<canvas id="cor-cv" aria-label="Corredor 3D"></canvas>' +
       '<div id="cor-top"><div class="cor-id"><i></i><span class="cor-nm"></span></div>' +
       '<div class="cor-dir"><button id="cor-som" type="button" class="cor-bt cor-ic" aria-label="Ligar o som" aria-pressed="false">🔇</button><button id="cor-lista" type="button" class="cor-bt"><span class="cor-l1">Ver lista de laboratórios</span><span class="cor-l2">☰ Lista</span></button></div></div>' +
-      '<div id="cor-missao" title="Missão: conhecer as 5 salas">★ <b>0</b>/5 salas</div><div id="cor-guia" hidden><i></i><div><b>MECA</b><span></span></div></div>' +
+      '<div id="cor-missao" title="Missão: conhecer as 5 salas">★ <b>0</b>/5 salas</div><div id="cor-guia" hidden><svg class="cor-av" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="avg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a4a7a"/><stop offset="1" stop-color="#0b1633"/></linearGradient><linearGradient id="avv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00d4ff"/><stop offset="1" stop-color="#7a5cff"/></linearGradient></defs><line x1="32" y1="3" x2="32" y2="12" stroke="#7fe9ff" stroke-width="2"/><circle class="av-led" cx="32" cy="4" r="3.2" fill="#00d4ff"/><rect x="5" y="26" width="6" height="16" rx="3" fill="#0e2a52" stroke="#00d4ff" stroke-width="1.5"/><rect x="53" y="26" width="6" height="16" rx="3" fill="#0e2a52" stroke="#00d4ff" stroke-width="1.5"/><path d="M14 14h36a6 6 0 0 1 6 6v26a10 10 0 0 1-10 10H18A10 10 0 0 1 8 46V20a6 6 0 0 1 6-6z" fill="url(#avg)" stroke="#00d4ff" stroke-width="2"/><rect x="14" y="23" width="36" height="17" rx="8.5" fill="#050b1c" stroke="url(#avv)" stroke-width="1.6"/><ellipse class="av-olho" cx="25" cy="31.5" rx="4.2" ry="4.6" fill="#00e5ff"/><ellipse class="av-olho" cx="39" cy="31.5" rx="4.2" ry="4.6" fill="#00e5ff"/><g class="av-boca" fill="#00d4ff"><rect x="21" y="46" width="3" height="5" rx="1.5"/><rect x="26" y="44" width="3" height="9" rx="1.5"/><rect x="31" y="45" width="3" height="7" rx="1.5"/><rect x="36" y="44" width="3" height="9" rx="1.5"/><rect x="41" y="46" width="3" height="5" rx="1.5"/></g><path d="M16 17h14" stroke="#ffffff55" stroke-width="2" stroke-linecap="round"/></svg><div><b>MECA</b><span></span></div></div>' +
       '<div id="cor-ajuda"><p><b>Andar:</b> setas ou W A S D</p><p><b>Olhar:</b> arraste o mouse</p><p><b>Entrar:</b> tecla E ou o botão que aparece perto da porta</p></div>' +
       '<div id="cor-dica"></div>' +
       '<div id="cor-pad" aria-hidden="true"><i></i></div>' +
@@ -307,7 +307,7 @@
 
     /* câmera dentro da cena, para o drone-guia acompanhar a tela */
     S.add(cam);
-    var drone = new T.Group(); cam.add(drone);
+    var drone = new T.Group(); cam.add(drone); drone.visible = false;
     var orbe = new T.Mesh(new T.SphereGeometry(0.075, 16, 12), new T.MeshBasicMaterial({ color: 0x00d4ff })); drone.add(orbe);
     var anel = new T.Mesh(new T.TorusGeometry(0.12, 0.012, 8, 28), new T.MeshBasicMaterial({ color: 0xbff3ff })); anel.rotation.x = 1.2; drone.add(anel);
     var halo = new T.Mesh(new T.SphereGeometry(0.115, 14, 10), new T.MeshBasicMaterial({ color: 0x00d4ff, transparent: true, opacity: 0.18 })); drone.add(halo);
@@ -332,9 +332,10 @@
       var m = fila.shift(); if (!m) { falando = false; atualFixa = false; guia.hidden = true; return; }
       falando = true; atualFixa = !!m[2]; guia.hidden = false; var sp = guia.querySelector('span'), i = 0; sp.textContent = '';
       if (reduz) { sp.textContent = m[0]; } else {
-        digita = setInterval(function () { i += 2; sp.textContent = m[0].slice(0, i); if (i % 6 === 0) tocar('fala'); if (i >= m[0].length) { sp.textContent = m[0]; clearInterval(digita); digita = null; } }, 24);
+        digita = setInterval(function () { i += 4; sp.textContent = m[0].slice(0, i); if (i % 8 === 0) tocar('fala'); if (i >= m[0].length) { sp.textContent = m[0]; clearInterval(digita); digita = null; } }, 22);
       }
-      temp = setTimeout(prox, m[1] + (reduz ? 0 : m[0].length * 12));
+      guia.classList.toggle('fala', true); setTimeout(function () { guia.classList.remove('fala'); }, Math.min(2200, m[0].length * 14));
+      temp = setTimeout(prox, m[1] + (reduz ? 0 : m[0].length * 6));
     }
     /* mensagem nova substitui a anterior (sem fila acumulada), exceto as marcadas como fixas (apresentação e parabéns) */
     function dizer(txt, ms, fixa) {
@@ -508,6 +509,7 @@
       var fovAlvo = 68 + mov * 3.5 - (perto ? 5 : 0); fov += (fovAlvo - fov) * Math.min(1, dt * 5);
       if (Math.abs(cam.fov - fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); }
       cam.position.set(P.x, 1.65 + Math.sin(fase) * 0.035 * mov, P.z); cam.rotation.set(P.pit, P.yaw, roll + Math.cos(fase * 0.5) * 0.004 * mov, 'YXZ');
+      if (!indo && !pausa) itens.forEach(function (d) { var ch = d.sala || d.tipo; if (d.tipo === 'saida' || ditas[ch] || Math.abs(d.z - P.z) > 4 || (d.lado < 0 && P.x > 0.6) || (d.lado > 0 && P.x < -0.6)) return; ditas[ch] = 1; dizer(DICAS[ch] || '', 2800); });
       var pr = (indo || pausa) ? null : perto_();
       if (pr !== perto) {
         perto = pr; dwell = 0;

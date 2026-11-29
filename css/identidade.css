@@ -172,3 +172,15 @@ a.card:hover{border-color:var(--mt-blue);transform:translateY(-2px)}
 #cor.cor-toque #cor-guia b{display:inline;margin:0 6px 0 0}
 #cor.cor-toque #cor-guia>div{display:block}
 #cor.cor-toque #cor-top{padding:8px 10px}
+
+/* avatar do guia MECA */
+#cor-guia .cor-av{display:block;flex:none;width:54px;height:54px;filter:drop-shadow(0 0 8px #00d4ff99);animation:av-flut 2.6s ease-in-out infinite}
+@keyframes av-flut{50%{transform:translateY(-3px)}}
+.av-led{animation:av-led 1.2s ease-in-out infinite}@keyframes av-led{50%{opacity:.25}}
+.av-olho{transform-box:fill-box;transform-origin:center;animation:av-pisca 4.5s infinite}@keyframes av-pisca{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.av-boca rect{transform-box:fill-box;transform-origin:center}
+#cor-guia.fala .av-boca rect{animation:av-fala .28s ease-in-out infinite alternate}
+#cor-guia.fala .av-boca rect:nth-child(2n){animation-delay:.1s}
+@keyframes av-fala{from{transform:scaleY(.35)}to{transform:scaleY(1.2)}}
+#cor-guia{align-items:center}
+#cor.cor-toque #cor-guia .cor-av{width:42px;height:42px}
