@@ -4,7 +4,11 @@
   'use strict';
   var MTA = window.MTA, C = window.MT_CONFIG || {};
   if (!MTA) return;
-  function saudar() { var n = MTA.nome(), el = document.getElementById('saud'); if (el && n) { el.textContent = 'Seja bem-vindo, ' + n + '.'; el.hidden = false; } }
+  function saudar() { var n = MTA.nome(), d = MTA.dados() || {}, el = document.getElementById('saud'); if (el && n) { el.textContent = 'Seja bem-vind' + (d.genero === 'f' ? 'a' : d.genero === 'm' ? 'o' : 'o(a)') + ', ' + n + '.'; el.hidden = false; } ligarCorredor(); }
+  function ligarCorredor() {
+    var b = document.getElementById('btn-corredor'); if (!b || !window.MTCorredor) return;
+    b.hidden = false; b.onclick = function () { var d = MTA.dados() || {}; window.MTCorredor.abrir({ nome: d.nome, genero: d.genero }); };
+  }
   var pulou = false; try { pulou = sessionStorage.getItem('mt_pulou') === '1'; } catch (e) {}
   if (MTA.dados()) { saudar(); return; }
   if (pulou) return;
@@ -36,7 +40,7 @@
   document.body.appendChild(ov); ov.classList.add('on'); document.body.style.overflow = 'hidden';
   var $ = function (i) { return document.getElementById(i); };
   var chat = $('bv-chat'), f = $('bv-f'), inp = $('bv-in'), uf = $('bv-uf'), env = $('bv-env'), pularBt = $('bv-pular'), okBt = $('bv-ok');
-  uf.innerHTML = '<option value="">Selecione o estado</option>' + Object.keys(UFS).map(function (k) { return '<option value="' + k + '">' + UFS[k] + ' (' + k + ')</option>'; }).join('');
+  var UFOPT = '<option value="">Selecione o estado</option>' + Object.keys(UFS).map(function (k) { return '<option value="' + k + '">' + UFS[k] + ' (' + k + ')</option>'; }).join('');
   function fechar() { ov.classList.remove('on'); document.body.style.overflow = ''; }
   if ($('bv-sair')) $('bv-sair').onclick = function () { try { sessionStorage.setItem('mt_pulou', '1'); } catch (e) {} fechar(); };
 
@@ -49,7 +53,8 @@
   function perguntar(texto, op) {
     return ia(texto).then(function () {
       return new Promise(function (res) {
-        var ehUf = op.tipo === 'uf';
+        var ehUf = op.tipo === 'uf' || op.tipo === 'genero';
+        if (op.tipo === 'genero') uf.innerHTML = '<option value="">Selecione</option><option value="m">Masculino</option><option value="f">Feminino</option>'; else if (op.tipo === 'uf') uf.innerHTML = UFOPT;
         inp.hidden = ehUf; uf.hidden = !ehUf; inp.value = ''; uf.value = ''; inp.placeholder = op.ph || ''; inp.inputMode = op.tipo === 'numero' ? 'numeric' : 'text';
         inp.disabled = false; env.disabled = false;
         pularBt.style.display = (op.pular && !C.exigirTudo) ? 'block' : 'none';
@@ -57,7 +62,7 @@
         function limparUi() { f.removeEventListener('submit', enviarFn); pularBt.onclick = null; inp.disabled = true; env.disabled = true; pularBt.style.display = 'none'; }
         function enviarFn(e) {
           e.preventDefault(); var v;
-          if (ehUf) { v = uf.value; if (!v) { bolha('ia', 'Escolha o seu estado na lista.'); return; } }
+          if (ehUf) { v = uf.value; if (!v) { bolha('ia', 'Escolha uma opção da lista.'); return; } }
           else { v = op.fmt ? op.fmt(inp.value) : bonito(inp.value); if (!op.valida(v)) { bolha('ia', op.erro); return; } }
           limparUi(); bolha('eu', esc(ehUf ? uf.options[uf.selectedIndex].text : v)); res(v);
         }
@@ -77,24 +82,30 @@
   var idadeOk = function (v) { return /^\d{1,2}$/.test(v) && +v >= 5 && +v <= 99; };
 
   (async function () {
-    await ia('Olá! Seja bem-vindo ao <b>MecaTech LAB</b>.');
-    await ia('Para deixar sua experiência personalizada e conhecer de onde vem o nosso público, preciso de algumas informações.');
-    var nome = await perguntar('Como posso chamar você?', { ph: 'Seu nome', valida: function (v) { return NOME.test(v); }, erro: 'Pode digitar só o seu nome, usando letras?' });
+    await ia('Olá! Seja bem-vindo ao <b>MecaTech LAB</b>. Para personalizar a sua experiência, preciso de algumas informações.');
+    var nomeCompleto = await perguntar('Como posso chamar você? Pode digitar nome e sobrenome.', { ph: 'Nome e sobrenome', valida: function (v) { return NOME.test(v); }, erro: 'Pode digitar o seu nome, usando letras?' });
+    var partes = nomeCompleto.split(' '), nome = partes[0], sobrenome = partes.slice(1).join(' ');
     await ia('Prazer, <b>' + esc(nome) + '</b>!');
+    var generoV = await perguntar('Para eu te tratar do jeito certo: você é do sexo masculino ou feminino?', { tipo: 'genero', pular: true });
+    var genero = generoV === 'm' || generoV === 'f' ? generoV : '';
     var idadeTxt = await perguntar('Quantos anos você tem?', { ph: 'Sua idade', pular: true, fmt: idadeFmt, valida: idadeOk, erro: 'Pode digitar só o número da sua idade?' });
-    var idade = idadeTxt === null ? null : +idadeTxt, sobrenome = null, cidade = null, estado = null;
+    var idade = idadeTxt === null ? null : +idadeTxt, cidade = null, estado = null;
     if (idade !== null && idade >= 18) {
-      sobrenome = await perguntar('E qual é o seu sobrenome? Ele aparece no seu certificado.', { ph: 'Seu sobrenome', pular: true, valida: function (v) { return NOME.test(v); }, erro: 'Pode digitar o seu sobrenome, usando letras?' });
       cidade = await perguntar('De qual cidade você fala?', { ph: 'Sua cidade', pular: true, valida: function (v) { return CIDADE.test(v); }, erro: 'Pode digitar o nome da sua cidade, usando letras?' });
       estado = await perguntar('E em qual estado?', { tipo: 'uf', pular: true });
-    } else if (idade !== null) await ia('Tudo bem, ' + esc(nome) + '! Por aqui eu registro apenas o seu nome e a idade.');
-    else await ia('Sem problemas, ' + esc(nome) + '! Vou registrar apenas o seu nome.');
+    } else {
+      sobrenome = ''; /* menores de 18 ou idade não informada: só o primeiro nome */
+      await ia(idade !== null ? 'Tudo bem, ' + esc(nome) + '! Por aqui eu registro apenas o seu primeiro nome e a idade.' : 'Sem problemas, ' + esc(nome) + '! Vou registrar apenas o seu primeiro nome.');
+    }
     var dados = { nome: nome, sobrenome: sobrenome || '', idade: idade === null ? '' : idade, cidade: cidade || '', estado: estado || '' };
-    MTA.salvar({ nome: dados.nome, sobrenome: dados.sobrenome, idade: dados.idade, cidade: dados.cidade, estado: dados.estado, ts: new Date().toISOString() });
+    MTA.salvar({ genero: genero, nome: dados.nome, sobrenome: dados.sobrenome, idade: dados.idade, cidade: dados.cidade, estado: dados.estado, ts: new Date().toISOString() });
     enviar({ nome: dados.nome, sobrenome: dados.sobrenome, idade: dados.idade, cidade: dados.cidade, estado: dados.estado, dataHora: agoraSP() });
     await ia('Pronto, ' + esc(nome) + '. Suas respostas foram registradas.');
     await ia(instrucoes(nome));
     f.style.display = 'none'; okBt.style.display = 'block'; okBt.focus();
-    okBt.onclick = function () { fechar(); saudar(); window.scrollTo(0, 0); };
+    okBt.onclick = function () {
+      fechar(); saudar(); window.scrollTo(0, 0);
+      if (window.MTCorredor) window.MTCorredor.abrir({ nome: nome, genero: genero });
+    };
   })();
 })();
