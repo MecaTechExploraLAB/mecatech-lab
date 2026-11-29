@@ -35,7 +35,7 @@
     '<form id="bv-f" novalidate><input id="bv-in" type="text" maxlength="60" autocomplete="off" aria-label="Sua resposta" disabled><select id="bv-uf" aria-label="Estado" hidden></select>' +
     '<button class="btn btn-primary" id="bv-env" type="submit" disabled>Enviar</button></form>' +
     '<button class="btn" id="bv-pular" type="button">Prefiro não informar</button><button class="btn btn-primary" id="bv-ok" type="button">OK, entendi</button>' +
-    '<p class="bv-priv">A cada entrada, suas respostas são registradas, com data e hora, para personalizar a experiência e conhecer o público do MecaTech LAB.' +
+    '<p class="bv-priv">A cada entrada, suas respostas são registradas, com data e hora, para personalizar a experiência e conhecer o público do MecaTech LAB. <a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a>.' +
     (C.permitirPular !== false ? ' <button id="bv-sair" type="button">Prefiro não me identificar</button>' : '') + '</p></div>';
   document.body.appendChild(ov); ov.classList.add('on'); document.body.style.overflow = 'hidden';
   var $ = function (i) { return document.getElementById(i); };
@@ -82,7 +82,7 @@
   var idadeOk = function (v) { return /^\d{1,2}$/.test(v) && +v >= 5 && +v <= 99; };
 
   (async function () {
-    await ia('Olá! Seja bem-vindo ao <b>MecaTech LAB</b>. Para personalizar a sua experiência, preciso de algumas informações.');
+    await ia(/[?&]conv=1/.test(location.search) ? 'Olá! Um amigo convidou você para conhecer o <b>MecaTech LAB</b>, laboratórios virtuais gratuitos. Para personalizar a sua experiência, preciso de algumas informações.' : 'Olá! Seja bem-vindo ao <b>MecaTech LAB</b>. Para personalizar a sua experiência, preciso de algumas informações.');
     var nomeCompleto = await perguntar('Como posso chamar você? Pode digitar nome e sobrenome.', { ph: 'Nome e sobrenome', valida: function (v) { return NOME.test(v); }, erro: 'Pode digitar o seu nome, usando letras?' });
     var partes = nomeCompleto.split(' '), nome = partes[0], sobrenome = partes.slice(1).join(' ');
     await ia('Prazer, <b>' + esc(nome) + '</b>!');

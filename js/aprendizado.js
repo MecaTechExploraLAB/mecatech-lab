@@ -12,8 +12,9 @@
   /* compartilhar: abre o menu do celular (WhatsApp, etc.); no computador, abre o WhatsApp Web */
   MTA.compartilhar = function (texto) {
     var t = texto || 'Laboratórios virtuais gratuitos de eletrônica e robótica, direto no navegador. Teste você também:';
-    if (navigator.share) { navigator.share({ title: 'MecaTech LAB', text: t, url: RAIZ }).catch(function () {}); return; }
-    window.open('https://wa.me/?text=' + encodeURIComponent(t + ' ' + RAIZ), '_blank', 'noopener');
+    var link = RAIZ + '?conv=1';
+    if (navigator.share) { navigator.share({ title: 'MecaTech LAB', text: t, url: link }).catch(function () {}); return; }
+    window.open('https://wa.me/?text=' + encodeURIComponent(t + ' ' + link), '_blank', 'noopener');
   };
   document.addEventListener('DOMContentLoaded', function () { var b = document.getElementById('btn-share'); if (b) b.onclick = function () { MTA.compartilhar(); }; });
   MTA.nome = function () { var d = ler(); return (d && d.nome) || ''; };

@@ -53,8 +53,8 @@
     function cil(p, r, h, c, x, y, z, rx, rz) { var m = new T.Mesh(new T.CylinderGeometry(r, r, h, 20), L(c)); m.position.set(x, y, z); m.rotation.x = rx || 0; m.rotation.z = rz || 0; p.add(m); return m; }
     var escuro = d.sala === 'tcc';
     var R = new T.Group(); R.position.set(0, 0, -0.12); g.add(R);
-    var caixa = new T.Mesh(new T.BoxGeometry(3.0, 3.1, 3.8), new T.MeshLambertMaterial({ color: escuro ? 0x3a2f12 : 0x9fb2d0, emissive: escuro ? 0x2a1f06 : 0x1a2338, side: T.BackSide })); caixa.position.set(0, 1.55, -1.9); R.add(caixa);
-    var chao = new T.Mesh(new T.PlaneGeometry(3.0, 3.8), L(escuro ? 0x1c1608 : 0x8294b4)); chao.rotation.x = -Math.PI / 2; chao.position.set(0, 0.01, -1.9); R.add(chao);
+    var caixa = new T.Mesh(new T.BoxGeometry(3.0, 3.1, 3.8), new T.MeshLambertMaterial({ color: escuro ? 0x3a2f12 : 0x3e4f74, emissive: escuro ? 0x2a1f06 : 0x0a1228, side: T.BackSide })); caixa.position.set(0, 1.55, -1.9); R.add(caixa);
+    var chao = new T.Mesh(new T.PlaneGeometry(3.0, 3.8), L(escuro ? 0x1c1608 : 0x3b4868)); chao.rotation.x = -Math.PI / 2; chao.position.set(0, 0.01, -1.9); R.add(chao);
     var luz = new T.Mesh(new T.PlaneGeometry(1.8, 2.4), new T.MeshBasicMaterial({ color: escuro ? 0xffe9a0 : 0xffffff })); luz.rotation.x = Math.PI / 2; luz.position.set(0, 3.07, -1.9); R.add(luz);
     var on = new T.MeshBasicMaterial({ color: 0x3dff6a }), off = new T.MeshBasicMaterial({ color: 0x1b3a26 });
     if (d.sala === 'robotica') {
@@ -188,7 +188,7 @@
     var cam = new T.PerspectiveCamera(68, 1, 0.1, 60);
     function tam() { var w = el.clientWidth || innerWidth, h = el.clientHeight || innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (typeof posDrone === 'function' && drone) posDrone(); }
 
-    S.add(new T.HemisphereLight(0xdfe9ff, 0x4a5878, 1.45));
+    S.add(new T.HemisphereLight(0xbfd2ff, 0x1f2a46, 1.05));
     [-5, -13, -21, -29].forEach(function (z) { var p = new T.PointLight(0xcfe3ff, 0.8, 16); p.position.set(0, H - 0.6, z); S.add(p); });
 
     var brilho = []; /* objetos que também aparecem refletidos no piso */
@@ -364,6 +364,7 @@
     function salvaSelos() { try { sessionStorage.setItem('mt_selos', JSON.stringify(selos)); } catch (e) {} }
     function ganhaSelo(d) {
       selos.push(d.sala); salvaSelos(); pintaMissao(); tocar('acorde');
+      if (selos.length >= 5) { try { localStorage.setItem('mt_selo_ok', '1'); if (window.mtChip) window.mtChip(); } catch (e) {} }
       if (selos.length >= 5) {
         dizer('Parabéns! Você conheceu as 5 salas e ganhou o Selo de Explorador.', 5000, true);
         var jaDeu = false; try { jaDeu = sessionStorage.getItem('mt_selo_cert') === '1'; sessionStorage.setItem('mt_selo_cert', '1'); } catch (e) {}
@@ -371,7 +372,8 @@
       } else fila.push(['Sala conhecida: ' + d.n + '! ' + selos.length + ' de 5.', 1800, true]); if (!falando) prox();
     }
     pintaMissao();
-    dizer('Oi, ' + (nome || 'visitante') + '! Eu sou o MECA, o seu guia. Ande pelo corredor e chegue perto das portas.', 3500, true);
+    var conv = /[?&]conv=1/.test(location.search);
+    dizer((conv ? 'Que bom que você veio pelo convite, ' : 'Oi, ') + (nome || 'visitante') + '! Eu sou o MECA, o seu guia. Ande pelo corredor e chegue perto das portas.', 3500, true);
     if (selos.length > 0 && selos.length < 5) dizer('Você já conheceu ' + selos.length + ' de 5 salas. Faltam ' + (5 - selos.length) + '.', 3000, true);
 
     /* jogador */

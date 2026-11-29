@@ -31,6 +31,7 @@ function doPost(e) {
     sh.getRange(linha, 1, 1, 6).setNumberFormat('@');   /* texto: nunca interpretado como fórmula */
     sh.getRange(linha, 3).setNumberFormat('0');          /* a idade fica como número, para médias */
     sh.getRange(linha, 1, 1, 6).setValues([[nome, sobrenome, idade, cidade, estado, dataHora]]);
+    try { CacheService.getScriptCache().remove('total'); } catch (x) {}
     return resp({ ok: true });
   } catch (err) {
     return resp({ ok: false });
@@ -39,6 +40,17 @@ function doPost(e) {
   }
 }
 
-function doGet() { return resp({ ok: true, servico: 'registro de boas-vindas' }); }
+/* doGet: sem parâmetros só confirma que está no ar; ?acao=contagem devolve o total de entradas (guardado 5 min em cache) */
+function doGet(e) {
+  if (e && e.parameter && e.parameter.acao === 'contagem') {
+    var cache = CacheService.getScriptCache(), t = cache.get('total');
+    if (t === null) {
+      var n = planilha().getSheets()[0].getLastRow() - 1;
+      t = String(Math.max(0, n)); cache.put('total', t, 300);
+    }
+    return resp({ ok: true, total: parseInt(t, 10) });
+  }
+  return resp({ ok: true, servico: 'registro de boas-vindas' });
+}
 function limpa(v) { return String(v || '').replace(/\s+/g, ' ').trim().slice(0, 60); }
 function resp(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

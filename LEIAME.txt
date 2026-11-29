@@ -25,3 +25,11 @@ CLP E MOTOR (laboratorios/clp.html e laboratorios/motor.html)
 Bancada virtual de CLP (alimentação 220 V, fonte 24 Vcc, entradas, saídas a relé, botões NA/NF e sinaleiros) e simulador de motor
 trifásico de 12 terminais (220, 380, 440 e 760 V). Os fios são arrastáveis (js/fiacao.js); a lógica elétrica fica em js/clp-logica.js
 e js/motor-logica.js. Tudo é simulado. As ligações do motor seguem o padrão de 12 terminais; confira sempre a placa do fabricante.
+
+CONTATO, CONTADOR E PÁGINAS NOVAS
+- js/contato.js: preencha whatsapp (DDD + número, só dígitos) e/ou email. Os botões "Quero isso na minha escola/empresa" usam isso;
+  se os dois estiverem vazios, eles levam ao canal do YouTube.
+- Contador na página inicial (js/social.js): usa o Apps Script (apps-script/Codigo.gs, doGet ?acao=contagem). Só aparece com número
+  real, acima de js/config.js > minContador (padrão 50). Para ativar, cole o novo Codigo.gs no Apps Script e publique uma NOVA versão
+  da implantação (Implantar > Gerenciar implantações > editar > Nova versão); a URL /exec continua a mesma.
+- professores.html (roteiro de aula) e privacidade.html (texto de privacidade em linguagem simples).

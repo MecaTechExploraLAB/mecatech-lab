@@ -68,7 +68,7 @@
     try { if (sessionStorage.getItem('mt_sessao') === '1') n = (JSON.parse(localStorage.getItem('mt_visitante') || 'null') || {}).nome || ''; } catch (e) {}
     chip.innerHTML = '';
     if (!n) { chip.hidden = true; return; }
-    var s = el('span', {}); s.textContent = n;
+    var s = el('span', {}); var medalha = false; try { medalha = localStorage.getItem('mt_selo_ok') === '1'; } catch (e) {} s.textContent = (medalha ? '🏅 ' : '') + n; if (medalha) s.title = 'Selo de Explorador conquistado';
     var b = el('button', { type: 'button', 'class': 'mt-sair', 'aria-label': 'Sair e trocar de pessoa' }, 'Sair');
     b.onclick = function () {
       try { localStorage.removeItem('mt_visitante'); sessionStorage.removeItem('mt_sessao'); sessionStorage.removeItem('mt_pulou'); } catch (e) {}
@@ -87,6 +87,7 @@
     '<div><h4>Laboratórios</h4><a href="' + ROOT + 'index.html">Início</a>' + labs + '</div>' +
     '<div><h4>TCC e projetos</h4><a href="' + ROOT + 'produtos/index.html">Como funcionam os projetos</a>' +
     '<a href="' + HOTMART + '" target="_blank" rel="noopener noreferrer">Projetos para TCC ↗</a></div>' +
+    '<div><h4>Escolas e empresas</h4><a href="' + ROOT + 'professores.html">Para professores</a><a href="' + ROOT + 'privacidade.html">Privacidade</a></div>' +
     '<div><h4>Canal</h4><a href="' + YOUTUBE + '" target="_blank" rel="noopener noreferrer">MecaTechExplora no YouTube ↗</a></div>' +
     '</div><div class="mt-copy">© ' + new Date().getFullYear() + ' MecaTech LAB · MecaTechExplora. Os laboratórios são gratuitos.</div>';
   document.body.appendChild(footer);
