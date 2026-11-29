@@ -126,6 +126,7 @@
       '<div id="cor-ajuda"><p><b>Andar:</b> setas ou W A S D</p><p><b>Olhar:</b> arraste o mouse</p><p><b>Entrar:</b> tecla E ou o botão que aparece perto da porta</p></div>' +
       '<div id="cor-dica"></div>' +
       '<div id="cor-pad" aria-hidden="true"><i></i></div>' +
+      '<div id="cor-btns"><button type="button" data-k="w" aria-label="Andar para frente">▲</button><button type="button" data-k="ArrowLeft" aria-label="Girar para a esquerda">◀</button><button type="button" data-k="s" aria-label="Andar para trás">▼</button><button type="button" data-k="ArrowRight" aria-label="Girar para a direita">▶</button></div>' +
       '<button id="cor-ent" type="button" hidden></button>' +
       '<div id="cor-flash"></div><div id="cor-conf" hidden><div><p><b>Projetos para TCC</b></p><p>Isto abre a área oficial do MecaTechExplora na Hotmart, em uma nova aba.</p>' +
       '<div class="cor-acts"><button type="button" id="cor-conf-ok" class="cor-bt cor-pri">Abrir em nova aba</button><button type="button" id="cor-conf-no" class="cor-bt">Voltar ao corredor</button></div></div></div>';
@@ -133,8 +134,8 @@
     document.body.appendChild(el); document.body.style.overflow = 'hidden';
     var cv = el.querySelector('#cor-cv'), dica = el.querySelector('#cor-dica'), ent = el.querySelector('#cor-ent'), pad = el.querySelector('#cor-pad'), conf = el.querySelector('#cor-conf');
     var toque = window.matchMedia && window.matchMedia('(pointer:coarse)').matches;
-    dica.textContent = toque ? 'Arraste a bolinha para andar e o outro lado da tela para olhar.' : 'Clique e arraste para olhar. Ande com W A S D ou as setas.';
-    pad.style.display = toque ? 'block' : 'none'; el.querySelector('#cor-ajuda').style.display = toque ? 'none' : 'block';
+    dica.textContent = toque ? 'Use as setas ▲▼◀▶ para andar e girar, ou arraste o dedo na tela para olhar.' : 'Clique e arraste para olhar. Ande com W A S D ou as setas.';
+    pad.style.display = toque ? 'block' : 'none'; el.querySelector('#cor-btns').style.display = toque ? 'grid' : 'none'; el.querySelector('#cor-ajuda').style.display = toque ? 'none' : 'block';
 
     var leve = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
     var R = new T.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance' });
@@ -294,6 +295,14 @@
     }
     var kd = function (e) { tecla(e, true); }, ku = function (e) { tecla(e, false); };
     document.addEventListener('keydown', kd); document.addEventListener('keyup', ku);
+    /* botões de seta na tela (funcionam em qualquer celular) */
+    Array.prototype.forEach.call(el.querySelectorAll('#cor-btns button'), function (b) {
+      var k = b.getAttribute('data-k');
+      function liga(e) { e.preventDefault(); e.stopPropagation(); teclas[k] = true; b.classList.add('on'); }
+      function desl(e) { e.preventDefault(); e.stopPropagation(); teclas[k] = false; b.classList.remove('on'); }
+      b.addEventListener('touchstart', liga, { passive: false }); b.addEventListener('touchend', desl, { passive: false }); b.addEventListener('touchcancel', desl, { passive: false });
+      b.addEventListener('mousedown', liga); b.addEventListener('mouseup', desl); b.addEventListener('mouseleave', desl);
+    });
     var olhar = null, ptsJoy = null, ox = 0, oy = 0;
     function iniJoy(id, x, y) { ptsJoy = { id: id, x: x, y: y }; pad.style.left = (x - 55) + 'px'; pad.style.top = (y - 55) + 'px'; pad.style.bottom = 'auto'; }
     function movJoy(x, y) {

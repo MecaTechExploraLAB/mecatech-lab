@@ -126,7 +126,7 @@ a.card:hover{border-color:var(--mt-blue);transform:translateY(-2px)}
 .cor-bt{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--mt-metal2);background:#0a1020d9;color:var(--mt-text);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .cor-bt:hover{border-color:var(--mt-blue)}
 #cor-dica{position:absolute;left:12px;right:12px;bottom:12px;text-align:center;font-size:13px;color:var(--mt-mut);text-shadow:0 1px 4px #000;pointer-events:none}
-#cor-pad{display:none;position:absolute;left:22px;bottom:56px;width:110px;height:110px;border-radius:50%;border:2px solid #ffffff55;background:#ffffff14;pointer-events:none}
+#cor-pad{display:none;position:absolute;left:22px;bottom:100px;width:110px;height:110px;border-radius:50%;border:2px solid #ffffff55;background:#ffffff14;pointer-events:none}
 #cor-pad i{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:#00d4ffcc}
 #cor-ent{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);min-height:52px;padding:12px 26px;border-radius:999px;border:0;background:var(--mt-blue);color:#00131a;font:inherit;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 6px 24px #000a}
 #cor-ent[hidden]{display:none}
@@ -147,3 +147,6 @@ a.card:hover{border-color:var(--mt-blue);transform:translateY(-2px)}
 .cor-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .cor-pri{background:#ffc400;border-color:#ffc400;color:#1a1200}
 #cor-flash{position:absolute;inset:0;background:#eaf6ff;opacity:0;pointer-events:none;transition:opacity .6s ease-in}
+#cor-btns{display:none;position:absolute;right:16px;bottom:96px;grid-template-columns:repeat(2,64px);gap:8px}
+#cor-btns button{width:64px;height:64px;border-radius:16px;border:1px solid #1e90ffaa;background:#07142cd9;color:#bfe8ff;font-size:26px;touch-action:none;-webkit-tap-highlight-color:transparent;box-shadow:0 0 14px #1e90ff44}
+#cor-btns button.on{background:#00d4ff;color:#00131a}
