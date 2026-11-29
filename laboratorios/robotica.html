@@ -213,21 +213,24 @@ function buildRows(){
 function markSel(){document.querySelectorAll('#rows .jr').forEach((r,i)=>r.classList.toggle('sel',mode==='joint'&&i===sel));M.rings.forEach((r,i)=>r.visible=mode==='joint'&&i===sel)}
 function setMode(m){endJog();mode=m;$('mJ').setAttribute('aria-pressed',String(m==='joint'));$('mC').setAttribute('aria-pressed',String(m==='cart'));buildRows();ui()}
 const f1=(x,d)=>x.toFixed(d===undefined?1:d).replace('.',',');
+const _c={};function T(id,v){v=String(v);if(_c['t'+id]===v)return;_c['t'+id]=v;document.getElementById(id).textContent=v}
+function H(id,v){if(_c['h'+id]===v)return;_c['h'+id]=v;document.getElementById(id).innerHTML=v}
+function setT(el,v){if(el.textContent!==v)el.textContent=v}
 function ui(){
   const f=K.fk(q),t=f.tcp,o=K.abc(f.R);
-  $('sMode').textContent=mode==='joint'?'MODO JOINT':'MODO CARTESIAN';
-  $('sEn').textContent=alarm?'ALARME':enabled?'HABILITADO':(stopped?'STOP':'DESABILITADO');
-  $('pLed').className='led'+(enabled?' on':(stopped||alarm)?' stop':'');$('bEn').classList.toggle('on',enabled);$('bEn').textContent=enabled?'HABILITADO ✓':'HABILITAR';
-  const st=$('sSt'),warn=!alarm&&colWarn&&mk!=='err';st.textContent=warn?'ATENÇÃO: '+colWarn:msg;st.className=warn?'warn':mk;
-  q.forEach((v,i)=>$('a'+i).textContent=f1(v)+'°');
-  $('cX').textContent=f1(t[0]);$('cY').textContent=f1(t[1]);$('cZ').textContent=f1(t[2]);$('cA').textContent=f1(o[0]);$('cB').textContent=f1(o[1]);$('cC').textContent=f1(o[2]);
-  $('sG').textContent=pc.att?'PEÇA PRESA':grip.tgt?(grip.gw>K.GRIP.empty+.1?'FECHANDO':'FECHADA'):(grip.gw<K.GRIP.open-.1?'ABRINDO':'ABERTA');
-  $('sP').textContent=K.graspReady(q,pc)?'PEÇA ALINHADA: PODE FECHAR':'';
+  T('sMode',mode==='joint'?'MODO JOINT':'MODO CARTESIAN');
+  T('sEn',alarm?'ALARME':enabled?'HABILITADO':(stopped?'STOP':'DESABILITADO'));
+  $('pLed').className='led'+(enabled?' on':(stopped||alarm)?' stop':'');$('bEn').classList.toggle('on',enabled);T('bEn',enabled?'HABILITADO ✓':'HABILITAR');
+  const st=$('sSt'),warn=!alarm&&colWarn&&mk!=='err';setT(st,warn?'ATENÇÃO: '+colWarn:msg);st.className=warn?'warn':mk;
+  q.forEach((v,i)=>setT($('a'+i),f1(v)+'°'));
+  T('cX',f1(t[0]));T('cY',f1(t[1]));T('cZ',f1(t[2]));T('cA',f1(o[0]));T('cB',f1(o[1]));T('cC',f1(o[2]));
+  T('sG',pc.att?'PEÇA PRESA':grip.tgt?(grip.gw>K.GRIP.empty+.1?'FECHANDO':'FECHADA'):(grip.gw<K.GRIP.open-.1?'ABRINDO':'ABERTA'));
+  T('sP',K.graspReady(q,pc)?'PEÇA ALINHADA: PODE FECHAR':'');
   document.querySelectorAll('#rows .jr').forEach((r,i)=>{
-    if(mode==='joint'){const l=K.LIM[i];r.querySelector('.ang').textContent=f1(q[i])+'°';
+    if(mode==='joint'){const l=K.LIM[i];setT(r.querySelector('.ang'),f1(q[i])+'°');
       r.querySelector('.bar i').style.left=((q[i]-l[0])/(l[1]-l[0])*100)+'%';r.classList.toggle('lim',q[i]<=l[0]+1||q[i]>=l[1]-1)}
-    else r.querySelector('.ang').textContent=f1(t[i])});
-  $('spdV').textContent=speed+'%';missionUI();certCheck();
+    else setT(r.querySelector('.ang'),f1(t[i]))});
+  T('spdV',speed+'%');missionUI();certCheck();
 }
 
 /* ---------- missões ---------- */
@@ -255,11 +258,11 @@ function pickMission(i){mi=i;seen.clear();mx.fill(0);cd.fill(0);base={q:q.slice(
 function missionUI(){
   if(free)return;
   const m=MS[mi],c=m.c(),ok=c.every(x=>x[1]);if(ok&&!doneM[mi]){doneM[mi]=1;coach(F('Muito bem, {n}! '+m.t.split(':')[0]+' concluída.'))}
-  $('mT').textContent=m.t;$('mX').textContent=m.x;$('mHint').textContent=m.h;
-  $('mL').innerHTML=c.map(x=>'<li class="'+(x[1]?'ok':'')+'">'+(x[1]?'✓ ':'○ ')+x[0]+'</li>').join('');
-  $('mFb').textContent=doneM[mi]?(mi<MS.length-1?F('Missão concluída, {n}! Muito bem.'):F('Missão concluída, {n}! Você operou o robô do começo ao fim.')):'';
+  T('mT',m.t);T('mX',m.x);T('mHint',m.h);
+  H('mL',c.map(x=>'<li class="'+(x[1]?'ok':'')+'">'+(x[1]?'✓ ':'○ ')+x[0]+'</li>').join(''));
+  T('mFb',doneM[mi]?(mi<MS.length-1?F('Missão concluída, {n}! Muito bem.'):F('Missão concluída, {n}! Você operou o robô do começo ao fim.')):'');
   $('mNext').disabled=!doneM[mi]||mi>=MS.length-1;
-  $('mChips').innerHTML=MS.map((_,i)=>'<button type="button" class="btn sm'+(doneM[i]?' ok':'')+'" data-m="'+i+'" aria-current="'+(i===mi)+'" aria-label="Missão '+(i+1)+(doneM[i]?' concluída':'')+'">'+(doneM[i]?'✓ ':'')+(i+1)+'</button>').join('');
+  H('mChips',MS.map((_,i)=>'<button type="button" class="btn sm'+(doneM[i]?' ok':'')+'" data-m="'+i+'" aria-current="'+(i===mi)+'" aria-label="Missão '+(i+1)+(doneM[i]?' concluída':'')+'">'+(doneM[i]?'✓ ':'')+(i+1)+'</button>').join(''));
 }
 
 /* ---------- ligações ---------- */

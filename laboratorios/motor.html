@@ -119,10 +119,10 @@ function pintar(){
   G.casa.setAttribute('fill',mix('#2f3b4a','#c0392b',Math.min(1,Math.max(0,(mot.T-60)/95))));
   G.glow.setAttribute('opacity',mot.on&&mot.T>110?(mot.T>135?.9:.5):0);G.smoke.setAttribute('opacity',mot.queimado?1:0);
   const f=Math.min(1,Math.max(0,(mot.T-25)/130));G.bar.setAttribute('width',G.gw*f);G.bar.setAttribute('fill',mot.T>135?'#ff4d4d':mot.T>105?'#ff9a52':mot.T>80?'#ffd23f':'#2ea372');
-  G.temp.textContent=Math.round(mot.T)+' °C'+(mot.T>=155?'  (limite do isolamento)':'');G.rpm.textContent=Math.round(mot.rpm)+' rpm';
-  G.st.textContent=mot.queimado?'MOTOR QUEIMADO':mot.trip?'Disjuntor desarmou (curto-circuito)':!mot.on?'Desligado':r&&r.estado==='aberto'?'Ligado, sem corrente (circuito aberto)':rod?(mot.T>105?'Em operação, mas sobreaquecendo':'Em operação'):'Rotor travado: zumbido e corrente alta';
+  setT(G.temp,Math.round(mot.T)+' °C'+(mot.T>=155?'  (limite do isolamento)':''));setT(G.rpm,Math.round(mot.rpm)+' rpm');
+  setT(G.st,mot.queimado?'MOTOR QUEIMADO':mot.trip?'Disjuntor desarmou (curto-circuito)':!mot.on?'Desligado':r&&r.estado==='aberto'?'Ligado, sem corrente (circuito aberto)':rod?(mot.T>105?'Em operação, mas sobreaquecendo':'Em operação'):'Rotor travado: zumbido e corrente alta');
   G.st.setAttribute('fill',mot.queimado||mot.trip?'#ff8a8a':trava||mot.T>105?'#ffd23f':mot.on&&rod?'#7ef2be':'#e8eef8');
-  G.dir.textContent=rod?('Sentido de giro: '+(r.sentido==='invertido'?'anti-horário':'horário')):'';
+  setT(G.dir,rod?('Sentido de giro: '+(r.sentido==='invertido'?'anti-horário':'horário')):'');
 }
 function step(dt){
   const r=mot.res;
@@ -156,12 +156,13 @@ function redesAtuais(){
   $('nets').innerHTML=gs.length?gs.map(g=>'<span>'+g.map(nm).join(' · ')+'</span>').join(''):'<span style="color:var(--mt-mut);border-style:dashed">nenhuma ligação ainda</span>';
   if(mot.trip)mot.trip=false;
 }
+function setT(el,v){if(el.textContent!==v)el.textContent=v}
 function challenge(){
   const r=mot.res,ok=[VT===220&&mot.tOk>=1.5,VT===380&&mot.tOk>=1.5,VT===440&&mot.tOk>=1.5,mot.tOk>=1.5&&r&&r.sentido==='invertido',mot.por==='sobretensao'];
   if(!free&&!done[ch]&&ok[ch]&&(ch!==3||true))done[ch]=1;
-  $('cBadge').textContent=free?'Modo livre':'Desafio '+(ch+1)+'/5'+(done[ch]?' ✓':'');$('cBadge').className='badge'+(free||done[ch]?' ok':'');
-  $('cText').textContent=free?'Monte do seu jeito: escolha a tensão, ligue os fios e leia o diagnóstico.':CH[ch].t+' '+CH[ch].d;
-  $('cNext').style.display=free?'none':'';$('cHint').style.display=free?'none':'';$('cFree').textContent=free?'Voltar aos desafios':'Modo livre';$('hint').textContent=CH[ch].h;
+  setT($('cBadge'),free?'Modo livre':'Desafio '+(ch+1)+'/5'+(done[ch]?' ✓':''));{const cn='badge'+(free||done[ch]?' ok':'');if($('cBadge').className!==cn)$('cBadge').className=cn}
+  setT($('cText'),free?'Monte do seu jeito: escolha a tensão, ligue os fios e leia o diagnóstico.':CH[ch].t+' '+CH[ch].d);
+  $('cNext').style.display=free?'none':'';$('cHint').style.display=free?'none':'';setT($('cFree'),free?'Voltar aos desafios':'Modo livre');setT($('hint'),CH[ch].h);
   if(!free&&done[ch]&&!ann[ch]){ann[ch]=1;coach(ch===4?F('Muito bem, {n}! Desafio 5 concluído: o motor queimou por sobretensão. Na prática isso custa caro, então confira sempre a placa e a tensão antes de energizar. Toque em Trocar motor.'):F('Muito bem, {n}! Desafio '+(ch+1)+' concluído.'))}
   const todos=done.every(Boolean);$('cCert').style.display=todos?'':'none';if(todos&&!certShown&&!free){certShown=true;setTimeout(showCert,ch===4?3000:0)}
 }

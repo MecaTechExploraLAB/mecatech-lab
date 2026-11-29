@@ -205,6 +205,7 @@ const CHALLENGES=[
 ];
 let chlIdx=0,chlActive=true,chlSolved=false;
 
+function sT(el,v){if(el.textContent!==v)el.textContent=v}
 function updateChallenge(r){
   const badge=document.getElementById('chlBadge');
   const txt=document.getElementById('chlText');
@@ -212,21 +213,21 @@ function updateChallenge(r){
   const togBtn=document.getElementById('chlToggle');
   if(!badge||!txt)return;
   if(!chlActive){
-    badge.textContent='Modo livre';
-    badge.className='challenge-badge';
-    txt.textContent='Bancada liberada para testar o que quiser.';
+    sT(badge,'Modo livre');
+    if(badge.className!=='challenge-badge')badge.className='challenge-badge';
+    sT(txt,'Bancada liberada para testar o que quiser.');
     nextBtn.style.display='none';
-    togBtn.textContent='Ativar desafio';
+    sT(togBtn,'Ativar desafio');
     return;
   }
   nextBtn.style.display='';
-  togBtn.textContent='Modo livre';
+  sT(togBtn,'Modo livre');
   const cur=CHALLENGES[chlIdx];
   const ok=cur.check(r,S);
   if(ok)chlSolved=true;
-  badge.textContent=chlSolved?('Concluído '+(chlIdx+1)+'/'+CHALLENGES.length):('Desafio '+(chlIdx+1)+'/'+CHALLENGES.length);
-  badge.className='challenge-badge'+(chlSolved?' done':'');
-  txt.textContent=chlSolved?(cur.title+' — Mandou bem!'):cur.title;
+  sT(badge,chlSolved?('Concluído '+(chlIdx+1)+'/'+CHALLENGES.length):('Desafio '+(chlIdx+1)+'/'+CHALLENGES.length));
+  {const cn='challenge-badge'+(chlSolved?' done':'');if(badge.className!==cn)badge.className=cn}
+  sT(txt,chlSolved?(cur.title+' — Mandou bem!'):cur.title);
 }
 
 function render(){
@@ -245,16 +246,16 @@ function render(){
   if(dial===1){const v=r.volt?r.volt+jit:0;s=Math.abs(v)<.005?'0.00':v.toFixed(2);am='DC';au='V'}
   else if(dial===2){s='0.00';am='AC';au='V'}
   else if(dial===3){s=r.conn?(0.2+Math.abs(jit)*6).toFixed(1):'OL';au='Ω';ab=r.conn?'•)))':''}
-  lcd(s,dial>0);els.am.textContent=am;els.au.textContent=au;els.ab.textContent=ab;
+  lcd(s,dial>0);sT(els.am,am);sT(els.au,au);sT(els.ab,ab);
   beep(dial===3&&r.conn);
   updateChallenge(r);
-  document.getElementById('status').textContent=
+  sT(document.getElementById('status'),
     r.short?'Curto-circuito: um fio liga + e − da pilha. Desfaça a ligação, senão ela esquentaria.':
     r.lit?'Circuito fechado: cerca de 15 mA passam pelo LED, e ele acende.':
     dial===0?'Multímetro desligado. Gire o seletor ou toque em V DC ou •))).':
     dial===1?'Tensão contínua: ponta vermelha em + e ponta preta em −, na pilha.':
     dial===2?'Tensão alternada: a pilha é corrente contínua, então a leitura fica em zero.':
-    'Continuidade: toque dois pontos. O bipe soa quando há caminho elétrico entre eles.';
+    'Continuidade: toque dois pontos. O bipe soa quando há caminho elétrico entre eles.');
 }
 
 function ensureBeepEl(){
