@@ -4,10 +4,10 @@
   'use strict';
   var MTA = window.MTA, C = window.MT_CONFIG || {};
   if (!MTA) return;
-  function saudar() { var n = MTA.nome(), d = MTA.dados() || {}, el = document.getElementById('saud'); if (el && n) { el.textContent = 'Seja bem-vind' + (d.genero === 'f' ? 'a' : d.genero === 'm' ? 'o' : 'o(a)') + ', ' + n + '.'; el.hidden = false; } ligarCorredor(); }
+  function saudar() { var n = MTA.nome(), d = MTA.dados() || {}, el = document.getElementById('saud'); if (el && n) { el.textContent = 'Boas-vindas, ' + n + '.'; el.hidden = false; } ligarCorredor(); }
   function ligarCorredor() {
-    var b = document.getElementById('btn-corredor'); if (!b || !window.MTCorredor) return;
-    b.hidden = false; b.onclick = function () { var d = MTA.dados() || {}; window.MTCorredor.abrir({ nome: d.nome, genero: d.genero }); };
+    var b = document.getElementById('btn-corredor'); if (!b) return;
+    b.hidden = false; b.onclick = function () { var d = MTA.dados() || {}; if (window.MTCorredor) window.MTCorredor.abrir({ nome: d.nome }); };
   }
   var pulou = false; try { pulou = sessionStorage.getItem('mt_pulou') === '1'; } catch (e) {}
   if (MTA.dados()) { saudar(); return; }
@@ -53,8 +53,8 @@
   function perguntar(texto, op) {
     return ia(texto).then(function () {
       return new Promise(function (res) {
-        var ehUf = op.tipo === 'uf' || op.tipo === 'genero';
-        if (op.tipo === 'genero') uf.innerHTML = '<option value="">Selecione</option><option value="m">Masculino</option><option value="f">Feminino</option>'; else if (op.tipo === 'uf') uf.innerHTML = UFOPT;
+        var ehUf = op.tipo === 'uf';
+        if (ehUf) uf.innerHTML = UFOPT;
         inp.hidden = ehUf; uf.hidden = !ehUf; inp.value = ''; uf.value = ''; inp.placeholder = op.ph || ''; inp.inputMode = op.tipo === 'numero' ? 'numeric' : 'text';
         inp.disabled = false; env.disabled = false;
         pularBt.style.display = (op.pular && !C.exigirTudo) ? 'block' : 'none';
@@ -86,8 +86,6 @@
     var nomeCompleto = await perguntar('Como posso chamar você? Pode digitar nome e sobrenome.', { ph: 'Nome e sobrenome', valida: function (v) { return NOME.test(v); }, erro: 'Pode digitar o seu nome, usando letras?' });
     var partes = nomeCompleto.split(' '), nome = partes[0], sobrenome = partes.slice(1).join(' ');
     await ia('Prazer, <b>' + esc(nome) + '</b>!');
-    var generoV = await perguntar('Para eu te tratar do jeito certo: você é do sexo masculino ou feminino?', { tipo: 'genero', pular: true });
-    var genero = generoV === 'm' || generoV === 'f' ? generoV : '';
     var idadeTxt = await perguntar('Quantos anos você tem?', { ph: 'Sua idade', pular: true, fmt: idadeFmt, valida: idadeOk, erro: 'Pode digitar só o número da sua idade?' });
     var idade = idadeTxt === null ? null : +idadeTxt, cidade = null, estado = null;
     if (idade !== null && idade >= 18) {
@@ -98,14 +96,14 @@
       await ia(idade !== null ? 'Tudo bem, ' + esc(nome) + '! Por aqui eu registro apenas o seu primeiro nome e a idade.' : 'Sem problemas, ' + esc(nome) + '! Vou registrar apenas o seu primeiro nome.');
     }
     var dados = { nome: nome, sobrenome: sobrenome || '', idade: idade === null ? '' : idade, cidade: cidade || '', estado: estado || '' };
-    MTA.salvar({ genero: genero, nome: dados.nome, sobrenome: dados.sobrenome, idade: dados.idade, cidade: dados.cidade, estado: dados.estado, ts: new Date().toISOString() });
+    MTA.salvar({ nome: dados.nome, sobrenome: dados.sobrenome, idade: dados.idade, cidade: dados.cidade, estado: dados.estado, ts: new Date().toISOString() });
     enviar({ nome: dados.nome, sobrenome: dados.sobrenome, idade: dados.idade, cidade: dados.cidade, estado: dados.estado, dataHora: agoraSP() });
     await ia('Pronto, ' + esc(nome) + '. Suas respostas foram registradas.');
     await ia(instrucoes(nome));
     f.style.display = 'none'; okBt.style.display = 'block'; okBt.focus();
     okBt.onclick = function () {
       fechar(); saudar(); window.scrollTo(0, 0);
-      if (window.MTCorredor) window.MTCorredor.abrir({ nome: nome, genero: genero });
+      if (window.MTCorredor) window.MTCorredor.abrir({ nome: nome });
     };
   })();
 })();

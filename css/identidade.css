@@ -131,3 +131,18 @@ a.card:hover{border-color:var(--mt-blue);transform:translateY(-2px)}
 #cor-ent{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);min-height:52px;padding:12px 26px;border-radius:999px;border:0;background:var(--mt-blue);color:#00131a;font:inherit;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 6px 24px #000a}
 #cor-ent[hidden]{display:none}
 @media(max-width:520px){.cor-nm{max-width:28vw}#cor-ent{bottom:190px}}
+/* corredor 3D: visual futurista */
+.cor-id i{width:10px;height:10px;border-radius:50%;background:var(--mt-blue);box-shadow:0 0 10px var(--mt-blue);flex:none}
+.cor-id{padding:8px 14px;border:1px solid #1e90ff88;border-radius:12px;background:#07142ccc;box-shadow:0 0 14px #1e90ff33}
+.cor-nm{max-width:40vw}
+.cor-bt{border-color:#1e90ff88;background:#07142ccc;box-shadow:0 0 14px #1e90ff33}
+#cor-ajuda{position:absolute;top:70px;right:12px;width:min(270px,40vw);padding:12px 14px;border:1px solid #1e90ff88;border-radius:12px;background:#07142ccc;box-shadow:0 0 18px #1e90ff44;font-size:13px;color:var(--mt-text);pointer-events:none}
+#cor-ajuda p{margin:0 0 6px}#cor-ajuda p:last-child{margin:0}
+#cor-dica{padding:6px 12px;border-radius:999px;background:#07142caa;width:max-content;max-width:92%;margin:0 auto;left:0;right:0}
+#cor-ent{border:1px solid #bff3ff;box-shadow:0 0 22px #00d4ffaa,0 6px 24px #000a}
+#cor-conf{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:#02060fb3}
+#cor-conf[hidden]{display:none}
+#cor-conf>div{width:min(420px,100%);padding:20px;border:1px solid #ffc400;border-radius:16px;background:#0a1226;box-shadow:0 0 30px #ffc40044;color:var(--mt-text)}
+#cor-conf p{margin:0 0 10px}
+.cor-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.cor-pri{background:#ffc400;border-color:#ffc400;color:#1a1200}
