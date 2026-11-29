@@ -157,3 +157,18 @@ a.card:hover{border-color:var(--mt-blue);transform:translateY(-2px)}
 #cor-guia{position:absolute;top:100px;left:calc(10% + 34px);right:12px;max-width:520px;display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border:1px solid #00d4ff99;border-radius:14px;background:#07142cee;box-shadow:0 0 18px #00d4ff44;color:var(--mt-text);font-size:14px;line-height:1.4;cursor:pointer}
 #cor-guia[hidden]{display:none}#cor-guia i{display:none}#cor-guia b{display:block;color:#00d4ff;font-size:11px;letter-spacing:.12em;margin-bottom:2px}
 @media(max-width:520px){#cor-lista{font-size:12px;padding:8px 10px}.cor-nm{max-width:22vw}#cor-guia{font-size:13px}}
+
+/* celular: HUD enxuto */
+.cor-l2{display:none}
+#cor.cor-toque .cor-l1{display:none}#cor.cor-toque .cor-l2{display:inline}
+#cor.cor-toque #cor-dica{display:none}
+#cor.cor-toque #cor-btns{grid-template-columns:repeat(2,56px);bottom:110px;right:14px}
+#cor.cor-toque #cor-btns button[data-k="w"],#cor.cor-toque #cor-btns button[data-k="s"]{display:none}
+#cor.cor-toque #cor-btns button{width:56px;height:56px;opacity:.75}
+#cor.cor-toque #cor-pad{opacity:.7}
+#cor.cor-toque #cor-ent{bottom:42%;font-size:16px;padding:10px 22px;min-height:44px}
+#cor.cor-toque #cor-missao{top:56px;padding:3px 10px;font-size:12px;opacity:.9}
+#cor.cor-toque #cor-guia{top:auto;bottom:24px;left:12px;right:12px;max-width:none;padding:7px 12px;font-size:12px;border-radius:12px;background:#07142cd9}
+#cor.cor-toque #cor-guia b{display:inline;margin:0 6px 0 0}
+#cor.cor-toque #cor-guia>div{display:block}
+#cor.cor-toque #cor-top{padding:8px 10px}

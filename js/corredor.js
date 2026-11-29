@@ -123,22 +123,31 @@
     function ruido() { if (!ruidoBuf) { var n = ctx.sampleRate * 2, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; ruidoBuf = b; } return ruidoBuf; }
     function init() {
       if (ctx) return; ctx = new AC(); mestre = ctx.createGain(); mestre.gain.value = 0; mestre.connect(ctx.destination);
-      var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 190; var g = ctx.createGain(); g.gain.value = 0.05; f.connect(g); g.connect(mestre);
+      var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 190; var g = ctx.createGain(); g.gain.value = 0.09; f.connect(g); g.connect(mestre);
       [55, 55.7].forEach(function (fr) { var o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = fr; o.connect(f); o.start(); });
       var sr = ctx.createBufferSource(); sr.buffer = ruido(); sr.loop = true; var nf = ctx.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = 1200; nf.Q.value = 0.6; var ng = ctx.createGain(); ng.gain.value = 0.012; sr.connect(nf); nf.connect(ng); ng.connect(mestre); sr.start();
       [220, 277.2, 329.6].forEach(function (fr, i) {
         var o = ctx.createOscillator(), gg = ctx.createGain(), l = ctx.createOscillator(), lg = ctx.createGain();
-        o.type = 'sine'; o.frequency.value = fr; gg.gain.value = 0.012; l.frequency.value = 0.1 + i * 0.07; lg.gain.value = 0.008; l.connect(lg); lg.connect(gg.gain); o.connect(gg); gg.connect(mestre); o.start(); l.start();
+        o.type = 'sine'; o.frequency.value = fr; gg.gain.value = 0.03; l.frequency.value = 0.1 + i * 0.07; lg.gain.value = 0.02; l.connect(lg); lg.connect(gg.gain); o.connect(gg); gg.connect(mestre); o.start(); l.start();
       });
     }
-    function env(g, t, a, d, pico) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(pico, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
+    function env(g, t, a, d, pico) { pico *= 2.6; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(pico, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
     function tom(tipo, f1, f2, dur, pico, atraso) {
       if (!ligado) return; var t = ctx.currentTime + (atraso || 0), o = ctx.createOscillator(), g = ctx.createGain();
       o.type = tipo; o.frequency.setValueAtTime(f1, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur); env(g, t, 0.01, dur, pico); o.connect(g); g.connect(mestre); o.start(t); o.stop(t + dur + 0.05);
     }
+    /* iPhone: o áudio da web fica mudo com a chave de silêncio ligada, a menos que a página toque "mídia" de verdade */
+    var silencio = null;
+    function destravaIOS() {
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+      try {
+        if (!silencio) { silencio = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='); silencio.loop = true; silencio.setAttribute('playsinline', ''); }
+        var pr = silencio.play(); if (pr && pr.catch) pr.catch(function () {});
+      } catch (e) {}
+    }
     return {
       ativo: function () { return ligado; },
-      ligar: function (v) { init(); ligado = !!v; if (ctx.resume) ctx.resume(); mestre.gain.cancelScheduledValues(ctx.currentTime); mestre.gain.setTargetAtTime(v ? 0.9 : 0, ctx.currentTime, 0.15); if (v) this.bip(); },
+      ligar: function (v) { init(); ligado = !!v; destravaIOS(); if (ctx.resume) ctx.resume(); mestre.gain.cancelScheduledValues(ctx.currentTime); mestre.gain.setTargetAtTime(v ? 1 : 0, ctx.currentTime, 0.15); if (v) this.bip(); },
       passo: function () {
         if (!ligado) return; var t = ctx.currentTime, sr = ctx.createBufferSource(); sr.buffer = ruido(); var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380 + Math.random() * 140; var g = ctx.createGain(); env(g, t, 0.005, 0.09, 0.16); sr.connect(f); f.connect(g); g.connect(mestre); sr.start(t, Math.random()); sr.stop(t + 0.15);
       },
@@ -156,7 +165,7 @@
     var el = document.createElement('div'); el.id = 'cor'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Corredor dos laboratórios do MecaTech LAB');
     el.innerHTML = '<canvas id="cor-cv" aria-label="Corredor 3D"></canvas>' +
       '<div id="cor-top"><div class="cor-id"><i></i><span class="cor-nm"></span></div>' +
-      '<div class="cor-dir"><button id="cor-som" type="button" class="cor-bt cor-ic" aria-label="Ligar o som" aria-pressed="false">🔇</button><button id="cor-lista" type="button" class="cor-bt">Ver lista de laboratórios</button></div></div>' +
+      '<div class="cor-dir"><button id="cor-som" type="button" class="cor-bt cor-ic" aria-label="Ligar o som" aria-pressed="false">🔇</button><button id="cor-lista" type="button" class="cor-bt"><span class="cor-l1">Ver lista de laboratórios</span><span class="cor-l2">☰ Lista</span></button></div></div>' +
       '<div id="cor-missao" title="Missão: conhecer as 5 salas">★ <b>0</b>/5 salas</div><div id="cor-guia" hidden><i></i><div><b>MECA</b><span></span></div></div>' +
       '<div id="cor-ajuda"><p><b>Andar:</b> setas ou W A S D</p><p><b>Olhar:</b> arraste o mouse</p><p><b>Entrar:</b> tecla E ou o botão que aparece perto da porta</p></div>' +
       '<div id="cor-dica"></div>' +
@@ -170,7 +179,7 @@
     var cv = el.querySelector('#cor-cv'), dica = el.querySelector('#cor-dica'), ent = el.querySelector('#cor-ent'), pad = el.querySelector('#cor-pad'), conf = el.querySelector('#cor-conf');
     var toque = window.matchMedia && window.matchMedia('(pointer:coarse)').matches;
     dica.textContent = toque ? 'Use as setas ▲▼◀▶ para andar e girar, ou arraste o dedo na tela para olhar.' : 'Clique e arraste para olhar. Ande com W A S D ou as setas.';
-    pad.style.display = toque ? 'block' : 'none'; el.querySelector('#cor-btns').style.display = toque ? 'grid' : 'none'; el.querySelector('#cor-ajuda').style.display = toque ? 'none' : 'block';
+    if (toque) el.classList.add('cor-toque'); pad.style.display = toque ? 'block' : 'none'; el.querySelector('#cor-btns').style.display = toque ? 'grid' : 'none'; el.querySelector('#cor-ajuda').style.display = toque ? 'none' : 'block';
 
     var leve = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
     var R = new T.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance' });
@@ -312,21 +321,29 @@
     function tocar(f) { try { if (som) som[f](); } catch (e) {} }
     if (!som) btSom.style.display = 'none';
     btSom.onclick = function () { if (!som) return; try { som.ligar(!som.ativo()); localStorage.setItem('mt_som', som.ativo() ? '1' : '0'); } catch (e) {} pintaSom(); };
-    try { if (som && localStorage.getItem('mt_som') === '1') som.ligar(true); } catch (e) {}
+    try { if (som && localStorage.getItem('mt_som') === '1') { var armar = function (ev) { if (ev && ev.target && ev.target.closest && ev.target.closest('#cor-som')) return; el.removeEventListener('pointerdown', armar, true); el.removeEventListener('touchend', armar, true); try { if (!som.ativo()) { som.ligar(true); pintaSom(); } } catch (e) {} }; el.addEventListener('pointerdown', armar, true); el.addEventListener('touchend', armar, true); } } catch (e) {}
     pintaSom();
 
     /* guia MECA: balões que aparecem letra por letra */
     var guia = el.querySelector('#cor-guia'), fila = [], falando = false, temp = null, digita = null;
+    var atualFixa = false;
     function prox() {
-      var m = fila.shift(); if (!m) { falando = false; guia.hidden = true; return; }
-      falando = true; guia.hidden = false; var sp = guia.querySelector('span'), i = 0; sp.textContent = '';
+      clearTimeout(temp); if (digita) { clearInterval(digita); digita = null; }
+      var m = fila.shift(); if (!m) { falando = false; atualFixa = false; guia.hidden = true; return; }
+      falando = true; atualFixa = !!m[2]; guia.hidden = false; var sp = guia.querySelector('span'), i = 0; sp.textContent = '';
       if (reduz) { sp.textContent = m[0]; } else {
-        digita = setInterval(function () { sp.textContent = m[0].slice(0, ++i); if (i % 3 === 0) tocar('fala'); if (i >= m[0].length) { clearInterval(digita); digita = null; } }, 28);
+        digita = setInterval(function () { i += 2; sp.textContent = m[0].slice(0, i); if (i % 6 === 0) tocar('fala'); if (i >= m[0].length) { sp.textContent = m[0]; clearInterval(digita); digita = null; } }, 24);
       }
-      temp = setTimeout(prox, m[1] + (reduz ? 0 : m[0].length * 28));
+      temp = setTimeout(prox, m[1] + (reduz ? 0 : m[0].length * 12));
     }
-    function dizer(txt, ms) { fila.push([txt, ms || 4500]); if (!falando) prox(); }
-    guia.onclick = function () { if (digita) { clearInterval(digita); digita = null; } clearTimeout(temp); prox(); };
+    /* mensagem nova substitui a anterior (sem fila acumulada), exceto as marcadas como fixas (apresentação e parabéns) */
+    function dizer(txt, ms, fixa) {
+      if (!txt) return;
+      fila = fila.filter(function (x) { return x[2]; });
+      fila.push([txt, ms || 3200, fixa]);
+      if (!falando || !atualFixa) prox();
+    }
+    guia.onclick = function () { prox(); };
     var DICAS = {
       robotica: 'Robótica industrial: opere um robô de 6 eixos pelo Teach Pendant, como numa fábrica.',
       multimetro: 'Multímetro: meça tensão e teste continuidade sem queimar nada.',
@@ -347,14 +364,14 @@
     function ganhaSelo(d) {
       selos.push(d.sala); salvaSelos(); pintaMissao(); tocar('acorde');
       if (selos.length >= 5) {
-        dizer('Parabéns! Você conheceu as 5 salas e ganhou o Selo de Explorador.', 7000);
+        dizer('Parabéns! Você conheceu as 5 salas e ganhou o Selo de Explorador.', 5000, true);
         var jaDeu = false; try { jaDeu = sessionStorage.getItem('mt_selo_cert') === '1'; sessionStorage.setItem('mt_selo_cert', '1'); } catch (e) {}
         if (!jaDeu) setTimeout(function () { if (aberto && window.MTA) window.MTA.certificado({ titulo: 'Selo de Explorador', texto: 'Percorreu o corredor do MecaTech LAB e conheceu os 5 laboratórios virtuais.' }); }, 3000);
-      } else dizer('Sala conhecida: ' + d.n + '! ' + selos.length + ' de 5.', 3500);
+      } else fila.push(['Sala conhecida: ' + d.n + '! ' + selos.length + ' de 5.', 1800, true]); if (!falando) prox();
     }
     pintaMissao();
-    dizer('Oi, ' + (nome || 'visitante') + '! Eu sou o MECA, o seu guia. Ande pelo corredor e chegue perto das portas.', 5500);
-    if (selos.length > 0 && selos.length < 5) dizer('Você já conheceu ' + selos.length + ' de 5 salas. Faltam ' + (5 - selos.length) + '.', 4000);
+    dizer('Oi, ' + (nome || 'visitante') + '! Eu sou o MECA, o seu guia. Ande pelo corredor e chegue perto das portas.', 3500, true);
+    if (selos.length > 0 && selos.length < 5) dizer('Você já conheceu ' + selos.length + ' de 5 salas. Faltam ' + (5 - selos.length) + '.', 3000, true);
 
     /* jogador */
     var P = { x: 0, z: -1.2, yaw: 0, pit: 0 };
@@ -494,7 +511,7 @@
       var pr = (indo || pausa) ? null : perto_();
       if (pr !== perto) {
         perto = pr; dwell = 0;
-        if (pr) { ent.textContent = pr.rotulo; ent.hidden = false; var ch = pr.sala || pr.tipo; if (!ditas[ch]) { ditas[ch] = 1; dizer(DICAS[ch] || '', 5200); tocar('bip'); } } else ent.hidden = true;
+        if (pr) { ent.textContent = pr.rotulo; ent.hidden = false; var ch = pr.sala || pr.tipo; if (!ditas[ch]) { ditas[ch] = 1; dizer(DICAS[ch] || '', 3200); tocar('bip'); } } else ent.hidden = true;
       }
       if (perto && perto.tipo === 'lab') { dwell += dt; if (dwell > 1.2 && selos.indexOf(perto.sala) < 0) ganhaSelo(perto); }
       /* drone-guia flutuando no canto da tela */
