@@ -4,6 +4,8 @@
   var HOTMART = 'https://mecatechexplora.hotmart.host/projetos';
   var YOUTUBE = 'https://youtube.com/@mecatechexplora?si=Xlm0DWXoSkHV9nT5';
   var ROOT = new URL('../', document.currentScript.src).href; /* raiz do portal, em qualquer subpasta */
+  /* tempo de uso por laboratório (só para quem se identificou) */
+  (function () { var a = document.createElement('script'); a.src = new URL('sessao.js?v=1', document.currentScript.src).href; a.defer = true; function ok() { document.head.appendChild(a); } if (window.MT_CONFIG) ok(); else { var c = document.createElement('script'); c.src = new URL('config.js', document.currentScript.src).href; c.onload = ok; document.head.appendChild(c); } })();
   var PAGES = [
     ['inicio', 'index.html', 'Início'],
     ['multimetro', 'laboratorios/multimetro.html', 'Multímetro'],
@@ -71,6 +73,7 @@
     var s = el('span', {}); var medalha = false; try { medalha = localStorage.getItem('mt_selo_ok') === '1'; } catch (e) {} s.textContent = (medalha ? '🏅 ' : '') + n; if (medalha) s.title = 'Selo de Explorador conquistado';
     var b = el('button', { type: 'button', 'class': 'mt-sair', 'aria-label': 'Sair e trocar de pessoa' }, 'Sair');
     b.onclick = function () {
+      try { if (window.MTSessao) window.MTSessao.fim(); sessionStorage.removeItem('mt_seg_lab'); } catch (e) {}
       try { localStorage.removeItem('mt_visitante'); sessionStorage.removeItem('mt_sessao'); sessionStorage.removeItem('mt_pulou'); } catch (e) {}
       location.href = ROOT + 'index.html';
     };

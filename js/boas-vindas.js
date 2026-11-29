@@ -5,11 +5,18 @@
   var MTA = window.MTA, C = window.MT_CONFIG || {};
   if (!MTA) return;
   function saudar() { var n = MTA.nome(), d = MTA.dados() || {}, el = document.getElementById('saud'); if (el && n) { el.textContent = 'Boas-vindas, ' + n + '.'; el.hidden = false; } ligarCorredor(); }
+  ligarCorredor(); /* o passeio 3D é opcional e fica disponível para todos */
   function ligarCorredor() {
     var b = document.getElementById('btn-corredor'); if (!b) return;
     b.hidden = false; b.onclick = function () { var d = MTA.dados() || {}; if (window.MTCorredor) window.MTCorredor.abrir({ nome: d.nome }); };
   }
+  /* modo administrador (neste aparelho): não registra nada na planilha. ?adm=off desliga. */
+  var ADM = '**rudson';
+  try { if (/[?&]adm=off\b/.test(location.search)) localStorage.removeItem('mt_adm'); } catch (e) {}
+  function ehAdm() { try { return localStorage.getItem('mt_adm') === '1'; } catch (e) { return false; } }
+  function entrarAdm() { try { localStorage.setItem('mt_adm', '1'); } catch (e) {} MTA.salvar({ nome: 'Rudson', sobrenome: '', idade: '', cidade: '', estado: '', adm: 1, ts: new Date().toISOString() }); saudar(); }
   var pulou = false; try { pulou = sessionStorage.getItem('mt_pulou') === '1'; } catch (e) {}
+  if (ehAdm()) { if (!MTA.dados()) entrarAdm(); else saudar(); return; }
   if (MTA.dados()) { saudar(); return; }
   if (pulou) return;
   /* nova entrada: esquece quem usou antes neste aparelho e cadastra de novo */
@@ -35,7 +42,7 @@
     '<form id="bv-f" novalidate><input id="bv-in" type="text" maxlength="60" autocomplete="off" aria-label="Sua resposta" disabled><select id="bv-uf" aria-label="Estado" hidden></select>' +
     '<button class="btn btn-primary" id="bv-env" type="submit" disabled>Enviar</button></form>' +
     '<button class="btn" id="bv-pular" type="button">Prefiro não informar</button><button class="btn btn-primary" id="bv-ok" type="button">OK, entendi</button>' +
-    '<p class="bv-priv">A cada entrada, suas respostas são registradas, com data e hora, para personalizar a experiência e conhecer o público do MecaTech LAB. <a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a>.' +
+    '<p class="bv-priv">A cada entrada, suas respostas são registradas, com data e hora, e também o tempo de uso e os laboratórios que você abrir, para personalizar a experiência e conhecer o público do MecaTech LAB. <a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a>.' +
     (C.permitirPular !== false ? ' <button id="bv-sair" type="button">Prefiro não me identificar</button>' : '') + '</p></div>';
   document.body.appendChild(ov); ov.classList.add('on'); document.body.style.overflow = 'hidden';
   var $ = function (i) { return document.getElementById(i); };
@@ -62,6 +69,7 @@
         function limparUi() { f.removeEventListener('submit', enviarFn); pularBt.onclick = null; inp.disabled = true; env.disabled = true; pularBt.style.display = 'none'; }
         function enviarFn(e) {
           e.preventDefault(); var v;
+          if (op.adm && inp.value.trim().toLowerCase() === ADM) { limparUi(); res({ adm: true }); return; }
           if (ehUf) { v = uf.value; if (!v) { bolha('ia', 'Escolha uma opção da lista.'); return; } }
           else { v = op.fmt ? op.fmt(inp.value) : bonito(inp.value); if (!op.valida(v)) { bolha('ia', op.erro); return; } }
           limparUi(); bolha('eu', esc(ehUf ? uf.options[uf.selectedIndex].text : v)); res(v);
@@ -83,7 +91,8 @@
 
   (async function () {
     await ia(/[?&]conv=1/.test(location.search) ? 'Olá! Um amigo convidou você para conhecer o <b>MecaTech LAB</b>, laboratórios virtuais gratuitos. Para personalizar a sua experiência, preciso de algumas informações.' : 'Olá! Seja bem-vindo ao <b>MecaTech LAB</b>. Para personalizar a sua experiência, preciso de algumas informações.');
-    var nomeCompleto = await perguntar('Como posso chamar você? Pode digitar nome e sobrenome.', { ph: 'Nome e sobrenome', valida: function (v) { return NOME.test(v); }, erro: 'Pode digitar o seu nome, usando letras?' });
+    var nomeCompleto = await perguntar('Como posso chamar você? Pode digitar nome e sobrenome.', { adm: true, ph: 'Nome e sobrenome', valida: function (v) { return NOME.test(v); }, erro: 'Pode digitar o seu nome, usando letras?' });
+    if (nomeCompleto && nomeCompleto.adm) { fechar(); entrarAdm(); return; }
     var partes = nomeCompleto.split(' '), nome = partes[0], sobrenome = partes.slice(1).join(' ');
     await ia('Prazer, <b>' + esc(nome) + '</b>!');
     var idadeTxt = await perguntar('Quantos anos você tem?', { ph: 'Sua idade', pular: true, fmt: idadeFmt, valida: idadeOk, erro: 'Pode digitar só o número da sua idade?' });
@@ -95,15 +104,15 @@
       sobrenome = ''; /* menores de 18 ou idade não informada: só o primeiro nome */
       await ia(idade !== null ? 'Tudo bem, ' + esc(nome) + '! Por aqui eu registro apenas o seu primeiro nome e a idade.' : 'Sem problemas, ' + esc(nome) + '! Vou registrar apenas o seu primeiro nome.');
     }
+    var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     var dados = { nome: nome, sobrenome: sobrenome || '', idade: idade === null ? '' : idade, cidade: cidade || '', estado: estado || '' };
-    MTA.salvar({ nome: dados.nome, sobrenome: dados.sobrenome, idade: dados.idade, cidade: dados.cidade, estado: dados.estado, ts: new Date().toISOString() });
-    enviar({ nome: dados.nome, sobrenome: dados.sobrenome, idade: dados.idade, cidade: dados.cidade, estado: dados.estado, dataHora: agoraSP() });
+    MTA.salvar({ nome: dados.nome, sobrenome: dados.sobrenome, idade: dados.idade, cidade: dados.cidade, estado: dados.estado, id: id, ts: new Date().toISOString() });
+    enviar({ nome: dados.nome, sobrenome: dados.sobrenome, idade: dados.idade, cidade: dados.cidade, estado: dados.estado, id: id, dataHora: agoraSP() });
     await ia('Pronto, ' + esc(nome) + '. Suas respostas foram registradas.');
     await ia(instrucoes(nome));
     f.style.display = 'none'; okBt.style.display = 'block'; okBt.focus();
     okBt.onclick = function () {
       fechar(); saudar(); window.scrollTo(0, 0);
-      if (window.MTCorredor) window.MTCorredor.abrir({ nome: nome });
     };
   })();
 })();

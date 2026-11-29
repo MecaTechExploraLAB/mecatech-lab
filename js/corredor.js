@@ -26,6 +26,7 @@
     var s = document.createElement('script'); s.src = BASE + 'vendor/three.min.js'; s.onload = cb; s.onerror = erro; document.head.appendChild(s);
   }
   function sairDaConta() {
+    try { if (window.MTSessao) window.MTSessao.fim(); sessionStorage.removeItem('mt_seg_lab'); } catch (e) {}
     try { localStorage.removeItem('mt_visitante'); sessionStorage.removeItem('mt_sessao'); sessionStorage.removeItem('mt_pulou'); } catch (e) {}
     location.href = ROOT + 'index.html';
   }
