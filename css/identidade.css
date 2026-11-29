@@ -146,3 +146,4 @@ a.card:hover{border-color:var(--mt-blue);transform:translateY(-2px)}
 #cor-conf p{margin:0 0 10px}
 .cor-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .cor-pri{background:#ffc400;border-color:#ffc400;color:#1a1200}
+#cor-flash{position:absolute;inset:0;background:#eaf6ff;opacity:0;pointer-events:none;transition:opacity .6s ease-in}
