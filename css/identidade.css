@@ -106,3 +106,12 @@ a.card:hover{border-color:var(--mt-blue);transform:translateY(-2px)}
 .mta-act{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}.mta-act[hidden]{display:none}
 @media print{body>*:not(#mta-cert){display:none!important}#mta-cert{position:static;display:block!important;background:#fff;padding:0}.mta-card{background:#fff;color:#111;box-shadow:none;border-color:#0a7a99}.mta-nome,.mta-k{color:#0a6a88}.mta-act,#mta-f{display:none}}
 @media (prefers-reduced-motion:reduce){.bv-b,.bv-dig span{animation:none}}
+
+.mt-chip{display:inline-flex;align-items:center;gap:8px;margin-left:8px;padding:4px 4px 4px 12px;border:1px solid var(--mt-metal2);border-radius:999px;font-size:13px;color:var(--mt-mut);max-width:200px}
+.mt-chip[hidden]{display:none}.mt-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt-sair{min-height:30px;padding:2px 12px;border:1px solid var(--mt-blue);border-radius:999px;background:none;color:var(--mt-blue);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.mt-sair:hover{background:var(--mt-blue);color:#00131a}
+.bv-h em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mt-blue)}
+@media(max-width:1060px){.mt-chip{margin-left:auto}}
+@media(max-width:520px){.mt-chip span{display:none}.mt-chip{padding:3px;margin-left:6px}}
+@media print{.mt-chip{display:none}}

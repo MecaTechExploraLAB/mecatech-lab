@@ -41,7 +41,7 @@
     if (p[0] === current) a.setAttribute('aria-current', 'page');
     nav.appendChild(a);
   });
-  nav.appendChild(ext(el('a', { 'class': 'mt-ext', href: HOTMART }, 'Materiais &amp; Projetos ↗')));
+  nav.appendChild(ext(el('a', { 'class': 'mt-ext', href: HOTMART }, 'Projetos para TCC ↗')));
   var yt = ext(el('a', { 'class': 'mt-yt', href: YOUTUBE, 'aria-label': 'Canal MecaTechExplora no YouTube (abre em nova aba)' }, '<span aria-hidden="true">▶</span><span class="mt-yt-t">YouTube</span>'));
   var left = el('div', { 'class': 'mt-left' });
   left.appendChild(brand); left.appendChild(yt);
@@ -60,6 +60,24 @@
   document.addEventListener('click', function (e) { if (!header.contains(e.target)) setMenu(false); });
   window.addEventListener('resize', function () { if (window.innerWidth > 1060) setMenu(false); });
 
+  /* quem está na sessão + botão Sair */
+  var chip = el('div', { 'class': 'mt-chip', hidden: '' });
+  bar.appendChild(chip);
+  window.mtChip = function () {
+    var n = '';
+    try { if (sessionStorage.getItem('mt_sessao') === '1') n = (JSON.parse(localStorage.getItem('mt_visitante') || 'null') || {}).nome || ''; } catch (e) {}
+    chip.innerHTML = '';
+    if (!n) { chip.hidden = true; return; }
+    var s = el('span', {}); s.textContent = n;
+    var b = el('button', { type: 'button', 'class': 'mt-sair', 'aria-label': 'Sair e trocar de pessoa' }, 'Sair');
+    b.onclick = function () {
+      try { localStorage.removeItem('mt_visitante'); sessionStorage.removeItem('mt_sessao'); sessionStorage.removeItem('mt_pulou'); } catch (e) {}
+      location.href = ROOT + 'index.html';
+    };
+    chip.appendChild(s); chip.appendChild(b); chip.hidden = false;
+  };
+  window.mtChip();
+
   /* rodapé */
   var footer = el('footer', { 'class': 'mt-footer' });
   var labs = PAGES.slice(1).map(function (p) { return '<a href="' + ROOT + p[1] + '">' + p[2] + '</a>'; }).join('');
@@ -67,8 +85,8 @@
     '<div class="mt-foot">' +
     '<div><strong>MecaTech LAB</strong><p>Laboratórios virtuais gratuitos de eletrônica e mecatrônica, do canal MecaTechExplora.</p></div>' +
     '<div><h4>Laboratórios</h4><a href="' + ROOT + 'index.html">Início</a>' + labs + '</div>' +
-    '<div><h4>Materiais</h4><a href="' + ROOT + 'produtos/index.html">Materiais e Cursos</a>' +
-    '<a href="' + HOTMART + '" target="_blank" rel="noopener noreferrer">Materiais &amp; Projetos ↗</a></div>' +
+    '<div><h4>TCC e projetos</h4><a href="' + ROOT + 'produtos/index.html">Como funcionam os projetos</a>' +
+    '<a href="' + HOTMART + '" target="_blank" rel="noopener noreferrer">Projetos para TCC ↗</a></div>' +
     '<div><h4>Canal</h4><a href="' + YOUTUBE + '" target="_blank" rel="noopener noreferrer">MecaTechExplora no YouTube ↗</a></div>' +
     '</div><div class="mt-copy">© ' + new Date().getFullYear() + ' MecaTech LAB · MecaTechExplora. Os laboratórios são gratuitos.</div>';
   document.body.appendChild(footer);

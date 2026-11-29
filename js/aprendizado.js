@@ -2,8 +2,10 @@
 (function () {
   'use strict';
   var CH = 'mt_visitante';
-  function ler() { try { return JSON.parse(localStorage.getItem(CH) || 'null'); } catch (e) { return null; } }
-  function gravar(d) { try { localStorage.setItem(CH, JSON.stringify(d)); } catch (e) {} }
+  /* a identidade vale só enquanto esta aba/sessão estiver aberta: ao entrar de novo, a pessoa se cadastra outra vez */
+  function ativa() { try { return sessionStorage.getItem('mt_sessao') === '1'; } catch (e) { return false; } }
+  function ler() { try { return ativa() ? JSON.parse(localStorage.getItem(CH) || 'null') : null; } catch (e) { return null; } }
+  function gravar(d) { try { localStorage.setItem(CH, JSON.stringify(d)); sessionStorage.setItem('mt_sessao', '1'); } catch (e) {} if (window.mtChip) window.mtChip(); }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var MTA = { dados: ler, salvar: gravar, esc: esc };
   MTA.nome = function () { var d = ler(); return (d && d.nome) || ''; };
