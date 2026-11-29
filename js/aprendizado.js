@@ -7,7 +7,15 @@
   function ler() { try { return ativa() ? JSON.parse(localStorage.getItem(CH) || 'null') : null; } catch (e) { return null; } }
   function gravar(d) { try { localStorage.setItem(CH, JSON.stringify(d)); sessionStorage.setItem('mt_sessao', '1'); } catch (e) {} if (window.mtChip) window.mtChip(); }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var RAIZ = new URL('../', document.currentScript.src).href;
   var MTA = { dados: ler, salvar: gravar, esc: esc };
+  /* compartilhar: abre o menu do celular (WhatsApp, etc.); no computador, abre o WhatsApp Web */
+  MTA.compartilhar = function (texto) {
+    var t = texto || 'Laboratórios virtuais gratuitos de eletrônica e robótica, direto no navegador. Teste você também:';
+    if (navigator.share) { navigator.share({ title: 'MecaTech LAB', text: t, url: RAIZ }).catch(function () {}); return; }
+    window.open('https://wa.me/?text=' + encodeURIComponent(t + ' ' + RAIZ), '_blank', 'noopener');
+  };
+  document.addEventListener('DOMContentLoaded', function () { var b = document.getElementById('btn-share'); if (b) b.onclick = function () { MTA.compartilhar(); }; });
   MTA.nome = function () { var d = ler(); return (d && d.nome) || ''; };
   MTA.completo = function () { var d = ler(); return d ? [d.nome, d.sobrenome].filter(Boolean).join(' ') : ''; };
   /* "Muito bem, {n}!" vira "Muito bem, Rudson!"; sem nome conhecido, vira "Muito bem!" */
@@ -58,10 +66,11 @@
         '<p>Certificamos que</p><div class="mta-nome" id="mta-nome"></div>' +
         '<form id="mta-f" hidden><label for="mta-in">Como você quer que seu nome apareça no certificado?</label><input id="mta-in" maxlength="60" autocomplete="off"><button class="btn btn-primary" type="submit">Gerar certificado</button><p id="mta-e" role="alert"></p></form>' +
         '<p id="mta-txt"></p><p><b id="mta-data"></b></p><div class="mta-sel" aria-hidden="true">✓</div>' +
-        '<div class="mta-act" id="mta-act"><button class="btn btn-primary" id="mta-x" type="button">Fechar</button><button class="btn" id="mta-p" type="button">Imprimir</button></div></div>';
+        '<div class="mta-act" id="mta-act"><button class="btn btn-primary" id="mta-x" type="button">Fechar</button><button class="btn" id="mta-p" type="button">Imprimir</button><button class="btn" id="mta-sh" type="button">Compartilhar</button></div></div>';
       document.body.appendChild(certEl);
       certEl.querySelector('#mta-x').onclick = function () { certEl.classList.remove('on'); };
       certEl.querySelector('#mta-p').onclick = function () { window.print(); };
+      certEl.querySelector('#mta-sh').onclick = function () { MTA.compartilhar('Ganhei o certificado "' + ultimo.titulo + '" no MecaTech LAB, laboratórios virtuais gratuitos de eletrônica e robótica! Teste você também:'); };
       certEl.querySelector('#mta-f').addEventListener('submit', function (e) {
         e.preventDefault(); var v = certEl.querySelector('#mta-in').value.replace(/\s+/g, ' ').trim();
         if (!/^\p{L}[\p{L}'’ .-]{1,59}$/u.test(v)) { certEl.querySelector('#mta-e').textContent = 'Digite seu nome usando apenas letras.'; return; }

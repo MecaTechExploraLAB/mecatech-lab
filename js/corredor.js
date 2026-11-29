@@ -117,12 +117,47 @@
     return new T.Mesh(new T.PlaneGeometry(larg, larg / 4), new T.MeshBasicMaterial({ map: t }));
   }
 
+  function criarSom() {
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    var ctx = null, mestre = null, ligado = false, ruidoBuf = null;
+    function ruido() { if (!ruidoBuf) { var n = ctx.sampleRate * 2, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; ruidoBuf = b; } return ruidoBuf; }
+    function init() {
+      if (ctx) return; ctx = new AC(); mestre = ctx.createGain(); mestre.gain.value = 0; mestre.connect(ctx.destination);
+      var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 190; var g = ctx.createGain(); g.gain.value = 0.05; f.connect(g); g.connect(mestre);
+      [55, 55.7].forEach(function (fr) { var o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = fr; o.connect(f); o.start(); });
+      var sr = ctx.createBufferSource(); sr.buffer = ruido(); sr.loop = true; var nf = ctx.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = 1200; nf.Q.value = 0.6; var ng = ctx.createGain(); ng.gain.value = 0.012; sr.connect(nf); nf.connect(ng); ng.connect(mestre); sr.start();
+      [220, 277.2, 329.6].forEach(function (fr, i) {
+        var o = ctx.createOscillator(), gg = ctx.createGain(), l = ctx.createOscillator(), lg = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = fr; gg.gain.value = 0.012; l.frequency.value = 0.1 + i * 0.07; lg.gain.value = 0.008; l.connect(lg); lg.connect(gg.gain); o.connect(gg); gg.connect(mestre); o.start(); l.start();
+      });
+    }
+    function env(g, t, a, d, pico) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(pico, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
+    function tom(tipo, f1, f2, dur, pico, atraso) {
+      if (!ligado) return; var t = ctx.currentTime + (atraso || 0), o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = tipo; o.frequency.setValueAtTime(f1, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur); env(g, t, 0.01, dur, pico); o.connect(g); g.connect(mestre); o.start(t); o.stop(t + dur + 0.05);
+    }
+    return {
+      ativo: function () { return ligado; },
+      ligar: function (v) { init(); ligado = !!v; if (ctx.resume) ctx.resume(); mestre.gain.cancelScheduledValues(ctx.currentTime); mestre.gain.setTargetAtTime(v ? 0.9 : 0, ctx.currentTime, 0.15); if (v) this.bip(); },
+      passo: function () {
+        if (!ligado) return; var t = ctx.currentTime, sr = ctx.createBufferSource(); sr.buffer = ruido(); var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380 + Math.random() * 140; var g = ctx.createGain(); env(g, t, 0.005, 0.09, 0.16); sr.connect(f); f.connect(g); g.connect(mestre); sr.start(t, Math.random()); sr.stop(t + 0.15);
+      },
+      porta: function () {
+        if (!ligado) return; var t = ctx.currentTime, sr = ctx.createBufferSource(); sr.buffer = ruido(); var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(350, t); f.frequency.exponentialRampToValueAtTime(2400, t + 0.45);
+        var g = ctx.createGain(); env(g, t, 0.06, 0.4, 0.13); sr.connect(f); f.connect(g); g.connect(mestre); sr.start(t, Math.random()); sr.stop(t + 0.6); tom('sine', 140, 60, 0.18, 0.1);
+      },
+      bip: function () { tom('sine', 880, 1320, 0.14, 0.07); },
+      acorde: function () { tom('triangle', 523, 0, 0.35, 0.07, 0); tom('triangle', 659, 0, 0.35, 0.07, 0.09); tom('triangle', 784, 0, 0.5, 0.07, 0.18); },
+      fala: function () { tom('square', 520 + Math.random() * 120, 0, 0.05, 0.015); }
+    };
+  }
   function montar(op) {
     var T = window.THREE, nome = (op.nome || '').trim();
     var el = document.createElement('div'); el.id = 'cor'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Corredor dos laboratórios do MecaTech LAB');
     el.innerHTML = '<canvas id="cor-cv" aria-label="Corredor 3D"></canvas>' +
       '<div id="cor-top"><div class="cor-id"><i></i><span class="cor-nm"></span></div>' +
-      '<button id="cor-lista" type="button" class="cor-bt">Ver lista de laboratórios</button></div>' +
+      '<div class="cor-dir"><button id="cor-som" type="button" class="cor-bt cor-ic" aria-label="Ligar o som" aria-pressed="false">🔇</button><button id="cor-lista" type="button" class="cor-bt">Ver lista de laboratórios</button></div></div>' +
+      '<div id="cor-missao" title="Missão: conhecer as 5 salas">★ <b>0</b>/5 salas</div><div id="cor-guia" hidden><i></i><div><b>MECA</b><span></span></div></div>' +
       '<div id="cor-ajuda"><p><b>Andar:</b> setas ou W A S D</p><p><b>Olhar:</b> arraste o mouse</p><p><b>Entrar:</b> tecla E ou o botão que aparece perto da porta</p></div>' +
       '<div id="cor-dica"></div>' +
       '<div id="cor-pad" aria-hidden="true"><i></i></div>' +
@@ -142,7 +177,7 @@
     R.setPixelRatio(leve ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
     var S = new T.Scene(); S.background = new T.Color(0x050a18); S.fog = new T.Fog(0x08112a, 16, 40);
     var cam = new T.PerspectiveCamera(68, 1, 0.1, 60);
-    function tam() { var w = el.clientWidth || innerWidth, h = el.clientHeight || innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    function tam() { var w = el.clientWidth || innerWidth, h = el.clientHeight || innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (typeof posDrone === 'function' && drone) posDrone(); }
 
     S.add(new T.HemisphereLight(0xdfe9ff, 0x4a5878, 1.45));
     [-5, -13, -21, -29].forEach(function (z) { var p = new T.PointLight(0xcfe3ff, 0.8, 16); p.position.set(0, H - 0.6, z); S.add(p); });
@@ -261,6 +296,66 @@
     brilho.forEach(function (o) { var c = o.clone(); o.getWorldPosition(c.position); o.getWorldQuaternion(c.quaternion); esp.add(c); });
     if (leve) esp.visible = false;
 
+    /* câmera dentro da cena, para o drone-guia acompanhar a tela */
+    S.add(cam);
+    var drone = new T.Group(); cam.add(drone);
+    var orbe = new T.Mesh(new T.SphereGeometry(0.075, 16, 12), new T.MeshBasicMaterial({ color: 0x00d4ff })); drone.add(orbe);
+    var anel = new T.Mesh(new T.TorusGeometry(0.12, 0.012, 8, 28), new T.MeshBasicMaterial({ color: 0xbff3ff })); anel.rotation.x = 1.2; drone.add(anel);
+    var halo = new T.Mesh(new T.SphereGeometry(0.115, 14, 10), new T.MeshBasicMaterial({ color: 0x00d4ff, transparent: true, opacity: 0.18 })); drone.add(halo);
+    function posDrone() { var hh = Math.tan(34 * Math.PI / 180) * 1.4; drone.userData.bx = -hh * cam.aspect * 0.8; drone.userData.by = hh * 0.66; }
+    posDrone();
+
+    /* som (começa desligado; a pessoa liga no botão) */
+    var som = null; try { som = criarSom(); } catch (e) { som = null; }
+    var btSom = el.querySelector('#cor-som');
+    function pintaSom() { var on = !!(som && som.ativo()); btSom.textContent = on ? '🔊' : '🔇'; btSom.setAttribute('aria-pressed', String(on)); btSom.setAttribute('aria-label', on ? 'Desligar o som' : 'Ligar o som'); }
+    function tocar(f) { try { if (som) som[f](); } catch (e) {} }
+    if (!som) btSom.style.display = 'none';
+    btSom.onclick = function () { if (!som) return; try { som.ligar(!som.ativo()); localStorage.setItem('mt_som', som.ativo() ? '1' : '0'); } catch (e) {} pintaSom(); };
+    try { if (som && localStorage.getItem('mt_som') === '1') som.ligar(true); } catch (e) {}
+    pintaSom();
+
+    /* guia MECA: balões que aparecem letra por letra */
+    var guia = el.querySelector('#cor-guia'), fila = [], falando = false, temp = null, digita = null;
+    function prox() {
+      var m = fila.shift(); if (!m) { falando = false; guia.hidden = true; return; }
+      falando = true; guia.hidden = false; var sp = guia.querySelector('span'), i = 0; sp.textContent = '';
+      if (reduz) { sp.textContent = m[0]; } else {
+        digita = setInterval(function () { sp.textContent = m[0].slice(0, ++i); if (i % 3 === 0) tocar('fala'); if (i >= m[0].length) { clearInterval(digita); digita = null; } }, 28);
+      }
+      temp = setTimeout(prox, m[1] + (reduz ? 0 : m[0].length * 28));
+    }
+    function dizer(txt, ms) { fila.push([txt, ms || 4500]); if (!falando) prox(); }
+    guia.onclick = function () { if (digita) { clearInterval(digita); digita = null; } clearTimeout(temp); prox(); };
+    var DICAS = {
+      robotica: 'Robótica industrial: opere um robô de 6 eixos pelo Teach Pendant, como numa fábrica.',
+      multimetro: 'Multímetro: meça tensão e teste continuidade sem queimar nada.',
+      circuitos: 'Circuitos: ligue pilha, resistor e LED e veja a corrente passar.',
+      clp: 'CLP: ligue entradas, saídas e sinaleiros numa bancada virtual.',
+      motor: 'Motor trifásico: feche as 12 pontas para 220 ou 380 V.',
+      tv: 'Este é o nosso canal no YouTube, o MecaTechExplora.',
+      tcc: 'Aqui ficam projetos prontos de Arduino, com lista de componentes, para o seu TCC.',
+      saida: 'Esta é a saída. Ela volta ao início, para outra pessoa entrar.'
+    };
+    var ditas = {};
+
+    /* missão: conhecer as 5 salas (chegar perto de cada porta) */
+    var selos; try { selos = JSON.parse(sessionStorage.getItem('mt_selos') || '[]'); } catch (e) { selos = []; }
+    var miss = el.querySelector('#cor-missao'), dwell = 0;
+    function pintaMissao() { miss.querySelector('b').textContent = selos.length; miss.classList.toggle('ok', selos.length >= 5); }
+    function salvaSelos() { try { sessionStorage.setItem('mt_selos', JSON.stringify(selos)); } catch (e) {} }
+    function ganhaSelo(d) {
+      selos.push(d.sala); salvaSelos(); pintaMissao(); tocar('acorde');
+      if (selos.length >= 5) {
+        dizer('Parabéns! Você conheceu as 5 salas e ganhou o Selo de Explorador.', 7000);
+        var jaDeu = false; try { jaDeu = sessionStorage.getItem('mt_selo_cert') === '1'; sessionStorage.setItem('mt_selo_cert', '1'); } catch (e) {}
+        if (!jaDeu) setTimeout(function () { if (aberto && window.MTA) window.MTA.certificado({ titulo: 'Selo de Explorador', texto: 'Percorreu o corredor do MecaTech LAB e conheceu os 5 laboratórios virtuais.' }); }, 3000);
+      } else dizer('Sala conhecida: ' + d.n + '! ' + selos.length + ' de 5.', 3500);
+    }
+    pintaMissao();
+    dizer('Oi, ' + (nome || 'visitante') + '! Eu sou o MECA, o seu guia. Ande pelo corredor e chegue perto das portas.', 5500);
+    if (selos.length > 0 && selos.length < 5) dizer('Você já conheceu ' + selos.length + ' de 5 salas. Faltam ' + (5 - selos.length) + '.', 4000);
+
     /* jogador */
     var P = { x: 0, z: -1.2, yaw: 0, pit: 0 };
     var teclas = {}, joy = { x: 0, y: 0 }, perto = null, indo = null, vivo = true, pausa = false;
@@ -278,9 +373,9 @@
     function acionar() {
       if (indo || pausa || !perto) return;
       var d = perto;
-      if (d.tipo === 'tv') { abrirLink(YOUTUBE); return; }
+      if (d.tipo === 'tv') { tocar('bip'); abrirLink(YOUTUBE); return; }
       if (d.tipo === 'loja') { pausa = true; conf.hidden = false; ent.hidden = true; el.querySelector('#cor-conf-ok').focus(); return; }
-      indo = { d: d, t: 0 }; ent.hidden = true;
+      indo = { d: d, t: 0 }; ent.hidden = true; tocar('acorde');
     }
     ent.onclick = acionar;
     el.querySelector('#cor-conf-ok').onclick = function () { abrirLink(HOTMART); conf.hidden = true; pausa = false; };
@@ -345,10 +440,11 @@
     el.addEventListener('touchmove', function (e) { if (e.target === el || e.target === cv) e.preventDefault(); }, { passive: false });
     el.querySelector('#cor-lista').onclick = function () { fechar(); if (op.aoFechar) op.aoFechar(); var s = document.getElementById('laboratorios'); if (s) s.scrollIntoView(); };
 
-    var ultimo = performance.now(), raf = 0, nq = 0, soma = 0, V = { x: 0, z: 0 }, roll = 0, fase = 0, fov = 68, flash = el.querySelector('#cor-flash');
+    var ultimo = performance.now(), raf = 0, nq = 0, soma = 0, V = { x: 0, z: 0 }, roll = 0, fase = 0, fake = false, semNeg = false, fov = 68, flash = el.querySelector('#cor-flash');
     function quadro(now) {
       if (!vivo) return; raf = requestAnimationFrame(quadro);
-      var dt = Math.min(0.05, (now - ultimo) / 1000); ultimo = now;
+      if (window.__fakeNow !== undefined) { now = window.__fakeNow; if (!fake) { fake = true; ultimo = now; } } /* relógio controlado (gravação de vídeo) */
+      var dt = Math.max(0, Math.min(0.05, (now - ultimo) / 1000)); ultimo = now;
       /* se o aparelho estiver lento, liga o modo leve sozinho */
       if (!leve && ++nq > 20) { soma += dt; if (nq === 110) { if (soma / 90 > 0.04) { leve = true; esp.visible = false; matPiso.opacity = 1; R.setPixelRatio(1); tam(); } } }
       var fw = 0, st = 0, giro = 0, mov = 0;
@@ -383,23 +479,31 @@
       /* portas de correr: abrem sozinhas quando a pessoa se aproxima */
       itens.forEach(function (d) {
         if (!d.pivo) return;
-        d.alvo = (indo && indo.d === d) || Math.hypot(P.x - d.x, P.z - d.z) < 4.2 ? 1 : 0;
+        var novoAlvo = (indo && indo.d === d) || Math.hypot(P.x - d.x, P.z - d.z) < 4.2 ? 1 : 0;
+        if (novoAlvo !== d.alvo) { d.alvo = novoAlvo; if (Math.hypot(P.x - d.x, P.z - d.z) < 9) tocar('porta'); }
         d.ang += (d.alvo - d.ang) * Math.min(1, dt * 4); d.pivo.position.x = -d.desl * d.ang;
       });
       /* salas animadas (só as próximas) */
       var tt = (now - t0) / 1000; salas.forEach(function (sv) { if (Math.abs(sv.z - P.z) < 14) sv.f(tt); });
       /* câmera com peso: balanço dos passos, abertura de campo ao correr e zoom ao se aproximar */
       fase += mov * dt * 8.5;
+      if (mov > 0.35 && (Math.sin(fase) < 0) !== semNeg) { semNeg = Math.sin(fase) < 0; tocar('passo'); }
       var fovAlvo = 68 + mov * 3.5 - (perto ? 5 : 0); fov += (fovAlvo - fov) * Math.min(1, dt * 5);
       if (Math.abs(cam.fov - fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); }
       cam.position.set(P.x, 1.65 + Math.sin(fase) * 0.035 * mov, P.z); cam.rotation.set(P.pit, P.yaw, roll + Math.cos(fase * 0.5) * 0.004 * mov, 'YXZ');
       var pr = (indo || pausa) ? null : perto_();
-      if (pr !== perto) { perto = pr; if (pr) { ent.textContent = pr.rotulo; ent.hidden = false; } else ent.hidden = true; }
+      if (pr !== perto) {
+        perto = pr; dwell = 0;
+        if (pr) { ent.textContent = pr.rotulo; ent.hidden = false; var ch = pr.sala || pr.tipo; if (!ditas[ch]) { ditas[ch] = 1; dizer(DICAS[ch] || '', 5200); tocar('bip'); } } else ent.hidden = true;
+      }
+      if (perto && perto.tipo === 'lab') { dwell += dt; if (dwell > 1.2 && selos.indexOf(perto.sala) < 0) ganhaSelo(perto); }
+      /* drone-guia flutuando no canto da tela */
+      drone.position.set(drone.userData.bx, drone.userData.by + Math.sin(now / 420) * 0.025, -1.4); anel.rotation.z += dt * 2.2; halo.scale.setScalar(1 + (falando ? 0.18 * Math.sin(now / 90) : 0.05 * Math.sin(now / 500)));
       R.render(S, cam);
     }
     window.addEventListener('resize', tam); tam(); raf = requestAnimationFrame(quadro);
-    aberto = { el: el, parar: function () { vivo = false; cancelAnimationFrame(raf); document.removeEventListener('keydown', kd); document.removeEventListener('keyup', ku); window.removeEventListener('resize', tam); try { R.dispose(); } catch (e) {} } };
-    window.__cor = { P: P, itens: itens, acionar: acionar };
+    aberto = { el: el, parar: function () { vivo = false; clearTimeout(temp); clearInterval(digita); try { if (som && som.ativo()) som.ligar(false); } catch (e) {} cancelAnimationFrame(raf); document.removeEventListener('keydown', kd); document.removeEventListener('keyup', ku); window.removeEventListener('resize', tam); try { R.dispose(); } catch (e) {} } };
+    window.__cor = { P: P, itens: itens, acionar: acionar, teclas: teclas, V: V, drone: drone };
     if (op.aoAbrir) op.aoAbrir();
   }
   window.MTCorredor = { abrir: abrir, fechar: fechar };

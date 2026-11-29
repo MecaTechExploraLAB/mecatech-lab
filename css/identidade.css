@@ -136,7 +136,7 @@ a.card:hover{border-color:var(--mt-blue);transform:translateY(-2px)}
 .cor-id{padding:8px 14px;border:1px solid #1e90ff88;border-radius:12px;background:#07142ccc;box-shadow:0 0 14px #1e90ff33}
 .cor-nm{max-width:40vw}
 .cor-bt{border-color:#1e90ff88;background:#07142ccc;box-shadow:0 0 14px #1e90ff33}
-#cor-ajuda{position:absolute;top:70px;right:12px;width:min(270px,40vw);padding:12px 14px;border:1px solid #1e90ff88;border-radius:12px;background:#07142ccc;box-shadow:0 0 18px #1e90ff44;font-size:13px;color:var(--mt-text);pointer-events:none}
+#cor-ajuda{position:absolute;bottom:60px;right:12px;width:min(270px,40vw);padding:12px 14px;border:1px solid #1e90ff88;border-radius:12px;background:#07142ccc;box-shadow:0 0 18px #1e90ff44;font-size:13px;color:var(--mt-text);pointer-events:none}
 #cor-ajuda p{margin:0 0 6px}#cor-ajuda p:last-child{margin:0}
 #cor-dica{padding:6px 12px;border-radius:999px;background:#07142caa;width:max-content;max-width:92%;margin:0 auto;left:0;right:0}
 #cor-ent{border:1px solid #bff3ff;box-shadow:0 0 22px #00d4ffaa,0 6px 24px #000a}
@@ -150,3 +150,10 @@ a.card:hover{border-color:var(--mt-blue);transform:translateY(-2px)}
 #cor-btns{display:none;position:absolute;right:16px;bottom:96px;grid-template-columns:repeat(2,64px);gap:8px}
 #cor-btns button{width:64px;height:64px;border-radius:16px;border:1px solid #1e90ffaa;background:#07142cd9;color:#bfe8ff;font-size:26px;touch-action:none;-webkit-tap-highlight-color:transparent;box-shadow:0 0 14px #1e90ff44}
 #cor-btns button.on{background:#00d4ff;color:#00131a}
+.cor-dir{display:flex;gap:8px;align-items:center}
+.cor-ic{width:44px;min-height:40px;padding:0;font-size:18px}
+#cor-missao{position:absolute;top:62px;right:12px;padding:5px 12px;border:1px solid #ffc40088;border-radius:999px;background:#07142ccc;color:#ffd866;font-size:13px;pointer-events:none}
+#cor-missao.ok{background:#ffc400;color:#1a1200;border-color:#ffc400}
+#cor-guia{position:absolute;top:100px;left:calc(10% + 34px);right:12px;max-width:520px;display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border:1px solid #00d4ff99;border-radius:14px;background:#07142cee;box-shadow:0 0 18px #00d4ff44;color:var(--mt-text);font-size:14px;line-height:1.4;cursor:pointer}
+#cor-guia[hidden]{display:none}#cor-guia i{display:none}#cor-guia b{display:block;color:#00d4ff;font-size:11px;letter-spacing:.12em;margin-bottom:2px}
+@media(max-width:520px){#cor-lista{font-size:12px;padding:8px 10px}.cor-nm{max-width:22vw}#cor-guia{font-size:13px}}
