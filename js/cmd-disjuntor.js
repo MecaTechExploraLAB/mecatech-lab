@@ -76,6 +76,14 @@
     explicaT: 'Entenda o disjuntor',
     explica: '<p><b>Para que serve:</b> o disjuntor protege a fiação e a instalação contra corrente maior do que ela aguenta. Fio esquentando demais pode derreter a isolação e causar incêndio. Ele <b>não protege uma pessoa contra choque</b>: para isso existe o DR.</p><p><b>Disparo térmico (sobrecarga):</b> uma lâmina de dois metais (bimetal) esquenta com a corrente e dobra. Quanto maior a corrente acima do limite, mais rápido ele desarma, de segundos a minutos. Por isso um forno ligeiramente acima do limite demora a desarmar e um chuveiro bem acima desarma logo.</p><p><b>Disparo magnético (curto-circuito):</b> uma bobina reage à corrente enorme de um curto e abre o circuito em milésimos de segundo.</p><p><b>Rearme:</b> depois de desarmar, a alavanca fica no meio. Primeiro puxe para baixo (desligado), depois suba. Antes de rearmar, descubra a causa: se o defeito continua, ele desarma de novo.</p><p><b>Escolha do valor:</b> o disjuntor é dimensionado pelo fio, não pelo aparelho. Trocar por um maior para "parar de desarmar" deixa o fio sem proteção. Este laboratório é uma simplificação didática.</p>',
     cert: { titulo: 'Laboratório de Comandos Elétricos: Disjuntor', texto: 'concluiu os 3 desafios do módulo Disjuntor: ligar o circuito, provocar o desarme por sobrecarga e rearmar corretamente após um curto-circuito.' },
+    aula: { passos: [
+      { t: 'O guardião da instalação', d: 'O <b>disjuntor</b> fica no fio fase e abre o circuito quando a corrente passa do limite. Este é de <b>10 A</b>. Agora ele está desligado: o contato está aberto e a lâmpada apagada.', cena: 1, acoes: [] },
+      { t: 'Ligando', d: 'Alavanca para cima: o contato fecha e a corrente passa. O amperímetro mostra <b>1 A</b>, bem abaixo do limite, e a lâmpada acende.', cena: 1, acoes: ['lever'] },
+      { t: 'Sobrecarga: o disparo térmico', d: 'Ligue algo que puxa mais de 10 A, como o chuveiro com <b>18 A</b>. Uma lâmina de dois metais (o <b>bimetal</b>) esquenta, dobra e abre o contato. Quanto maior a corrente, mais rápido desarma.', cena: 2, acoes: ['L:chuv'] },
+      { t: 'Rearmando', d: 'Depois de desarmar, a alavanca fica no meio. Primeiro <b>tire a causa</b> (o chuveiro), depois puxe a alavanca para baixo e suba de novo. Se o defeito continuar, ele desarma outra vez.', cena: 2, acoes: ['L:lamp', 'lever', 'lever'] },
+      { t: 'Curto-circuito: o disparo magnético', d: 'No curto, a corrente vai a <b>centenas de ampères</b>. Uma bobina interna age em milésimos de segundo e abre o circuito na hora, antes dos fios derreterem.', cena: 3, acoes: ['curto'] },
+      { t: 'O que lembrar', d: 'O disjuntor protege <b>o fio</b>, não a pessoa: para choque existe o DR. E nunca troque por um maior só para parar de desarmar. Isso deixa o fio sem proteção.', cena: 3, acoes: [] }
+    ] },
     CH: [
       { t: 'Ligue o disjuntor.', d: 'Feche o circuito e veja a lâmpada acender e o amperímetro marcar a corrente.', h: 'Toque na alavanca do disjuntor (ou no botão "Ligar").', cena: 1, ok: function () { return !!visto.ligou; } },
       { t: 'Provoque uma sobrecarga.', d: 'Ligue uma carga que passe do limite de 10 A e espere o disjuntor desarmar sozinho.', h: 'Escolha o chuveiro (18 A) com o disjuntor ligado. Veja a barra do bimetal encher até desarmar.', cena: 2, ok: function () { return !!visto.sobre; } },
@@ -108,7 +116,7 @@
       garantir();
     },
     enter: function (c) { if (c === 3 && load !== 'curto') load = 'lamp'; if (c === 1) load = 'lamp'; },
-    reset: function () { on = false; trip = null; load = 'lamp'; heat = 0; ultimoTrip = null; barW = -1; garantir(); },
+    reset: function () { on = false; trip = null; load = 'lamp'; heat = 0; ultimoTrip = null; visto = {}; barW = -1; garantir(); },
     bind: function (stage, refresh) { R = refresh; }
   };
   CMD.reg(m);

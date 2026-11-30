@@ -40,3 +40,8 @@ Um laboratório só, com um módulo por componente. O motor comum fica em js/com
 troque id/nome/desenhos/desafios, chame CMD.reg(...) e inclua a linha <script> em comandos.html. A ordem dos scripts define
 a ordem das abas. O tempo de uso é registrado por módulo ("Comandos: Disjuntor", etc.). As páginas antigas gnd.html,
 componentes.html e diagnostico.html só redirecionam para cá (o link do Short "O que é GND?" continua valendo).
+
+Estante e aulas: comandos.html abre na estante (catálogo em js/comandos.js, lista CAT). Cada componente tem as abas Aula (lousa, passo a passo)
+e Bancada (experimentos e desafios). Para dar aula a um componente, preencha 'aula: { passos: [{ t, d, cena, acoes }] }' no módulo:
+t é o título na lousa, d o texto, cena a cena do desenho e acoes a lista de ações aplicadas no passo (as mesmas de act()).
+Para tirar o "Em breve" de um card, crie o módulo com o mesmo id usado na lista CAT.
