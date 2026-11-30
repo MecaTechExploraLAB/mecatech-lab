@@ -12,8 +12,9 @@
     V = JSON.parse(localStorage.getItem('mt_visitante') || 'null');
   } catch (e) { return; }
   if (!V || !V.id) return;
-  var NOMES = { index: 'Início', multimetro: 'Multímetro', circuitos: 'Circuitos', robotica: 'Robótica industrial', clp: 'CLP', motor: 'Motor trifásico', componentes: 'Componentes', diagnostico: 'Diagnóstico' };
-  var pg = (location.pathname.match(/([^\/]+)\.html$/) || [, 'index'])[1], lab = NOMES[pg] || 'Outras páginas';
+  var NOMES = { index: 'Início', multimetro: 'Multímetro', circuitos: 'Circuitos', comandos: 'Comandos elétricos', gnd: 'GND', robotica: 'Robótica industrial', clp: 'CLP', motor: 'Motor trifásico', componentes: 'Componentes', diagnostico: 'Diagnóstico' };
+  var pg = (location.pathname.match(/([^\/]+)\.html$/) || [, 'index'])[1], lab0 = NOMES[pg] || 'Outras páginas';
+  function lab() { return window.__mtLab || lab0; }
   var labs = {}, total = 0, enviado = -1, ultimo = Date.now(), fim = false;
   try { labs = JSON.parse(sessionStorage.getItem('mt_seg_lab') || '{}') || {}; } catch (e) { labs = {}; }
   Object.keys(labs).forEach(function (k) { total += +labs[k] || 0; });
@@ -23,12 +24,12 @@
   function envia(final) {
     if (!final && total === enviado) return;
     enviado = total;
-    try { fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ tipo: 'ping', id: V.id, ativoSeg: total, labs: labs, lab: lab, fim: !!final }), keepalive: true }).catch(function () {}); } catch (e) {}
+    try { fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ tipo: 'ping', id: V.id, ativoSeg: total, labs: labs, lab: lab(), fim: !!final }), keepalive: true }).catch(function () {}); } catch (e) {}
   }
   setInterval(function () {
     if (fim) return;
     if (document.visibilityState === 'visible' && Date.now() - ultimo < 120000) {
-      labs[lab] = (+labs[lab] || 0) + 1; total++;
+      var L = lab(); labs[L] = (+labs[L] || 0) + 1; total++;
       try { sessionStorage.setItem('mt_seg_lab', JSON.stringify(labs)); } catch (e) {}
     }
   }, 1000);

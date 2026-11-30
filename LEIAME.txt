@@ -33,3 +33,10 @@ CONTATO, CONTADOR E PÁGINAS NOVAS
   real, acima de js/config.js > minContador (padrão 50). Para ativar, cole o novo Codigo.gs no Apps Script e publique uma NOVA versão
   da implantação (Implantar > Gerenciar implantações > editar > Nova versão); a URL /exec continua a mesma.
 - professores.html (roteiro de aula) e privacidade.html (texto de privacidade em linguagem simples).
+
+COMANDOS ELÉTRICOS (laboratorios/comandos.html)
+Um laboratório só, com um módulo por componente. O motor comum fica em js/comandos.js e cada módulo em js/cmd-NOME.js
+(disjuntor, gnd, contatora). Para criar o próximo (relé de interface, botoeira, relé térmico...), copie js/cmd-disjuntor.js,
+troque id/nome/desenhos/desafios, chame CMD.reg(...) e inclua a linha <script> em comandos.html. A ordem dos scripts define
+a ordem das abas. O tempo de uso é registrado por módulo ("Comandos: Disjuntor", etc.). As páginas antigas gnd.html,
+componentes.html e diagnostico.html só redirecionam para cá (o link do Short "O que é GND?" continua valendo).
