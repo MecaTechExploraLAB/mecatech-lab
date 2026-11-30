@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var S = CMD.s, el = S.el, T = S.T2, fio = S.fio;
-  var sw = false, s0p = false, s1p = false, selo = true, K = false, defeito = 'nenhum', stuck = false, visto = {}, R = function () { };
+  var sw = false, s0p = false, s1p = false, selo = true, K = false, defeito = 'nenhum', stuck = false, med = null, visto = {}, R = function () { };
   function bobinaE(c) { return c === 2 ? (!s0p && (s1p || (selo && K))) : sw; }
   function calc() {
     var c = m.cena, e = bobinaE(c);
@@ -13,6 +13,14 @@
   }
   function potencia() { return K || (defeito === 'colado' && stuck); }
   function bobinaLig(c) { return bobinaE(c); }
+  var PONTOS = { bob: ['A1', 'A2', [500, 90], [500, 270]], p1: ['1', '2', [290, 90], [290, 270]], p2: ['3', '4', [350, 90], [350, 270]], p3: ['5', '6', [410, 90], [410, 270]] };
+  function leitura() {
+    if (!med) return null;
+    var P = PONTOS[med], par = P[0] + ' e ' + P[1];
+    if (sw) return { v: '---', t: 'Para medir resistência ou continuidade, desenergize a bobina antes. Nunca meça assim com tensão aplicada.' };
+    if (med === 'bob') return defeito === 'bobina' ? { v: 'OL', t: 'Multímetro entre ' + par + ': OL (infinito). A bobina está aberta, o fio interno rompeu. Ela precisa ser trocada.' } : { v: '1,3 kΩ', t: 'Multímetro entre ' + par + ': 1,3 kΩ. A bobina está inteira (tem resistência).' };
+    return potencia() ? { v: '0,0 Ω', t: 'Multímetro entre ' + par + ': 0,0 Ω, com continuidade. Mas a bobina está desligada, então o contato deveria estar aberto: ele está colado.' } : { v: 'OL', t: 'Multímetro entre ' + par + ': OL, sem continuidade. Com a bobina desligada, o contato está aberto, como deve ser.' };
+  }
   function motor(x, y, w, h, run) {
     var s = el('rect', { x: x, y: y, width: w, height: h, rx: 12, fill: run ? '#0b3d2a' : '#13203F', stroke: run ? '#2ea372' : '#2d4a7a', 'stroke-width': 3 });
     var cx = x + w / 2, cy = y + h / 2;
@@ -44,6 +52,7 @@
     s += el('rect', { x: 690, y: 120, width: 80, height: 80, rx: 8, fill: '#13203F', stroke: '#2d4a7a', 'stroke-width': 2 }) + T(730, 154, 'COMANDO', '#9fb2d0', 10) + T(730, 184, '220 V', '#e6edf7', 14);
     s += '<g data-act="sw" role="button" tabindex="0" aria-label="Chave que energiza a bobina"><circle cx="610" cy="50" r="6" fill="#9fb2d0"/><circle cx="690" cy="50" r="6" fill="#9fb2d0"/><path d="M610 50L' + (sw ? '690 50' : '680 22') + '" stroke="' + (sw ? '#ffd23f' : '#9fb2d0') + '" stroke-width="5" stroke-linecap="round"/><rect x="590" y="10" width="120" height="70" fill="transparent"/></g>';
     s += T(650, 88, sw ? 'chave fechada' : 'chave aberta', sw ? '#7ef2be' : '#9fb2d0', 11);
+    if (c === 3 && med) { var Q = PONTOS[med]; s += el('circle', { cx: Q[2][0], cy: Q[2][1], r: 11, fill: '#ff4d4d', stroke: '#fff', 'stroke-width': 2 }) + el('circle', { cx: Q[3][0], cy: Q[3][1], r: 11, fill: '#111', stroke: '#fff', 'stroke-width': 2 }); }
     /* motor */
     s += motor(270, 318, 160, 80, cl);
     s += T(620, 336, cl ? 'motor ligado' : 'motor parado', cl ? '#7ef2be' : '#9fb2d0', 13);
@@ -95,20 +104,22 @@
     coach: '{n}, comece energizando a bobina: toque na chave.',
     livre: 'Experimente à vontade: energize a bobina, aperte S1 e S0, remova o selo e teste os defeitos.',
     explicaT: 'Entenda a contatora',
-    explica: '<p><b>O que é:</b> uma chave liga-desliga acionada por eletroímã. Quando a <b>bobina</b> (terminais A1 e A2) recebe tensão, ela vira um ímã, puxa o núcleo e fecha os <b>contatos de potência</b> (1-2, 3-4, 5-6), que levam a corrente do motor.</p><p><b>Circuito de potência e de comando:</b> o motor usa fios grossos nos contatos de potência. A bobina usa fios finos e pouca corrente, comandada por botões. Assim, um botão pequeno liga um motor grande com segurança.</p><p><b>Selo:</b> um contato auxiliar normalmente aberto (13-14) em paralelo com o botão liga (S1). Quando a contatora puxa, esse contato fecha e mantém a bobina energizada mesmo depois de soltar S1. O botão desliga (S0, normalmente fechado) corta o circuito e solta tudo.</p><p><b>Defeitos comuns:</b> bobina queimada (aberta): tem tensão mas não puxa. Contato colado (soldado por arco): a bobina desliga, mas o contato continua fechado e o motor não para, o que é perigoso. Com o multímetro: bobina aberta dá resistência infinita; contato colado dá continuidade entre 1 e 2 com a bobina desligada.</p><p>Este laboratório é uma simplificação didática: não mostra partida de motor, nem sobrecorrente.</p>',
-    cert: { titulo: 'Laboratório de Comandos Elétricos: Contatora', texto: 'concluiu os 3 desafios do módulo Contatora: fechar os contatos pela bobina, montar o selo com a botoeira e identificar os defeitos de bobina aberta e contato colado.' },
+    explica: '<p><b>O que é:</b> uma chave liga-desliga acionada por eletroímã. Quando a <b>bobina</b> (terminais A1 e A2) recebe tensão, ela vira um ímã, puxa o núcleo e fecha os <b>contatos de potência</b> (1-2, 3-4, 5-6), que levam a corrente do motor.</p><p><b>Circuito de potência e de comando:</b> o motor usa fios grossos nos contatos de potência. A bobina usa fios finos e pouca corrente, comandada por botões. Assim, um botão pequeno liga um motor grande com segurança.</p><p><b>Selo:</b> um contato auxiliar normalmente aberto (13-14) em paralelo com o botão liga (S1). Quando a contatora puxa, esse contato fecha e mantém a bobina energizada mesmo depois de soltar S1. O botão desliga (S0, normalmente fechado) corta o circuito e solta tudo.</p><p><b>Defeitos comuns:</b> bobina queimada (aberta): tem tensão mas não puxa. Contato colado (soldado por arco): a bobina desliga, mas o contato continua fechado e o motor não para, o que é perigoso. Com o multímetro (sempre com a bobina desenergizada): bobina aberta dá resistência infinita (OL); contato colado dá continuidade (0,0 Ω) entre 1 e 2. Quer treinar o multímetro em si? Veja o <a href="multimetro.html">laboratório de multímetro</a>.</p><p>Este laboratório é uma simplificação didática: não mostra partida de motor, nem sobrecorrente.</p>',
+    cert: { titulo: 'Laboratório de Comandos Elétricos: Contatora', texto: 'concluiu os 3 desafios do módulo Contatora: fechar os contatos pela bobina, montar o selo com a botoeira e diagnosticar com o multímetro os defeitos de bobina aberta e contato colado.' },
     CH: [
       { t: 'Feche os contatos.', d: 'Energize a bobina e veja os contatos de potência fecharem e o motor ligar.', h: 'Toque na chave do desenho (ou no botão "Energizar a bobina").', cena: 1, ok: function () { return !!visto.puxou; } },
       { t: 'Faça o selo.', d: 'Aperte S1, solte, e veja o motor continuar ligado sozinho. Depois aperte S0 para desligar.', h: 'Deixe o selo ligado, toque em "Apertar S1 (liga)" e espere soltar. O contato 13-14 mantém a bobina.', cena: 2, ok: function () { return !!visto.selou; } },
-      { t: 'Ache os dois defeitos.', d: 'Teste a bobina aberta (energiza e nada acontece) e o contato colado (desenergiza e o motor segue ligado).', h: 'Escolha "Bobina queimada" e energize. Depois escolha "Contato colado", energize e desenergize.', cena: 3, ok: function () { return !!(visto.bob && visto.col); } }
+      { t: 'Ache os dois defeitos.', d: 'Reproduza a bobina aberta e o contato colado e confirme cada um medindo com o multímetro.', h: 'Escolha "Bobina queimada", energize, desenergize e meça A1–A2 (dá OL). Depois escolha "Contato colado", energize, desenergize e meça 1–2 (dá 0,0 Ω).', cena: 3, ok: function () { return !!(visto.bob && visto.col && visto.medBob && visto.medCol); } }
     ],
     vb: function (c) { return c === 2 ? '0 50 800 370' : '200 0 580 410'; },
-    sig: function () { return [sw, s0p, s1p, selo, K, defeito, stuck].join('|'); },
+    sig: function () { return [sw, s0p, s1p, selo, K, defeito, stuck, med].join('|'); },
     draw: function (c) { return c === 2 ? drawSelo() : drawPot(c); },
     acoes: function (c) {
       if (c === 1) return '<button class="btn btn-primary" data-act="sw" type="button">' + (sw ? 'Desenergizar a bobina' : 'Energizar a bobina') + '</button>';
       if (c === 2) return '<button class="btn btn-primary" data-act="S1" type="button" aria-pressed="' + s1p + '">Apertar S1 (liga)</button><button class="btn" data-act="S0" type="button" aria-pressed="' + s0p + '">Apertar S0 (desliga)</button><button class="btn sm" data-act="selo" type="button" aria-pressed="' + selo + '">Selo (fio 13-14): ' + (selo ? 'ligado' : 'removido') + '</button>';
-      return ['nenhum:Sem defeito', 'bobina:Bobina queimada', 'colado:Contato colado'].map(function (x) { var p = x.split(':'); return '<button class="btn sm" data-act="D:' + p[0] + '" type="button" aria-pressed="' + (defeito === p[0]) + '">' + p[1] + '</button>'; }).join('') + '<button class="btn btn-primary" data-act="sw" type="button">' + (sw ? 'Desenergizar a bobina' : 'Energizar a bobina') + '</button><a class="btn sm" href="multimetro.html">Medir no multímetro</a>';
+      var L = leitura(), btM = [['bob', 'Bobina A1–A2'], ['p1', 'Contato 1–2'], ['p2', 'Contato 3–4'], ['p3', 'Contato 5–6']].map(function (x) { return '<button class="btn sm" data-act="M:' + x[0] + '" type="button" aria-pressed="' + (med === x[0]) + '">' + x[1] + '</button>'; }).join('');
+      return ['nenhum:Sem defeito', 'bobina:Bobina queimada', 'colado:Contato colado'].map(function (x) { var p = x.split(':'); return '<button class="btn sm" data-act="D:' + p[0] + '" type="button" aria-pressed="' + (defeito === p[0]) + '">' + p[1] + '</button>'; }).join('') + '<button class="btn btn-primary" data-act="sw" type="button">' + (sw ? 'Desenergizar a bobina' : 'Energizar a bobina') + '</button>'
+        + '<div class="mmrow"><b>Multímetro (ohms / continuidade):</b> ' + btM + '<output class="mmd" aria-live="polite">' + (L ? L.v : '— — —') + '</output></div>';
     },
     status: function (c) {
       var cl = potencia();
@@ -118,6 +129,7 @@
         if (K) return 'A contatora segue puxada sozinha: o contato 13-14 (selo) está em paralelo com S1 e mantém a bobina energizada. Aperte S0 para desligar.';
         return selo ? 'Tudo parado. Aperte S1 para ligar: com o selo ligado, o motor continua depois de soltar o botão.' : 'Sem selo, o motor só funciona enquanto você segura S1. Ligue o selo e compare.';
       }
+      var L = leitura(); if (c === 3 && L) return L.t;
       if (defeito === 'bobina') return sw ? 'Bobina queimada (aberta): tem tensão na chave, mas a bobina aberta não vira ímã. Os contatos não fecham e o motor fica parado. No multímetro, a bobina daria resistência infinita.' : 'Defeito escolhido: bobina queimada. Energize para ver o sintoma.';
       if (defeito === 'colado') {
         if (!sw && cl) return 'Contato colado: a bobina está desligada, mas o contato continua fechado e o motor segue ligado. O botão desliga não adianta. No multímetro, há continuidade entre 1 e 2 mesmo sem energia na bobina.';
@@ -128,16 +140,17 @@
     },
     act: function (a) {
       var c = m.cena;
-      if (a === 'sw') sw = !sw;
+      if (a === 'sw') { sw = !sw; med = null; }
+      else if (a.indexOf('M:') === 0) { med = a.slice(2); }
       else if (a === 'S1') { s1p = true; if (timer1) clearTimeout(timer1); timer1 = soltar(1); }
       else if (a === 'S0') { s0p = true; if (timer0) clearTimeout(timer0); timer0 = soltar(0); }
       else if (a === 'selo') selo = !selo;
-      else if (a.indexOf('D:') === 0) { defeito = a.slice(2); stuck = false; }
+      else if (a.indexOf('D:') === 0) { defeito = a.slice(2); stuck = false; med = null; }
       calc();
-      if (c === 3) { if (defeito === 'bobina' && sw) visto.bob = 1; if (defeito === 'colado' && !sw && potencia()) visto.col = 1; }
+      if (c === 3) { if (defeito === 'bobina' && sw) visto.bob = 1; if (defeito === 'colado' && !sw && potencia()) visto.col = 1; if (med && !sw) { if (med === 'bob' && defeito === 'bobina') visto.medBob = 1; if (med !== 'bob' && defeito === 'colado' && potencia()) visto.medCol = 1; } }
     },
-    enter: function (c) { sw = false; s0p = false; s1p = false; K = false; stuck = false; if (c !== 3) defeito = 'nenhum'; if (timer0) clearTimeout(timer0); if (timer1) clearTimeout(timer1); timer0 = timer1 = null; calc(); },
-    reset: function () { sw = false; s0p = false; s1p = false; selo = true; K = false; defeito = 'nenhum'; stuck = false; visto = {}; if (timer0) clearTimeout(timer0); if (timer1) clearTimeout(timer1); timer0 = timer1 = null; },
+    enter: function (c) { sw = false; s0p = false; s1p = false; K = false; stuck = false; med = null; if (c !== 3) defeito = 'nenhum'; if (timer0) clearTimeout(timer0); if (timer1) clearTimeout(timer1); timer0 = timer1 = null; calc(); },
+    reset: function () { sw = false; s0p = false; s1p = false; selo = true; K = false; defeito = 'nenhum'; stuck = false; med = null; visto = {}; if (timer0) clearTimeout(timer0); if (timer1) clearTimeout(timer1); timer0 = timer1 = null; },
     bind: function (stage, refresh) { R = refresh; }
   };
   CMD.reg(m);
