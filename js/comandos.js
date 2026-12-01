@@ -29,6 +29,7 @@
     fusivel: '<rect x="8" y="17" width="32" height="14" rx="3"/><path d="M2 24h6M40 24h6M14 24h20"/>',
     termico: '<rect x="8" y="8" width="32" height="32" rx="4"/><path d="M14 30q5-14 10 0t10 0"/><path d="M16 8V3M32 8V3"/>',
     botoeira: '<rect x="12" y="26" width="24" height="14" rx="3"/><rect x="16" y="14" width="16" height="12" rx="6"/><path d="M24 14V8"/>',
+    seletora: '<circle cx="24" cy="26" r="14"/><path d="M24 26l7-9"/><path d="M8 8l4 4M40 8l-4 4M24 4v5"/>',
     emergencia: '<circle cx="24" cy="20" r="13"/><rect x="14" y="34" width="20" height="8" rx="2"/><path d="M18 14l12 12M30 14L18 26"/>',
     contatora: '<rect x="6" y="6" width="36" height="36" rx="4"/><rect x="26" y="14" width="10" height="20" rx="2"/><path d="M13 12v8M13 28v8M13 20l5 8"/>',
     rele: '<rect x="8" y="12" width="32" height="24" rx="4"/><rect x="13" y="18" width="9" height="12" rx="1"/><path d="M28 18v12M28 24l6-5"/>',
@@ -38,7 +39,7 @@
   var CAT = [
     { g: 'Base', i: [['gnd', 'GND', 'O que fecha toda linha: retorno e referência.']] },
     { g: 'Proteção', i: [['disjuntor', 'Disjuntor', 'Protege a fiação contra sobrecarga e curto.'], ['fusivel', 'Fusível', 'O elo que queima para proteger o circuito.'], ['termico', 'Relé térmico', 'Protege o motor contra sobrecarga.']] },
-    { g: 'Comando', i: [['botoeira', 'Botoeira', 'Liga e desliga: contatos NA e NF.'], ['emergencia', 'Botão de emergência', 'Para tudo na hora.']] },
+    { g: 'Comando', i: [['botoeira', 'Botoeira', 'Liga e desliga: contatos NA e NF.'], ['seletora', 'Seletora e fim de curso', 'Escolhe o modo e avisa o limite do movimento.'], ['emergencia', 'Botão de emergência', 'Para tudo na hora.']] },
     { g: 'Acionamento', i: [['contatora', 'Contatora', 'Chave comandada por bobina.'], ['rele', 'Relé de interface', 'Liga cargas pequenas e isola o comando.'], ['temporizador', 'Relé temporizador', 'Liga ou desliga depois de um tempo.']] },
     { g: 'Sinalização', i: [['sinaleiro', 'Sinaleiro', 'Mostra o estado da máquina.']] }
   ];
