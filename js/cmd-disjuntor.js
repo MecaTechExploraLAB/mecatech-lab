@@ -80,7 +80,7 @@
     aula: { passos: [
       { t: 'O guardião da instalação', d: 'O <b>disjuntor</b> fica no fio fase e abre o circuito quando a corrente passa do limite. Este é de <b>10 A</b>. Agora ele está desligado: o contato está aberto e a lâmpada apagada.', cena: 1, acoes: [] },
       { t: 'Ligando', d: 'Alavanca para cima: o contato fecha e a corrente passa. O amperímetro mostra <b>1 A</b>, bem abaixo do limite, e a lâmpada acende.', cena: 1, acoes: ['lever'] },
-      { t: 'Sobrecarga: o disparo térmico', d: 'Ligue algo que puxa mais de 10 A, como o chuveiro com <b>18 A</b>. Uma lâmina de dois metais (o <b>bimetal</b>) esquenta, dobra e abre o contato. Quanto maior a corrente, mais rápido desarma.', cena: 2, acoes: ['L:chuv'] },
+      { t: 'Sobrecarga: o disparo térmico', d: 'Ao ligar algo que puxa mais de 10 A, como o chuveiro com <b>18 A</b>, uma lâmina de dois metais (o <b>bimetal</b>) esquenta, dobra e abre o contato. Quanto maior a corrente, mais rápido desarma.', cena: 2, acoes: ['L:chuv'] },
       { t: 'Rearmando', d: 'Depois de desarmar, a alavanca fica no meio. Primeiro <b>tire a causa</b> (o chuveiro), depois puxe a alavanca para baixo e suba de novo. Se o defeito continuar, ele desarma outra vez.', cena: 2, acoes: ['L:lamp', 'lever', 'lever'] },
       { t: 'Curto-circuito: o disparo magnético', d: 'No curto, a corrente vai a <b>centenas de ampères</b>. Uma bobina interna age em milésimos de segundo e abre o circuito na hora, antes dos fios derreterem.', cena: 3, acoes: ['curto'] },
       { t: 'O que lembrar', d: 'O disjuntor protege <b>o fio</b>, não a pessoa: para choque existe o DR. E nunca troque por um maior só para parar de desarmar. Isso deixa o fio sem proteção.', cena: 3, acoes: [] }

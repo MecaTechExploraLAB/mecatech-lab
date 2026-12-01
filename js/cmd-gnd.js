@@ -4,13 +4,14 @@
   var S = CMD.s, el = S.el, T = S.T, fio = S.fio, gsym = S.gsym, led = S.led, resistor = S.resistor, bateria = S.bateria, f1 = S.f1;
   var ret = false, gnd = 'N', visit = { N: 1 }, gw = false, moved = false, drag = null;
   var VOLT = { P: 9, M: 2, N: 0 }, POS = { P: [162, 120], M: [560, 90], N: [162, 340] };
+  function aula() { return !!(CMD.cur && CMD.cur._modo === 'aula'); }
   function cena1() {
     var on = ret, s = '';
     s += bateria(140, 150);
     s += fio('M162 150V90H210', on) + resistor(210, 90) + fio('M338 90H560V150', on) + T(274, 60, 'Resistor', '#9fb2d0', 14) + led(560, 150, on) + fio('M560 206V250', on) + T(620, 200, 'LED', '#9fb2d0', 14);
     s += fio('M162 300V340', on);
     if (on) { s += fio('M560 250V340H162', on); }
-    else { s += '<g data-act="ret" role="button" tabindex="0" aria-label="Ligar o fio de retorno ao GND"><path d="M560 250V292" stroke="#9fb2d0" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="560" cy="300" r="12" fill="#ffb454" stroke="#fff" stroke-width="2"/><circle cx="560" cy="300" r="34" fill="none" stroke="#ffb454" stroke-width="2" stroke-dasharray="5 5"/><circle cx="162" cy="340" r="30" fill="none" stroke="#7ec8ff" stroke-width="2" stroke-dasharray="5 5"/><rect x="520" y="270" width="80" height="60" fill="transparent"/></g>' + T(560, 372, 'ponta solta', '#ffb454', 14); }
+    else { s += '<g data-act="ret" role="button" tabindex="0" aria-label="Ligar o fio de retorno ao GND"><path d="M560 250V292" stroke="#9fb2d0" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="560" cy="300" r="12" fill="#ffb454" stroke="#fff" stroke-width="2"/><circle cx="560" cy="300" r="34" fill="none" stroke="#ffb454" stroke-width="2" stroke-dasharray="5 5"/><circle cx="162" cy="340" r="30" fill="none" stroke="#7ec8ff" stroke-width="2" stroke-dasharray="5 5"/><rect x="520" y="270" width="80" height="60" fill="transparent"/></g>' + T(560, 372, aula() ? 'linha aberta' : 'ponta solta', '#ffb454', 14); }
     s += gsym(162, 346, '#7ec8ff') + T(162, 404, 'GND (retorno)', '#7ec8ff', 14);
     return s;
   }
@@ -26,7 +27,7 @@
     });
     var g = POS[gnd], rot = gnd === 'N' ? '' : gnd === 'M' ? 'rotate(180 ' + g[0] + ' ' + g[1] + ')' : 'rotate(90 ' + g[0] + ' ' + g[1] + ')';
     s += '<g id="gsym" role="img" aria-label="Símbolo de GND, arraste até um ponto" transform="' + rot + '"><circle cx="' + g[0] + '" cy="' + (g[1] + 22) + '" r="40" fill="transparent"/>' + gsym(g[0], g[1], '#00D4FF') + '</g>';
-    s += T(480, 428, 'Toque num ponto para colocar o GND lá, ou arraste o símbolo.', '#7e92b8', 12);
+    if (!aula()) s += T(480, 428, 'Toque num ponto para colocar o GND lá, ou arraste o símbolo.', '#7e92b8', 12);
     return s;
   }
   function cena3() {
@@ -39,7 +40,7 @@
     s += led(635, 185, gw) + (gw ? '' : T(690, 230, 'apagado', '#7e92b8', 13));
     s += el('circle', { cx: 165, cy: 320, r: 8, fill: '#7ec8ff' }) + el('circle', { cx: 635, cy: 320, r: 8, fill: '#7ec8ff' }) + T(165, 348, 'GND', '#7ec8ff', 15) + T(635, 348, 'GND', '#7ec8ff', 15);
     if (gw) { s += fio('M165 328V390H635V328', 1); }
-    else { s += '<g data-act="gw" role="button" tabindex="0" aria-label="Ligar o fio de GND entre a placa e o módulo"><path d="M165 328V362" stroke="#9fb2d0" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="165" cy="372" r="12" fill="#ffb454" stroke="#fff" stroke-width="2"/><circle cx="635" cy="372" r="34" fill="none" stroke="#7ec8ff" stroke-width="2" stroke-dasharray="5 5"/><circle cx="165" cy="372" r="34" fill="none" stroke="#ffb454" stroke-width="2" stroke-dasharray="5 5"/><rect x="120" y="340" width="560" height="70" fill="transparent"/></g>' + T(400, 410, 'GND separados: toque para ligar o fio', '#ffb454', 14); }
+    else { s += '<g data-act="gw" role="button" tabindex="0" aria-label="Ligar o fio de GND entre a placa e o módulo"><path d="M165 328V362" stroke="#9fb2d0" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="165" cy="372" r="12" fill="#ffb454" stroke="#fff" stroke-width="2"/><circle cx="635" cy="372" r="34" fill="none" stroke="#7ec8ff" stroke-width="2" stroke-dasharray="5 5"/><circle cx="165" cy="372" r="34" fill="none" stroke="#ffb454" stroke-width="2" stroke-dasharray="5 5"/><rect x="120" y="340" width="560" height="70" fill="transparent"/></g>' + T(400, 410, aula() ? 'GND separados' : 'GND separados: toque para ligar o fio', '#ffb454', 14); }
     return s;
   }
   var m = {
@@ -56,7 +57,7 @@
       { t: 'O fim que fecha toda linha', d: 'Esta pilha alimenta um LED. A corrente sai do positivo, passa pelo resistor e pelo LED e <b>precisa voltar</b> ao negativo. Agora a linha está aberta: sem caminho de volta, o LED fica apagado.', cena: 1, acoes: [] },
       { t: 'Fechando a linha', d: 'O fio de retorno ao <b>GND</b> fecha o caminho. A corrente volta ao negativo da pilha e o LED acende. GND, primeiro de tudo, é o caminho de volta.', cena: 1, acoes: ['ret'] },
       { t: 'GND também é o zero', d: 'Toda tensão é medida entre dois pontos. Escolher um ponto como GND é dizer "aqui é <b>0 V</b>". Com o GND no negativo, o positivo da pilha mede +9 V.', cena: 2, acoes: [] },
-      { t: 'Mudando o zero', d: 'Coloque o GND no meio do circuito: os números mudam, mas o LED continua aceso igual. <b>Mudar o GND muda a medida, não a corrente.</b>', cena: 2, acoes: ['gM'] },
+      { t: 'Mudando o zero', d: 'Colocando o GND no meio do circuito, os números mudam, mas o LED continua aceso igual. <b>Mudar o GND muda a medida, não a corrente.</b>', cena: 2, acoes: ['gM'] },
       { t: 'GND em comum', d: 'Quando dois circuitos conversam, como uma placa e um módulo, o sinal precisa de caminho de volta. Com os GND separados, o LED do módulo não acende.', cena: 3, acoes: [] },
       { t: 'Unindo os GND', d: 'Ligando o GND da placa ao GND do módulo, o sinal ganha referência e retorno. O LED acende. Por isso se diz: <b>sempre una os GND</b>.', cena: 3, acoes: ['gw'] },
       { t: 'GND, massa e terra', d: 'Em baixa tensão, <b>GND e massa</b> são o ponto de referência do circuito. O <b>terra</b> da instalação é outra coisa: uma ligação de segurança à terra. Nem sempre são o mesmo ponto.', cena: 3, acoes: [] }
