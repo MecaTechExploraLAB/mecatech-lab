@@ -86,29 +86,15 @@
       '<li><b>Ajuda:</b> nos botões <b>Dica</b> você encontra apoio quando travar. No robô, toque em <b>HABILITAR</b> antes de mover.</li></ol>' +
       '<p class="nota">Ao concluir os desafios de um laboratório, você recebe um certificado de conclusão.</p>';
   }
-  var idadeFmt = function (v) { var m = String(v).match(/^\s*(\d{1,3})\s*(anos?)?\s*$/i); return m ? m[1] : String(v).trim(); };
-  var idadeOk = function (v) { return /^\d{1,2}$/.test(v) && +v >= 5 && +v <= 99; };
-
   (async function () {
-    await ia(/[?&]conv=1/.test(location.search) ? 'Olá! Um amigo convidou você para conhecer o <b>MecaTech LAB</b>, laboratórios virtuais gratuitos. Para personalizar a sua experiência, preciso de algumas informações.' : 'Olá! Seja bem-vindo ao <b>MecaTech LAB</b>. Para personalizar a sua experiência, preciso de algumas informações.');
-    var nomeCompleto = await perguntar('Como posso chamar você? Pode digitar nome e sobrenome.', { adm: true, ph: 'Nome e sobrenome', valida: function (v) { return NOME.test(v); }, erro: 'Pode digitar o seu nome, usando letras?' });
+    await ia(/[?&]conv=1/.test(location.search) ? 'Olá! Um amigo convidou você para conhecer o <b>MecaTech LAB</b>, laboratórios virtuais gratuitos. Para começar, só preciso do seu nome.' : 'Olá! Seja bem-vindo ao <b>MecaTech LAB</b>. Para começar, só preciso do seu nome.');
+    var nomeCompleto = await perguntar('Como posso chamar você? Pode digitar só o nome. O sobrenome é opcional.', { adm: true, ph: 'Seu nome', valida: function (v) { return NOME.test(v); }, erro: 'Pode digitar o seu nome, usando letras?' });
     if (nomeCompleto && nomeCompleto.adm) { fechar(); entrarAdm(); return; }
     var partes = nomeCompleto.split(' '), nome = partes[0], sobrenome = partes.slice(1).join(' ');
-    await ia('Prazer, <b>' + esc(nome) + '</b>!');
-    var idadeTxt = await perguntar('Quantos anos você tem?', { ph: 'Sua idade', pular: true, fmt: idadeFmt, valida: idadeOk, erro: 'Pode digitar só o número da sua idade?' });
-    var idade = idadeTxt === null ? null : +idadeTxt, cidade = null, estado = null;
-    if (idade !== null && idade >= 18) {
-      cidade = await perguntar('De qual cidade você fala?', { ph: 'Sua cidade', pular: true, valida: function (v) { return CIDADE.test(v); }, erro: 'Pode digitar o nome da sua cidade, usando letras?' });
-      estado = await perguntar('E em qual estado?', { tipo: 'uf', pular: true });
-    } else {
-      sobrenome = ''; /* menores de 18 ou idade não informada: só o primeiro nome */
-      await ia(idade !== null ? 'Tudo bem, ' + esc(nome) + '! Por aqui eu registro apenas o seu primeiro nome e a idade.' : 'Sem problemas, ' + esc(nome) + '! Vou registrar apenas o seu primeiro nome.');
-    }
     var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-    var dados = { nome: nome, sobrenome: sobrenome || '', idade: idade === null ? '' : idade, cidade: cidade || '', estado: estado || '' };
-    MTA.salvar({ nome: dados.nome, sobrenome: dados.sobrenome, idade: dados.idade, cidade: dados.cidade, estado: dados.estado, id: id, ts: new Date().toISOString() });
-    enviar({ nome: dados.nome, sobrenome: dados.sobrenome, idade: dados.idade, cidade: dados.cidade, estado: dados.estado, id: id, dataHora: agoraSP() });
-    await ia('Pronto, ' + esc(nome) + '. Suas respostas foram registradas.');
+    MTA.salvar({ nome: nome, sobrenome: sobrenome, idade: '', cidade: '', estado: '', id: id, ts: new Date().toISOString() });
+    enviar({ nome: nome, sobrenome: sobrenome, idade: '', cidade: '', estado: '', id: id, dataHora: agoraSP() });
+    await ia('Prazer, <b>' + esc(nome) + '</b>! Seu nome foi registrado.');
     await ia(instrucoes(nome));
     f.style.display = 'none'; okBt.style.display = 'block'; okBt.focus();
     okBt.onclick = function () {
