@@ -5,7 +5,7 @@
   var YOUTUBE = 'https://youtube.com/@mecatechexplora?si=Xlm0DWXoSkHV9nT5';
   var ROOT = new URL('../', document.currentScript.src).href; /* raiz do portal, em qualquer subpasta */
   /* tempo de uso por laboratório (só para quem se identificou) */
-  (function () { var a = document.createElement('script'); a.src = new URL('sessao.js?v=3', document.currentScript.src).href; a.defer = true; function ok() { document.head.appendChild(a); } if (window.MT_CONFIG) ok(); else { var c = document.createElement('script'); c.src = new URL('config.js', document.currentScript.src).href; c.onload = ok; document.head.appendChild(c); } })();
+  (function () { var a = document.createElement('script'); a.src = new URL('sessao.js?v=4', document.currentScript.src).href; a.defer = true; function ok() { document.head.appendChild(a); } if (window.MT_CONFIG) ok(); else { var c = document.createElement('script'); c.src = new URL('config.js', document.currentScript.src).href; c.onload = ok; document.head.appendChild(c); } })();
   var PAGES = [
     ['inicio', 'index.html', 'Início'],
     ['multimetro', 'laboratorios/multimetro.html', 'Multímetro'],

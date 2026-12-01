@@ -1,12 +1,12 @@
 /* MecaTech LAB: registro das boas-vindas e do tempo de uso. Grava na PRIMEIRA aba da planilha, colunas:
    A Nome | B Sobrenome | C Idade | D Cidade | E Estado | F Data e Hora (entrada)
-   G Último sinal | H Tempo ativo (min) | I Laboratórios (tempo em cada) | J Saiu pelo botão | K Código da visita
+   G Último sinal | H Tempo ativo (min) | I Laboratórios (tempo em cada) | J Saiu pelo botão | K Código da visita | L Compartilhou
    As linhas antigas (A a F) continuam valendo. Cole este código em Extensões > Apps Script, na própria planilha,
    e publique de novo (Implantar > Gerenciar implantações > lápis > Nova versão > Implantar). */
 
 /* Só preencha se este script NÃO foi criado por Extensões > Apps Script dentro da planilha. */
 var ID_PLANILHA = '';
-var CAB2 = ['Último sinal', 'Tempo ativo (min)', 'Laboratórios (tempo em cada)', 'Saiu pelo botão', 'Código da visita'];
+var CAB2 = ['Último sinal', 'Tempo ativo (min)', 'Laboratórios (tempo em cada)', 'Saiu pelo botão', 'Código da visita', 'Compartilhou'];
 var UFS = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
 
 function planilha() {
@@ -30,7 +30,7 @@ function doPost(e) {
     if (!(idade >= 5 && idade <= 99)) idade = '';
     var sh = planilha().getSheets()[0];
     if (sh.getLastRow() === 0) sh.getRange(1, 1, 1, 6).setValues([['Nome', 'Sobrenome', 'Idade', 'Cidade', 'Estado', 'Data e Hora']]);
-    if (sh.getRange(1, 7).getValue() !== CAB2[0] || sh.getRange(1, 11).getValue() !== CAB2[4]) sh.getRange(1, 7, 1, 5).setNumberFormat('@').setValues([CAB2]);
+    if (sh.getRange(1, 7).getValue() !== CAB2[0] || sh.getRange(1, 11).getValue() !== CAB2[4] || sh.getRange(1, 12).getValue() !== CAB2[5]) sh.getRange(1, 7, 1, 6).setNumberFormat('@').setValues([CAB2]);
     var id = codigo(d.id);
     var dataHora = Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'dd/MM/yyyy HH:mm:ss');
     var linha = sh.getLastRow() + 1;
@@ -66,6 +66,7 @@ function atualizar(sh, d) {
   sh.getRange(linha, 7, 1, 3).setNumberFormat('@').setValues([[dataHora, '', txt]]);
   sh.getRange(linha, 8).setNumberFormat('0.0').setValue(Math.round(seg / 6) / 10);
   if (d.fim) sh.getRange(linha, 10).setNumberFormat('@').setValue('Sim');
+  if (d.compart && d.compart.length) sh.getRange(linha, 12).setNumberFormat('@').setValue(d.compart.slice(0, 6).map(function (x) { return limpa(x).slice(0, 40); }).join(' · '));
   return true;
 }
 

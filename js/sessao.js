@@ -15,7 +15,8 @@
   var NOMES = { index: 'Início', multimetro: 'Multímetro', circuitos: 'Circuitos', comandos: 'Comandos elétricos', gnd: 'GND', robotica: 'Robótica industrial', clp: 'CLP', motor: 'Motor trifásico', componentes: 'Componentes', diagnostico: 'Diagnóstico' };
   var pg = (location.pathname.match(/([^\/]+)\.html$/) || [, 'index'])[1], lab0 = NOMES[pg] || 'Outras páginas';
   function lab() { return window.__mtLab || lab0; }
-  var labs = {}, total = 0, enviado = -1, ultimo = Date.now(), fim = false;
+  var labs = {}, total = 0, enviado = -1, ultimo = Date.now(), fim = false, compart = [];
+  try { compart = JSON.parse(sessionStorage.getItem('mt_compart') || '[]') || []; } catch (e) { compart = []; }
   try { labs = JSON.parse(sessionStorage.getItem('mt_seg_lab') || '{}') || {}; } catch (e) { labs = {}; }
   Object.keys(labs).forEach(function (k) { total += +labs[k] || 0; });
   function marca() { ultimo = Date.now(); }
@@ -24,7 +25,7 @@
   function envia(final) {
     if (!final && total === enviado) return;
     enviado = total;
-    try { fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ tipo: 'ping', id: V.id, ativoSeg: total, labs: labs, lab: lab(), fim: !!final }), keepalive: true }).catch(function () {}); } catch (e) {}
+    try { fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ tipo: 'ping', id: V.id, ativoSeg: total, labs: labs, lab: lab(), compart: compart, fim: !!final }), keepalive: true }).catch(function () {}); } catch (e) {}
   }
   setInterval(function () {
     if (fim) return;
@@ -37,5 +38,8 @@
   addEventListener('pagehide', function () { if (!fim) envia(false); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && !fim) envia(false); });
   setTimeout(function () { envia(false); }, 8000);
-  window.MTSessao = { fim: function () { if (fim) return; envia(true); fim = true; } };
+  window.MTSessao = {
+    fim: function () { if (fim) return; envia(true); fim = true; },
+    compartilhou: function (nome) { if (fim) return; compart.push(String(nome || 'site').slice(0, 40)); compart = compart.slice(-6); try { sessionStorage.setItem('mt_compart', JSON.stringify(compart)); } catch (e) { } enviado = -1; envia(false); }
+  };
 })();
