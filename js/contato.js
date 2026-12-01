@@ -2,7 +2,7 @@
    Preencha SEU WhatsApp (com DDD, só números, ex.: '11999998888') e/ou e-mail abaixo.
    Enquanto os dois estiverem vazios, os botões levam ao seu canal no YouTube. */
 window.MT_CONTATO = {
-  whatsapp: '',
+  whatsapp: '12991656656',
   email: ''
 };
 (function () {
