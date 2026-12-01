@@ -14,6 +14,7 @@
   function fio(d, on) { return el('path', { d: d, stroke: on ? '#ffd23f' : '#9fb2d0', 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }) + (on ? el('path', { d: d, stroke: '#fff7cc', 'stroke-width': 3, fill: 'none', 'class': 'corrente', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }) : ''); }
   var S = {
     el: el, T: T, T2: T2, fio: fio,
+    grp: function (cap, h) { return '<div class="grp"><span class="cap">' + cap + '</span><div class="row">' + h + '</div></div>'; },
     f1: function (v) { return (v < 0 ? '−' : '+') + Math.abs(v).toFixed(1).replace('.', ',') + ' V'; },
     n1: function (v) { return v.toFixed(1).replace('.', ','); },
     gsym: function (x, y, cor) { return '<g stroke="' + cor + '" stroke-width="3" fill="none" stroke-linecap="round"><path d="M' + x + ' ' + y + 'v18"/><path d="M' + (x - 18) + ' ' + (y + 18) + 'h36"/><path d="M' + (x - 11) + ' ' + (y + 26) + 'h22"/><path d="M' + (x - 5) + ' ' + (y + 34) + 'h10"/></g>'; },
@@ -61,7 +62,7 @@
   var MODS = [], BY = {}, M = null, sig = '', chSig = '', coachTxt = '', started = false, ai = 0;
   function refreshFor(m) { return function () { if (M === m) atualizar(); }; }
   function setT(e, v) { if (e.textContent !== v) e.textContent = v; }
-  function coach(t) { if (coachTxt !== t) { coachTxt = t; $('coach').textContent = t; } }
+  function coach() { }
   function tudoFeito(m) { return m._p.done.every(Boolean); }
   function draw() {
     var s = M.id + '|' + M.cena + '|' + M.sig();
@@ -129,7 +130,7 @@
   }
   function abrir(id) {
     M = BY[id]; $('vEstante').hidden = true; $('vComp').hidden = false;
-    $('mTitulo').textContent = M.titulo; $('mSub').textContent = M.sub;
+    $('mTitulo').textContent = M.h1 || M.nome;
     document.title = M.titulo + ' | Comandos elétricos | MecaTech LAB';
     $('explT').textContent = M.explicaT || ('Entenda: ' + M.nome); $('explB').innerHTML = M.explica;
     window.__mtLab = 'Comandos: ' + M.nome;

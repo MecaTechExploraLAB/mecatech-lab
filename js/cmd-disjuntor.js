@@ -70,7 +70,8 @@
   var m = {
     id: 'disjuntor', nome: 'Disjuntor', titulo: 'Disjuntor: a proteção do circuito',
     sub: 'Ele fica no fio fase e abre o circuito quando a corrente passa do limite. Ligue cargas, force uma sobrecarga e provoque um curto. Tudo simulado.',
-    cenas: ['1. Ligar e desligar', '2. Sobrecarga', '3. Curto-circuito'],
+    h1: 'Disjuntor',
+    cenas: ['1 Ligar', '2 Sobrecarga', '3 Curto'],
     coach: '{n}, comece ligando o disjuntor. Toque na alavanca.',
     livre: 'Experimente à vontade: troque a carga, ligue, provoque o curto e rearme o disjuntor.',
     explicaT: 'Entenda o disjuntor',
@@ -96,8 +97,8 @@
     acoes: function (c) {
       var rot = trip ? 'Rearmar: passo 1, desligar' : on ? 'Desligar disjuntor' : 'Ligar disjuntor';
       var bt = '<button class="btn btn-primary" data-act="lever" type="button">' + rot + '</button>';
-      if (c === 2) return Object.keys(CARGAS).filter(function (k) { return k !== 'curto'; }).map(function (k) { return '<button class="btn sm" data-act="L:' + k + '" type="button" aria-pressed="' + (load === k) + '">' + CARGAS[k].n + ' (' + CARGAS[k].a + ' A)</button>'; }).join('') + bt;
-      if (c === 3) return '<button class="btn sm" data-act="curto" type="button" aria-pressed="' + (load === 'curto') + '">' + (load === 'curto' ? 'Remover o curto' : 'Provocar curto') + '</button>' + bt;
+      if (c === 2) return bt + CMD.s.grp('Carga', Object.keys(CARGAS).filter(function (k) { return k !== 'curto'; }).map(function (k) { return '<button class="btn sm" data-act="L:' + k + '" type="button" aria-pressed="' + (load === k) + '">' + CARGAS[k].n + ' (' + CARGAS[k].a + ' A)</button>'; }).join(''));
+      if (c === 3) return bt + CMD.s.grp('Defeito', '<button class="btn sm" data-act="curto" type="button" aria-pressed="' + (load === 'curto') + '">' + (load === 'curto' ? 'Remover o curto' : 'Provocar curto') + '</button>');
       return bt;
     },
     status: function (c) {

@@ -45,7 +45,8 @@
   var m = {
     id: 'gnd', nome: 'GND', titulo: 'O que é GND?',
     sub: 'GND é o que fecha toda linha: o caminho de volta da corrente e o ponto zero de referência. Veja isso funcionando. Tudo simulado, sem risco.',
-    cenas: ['1. Fechar a linha', '2. Mover o GND', '3. GND em comum'],
+    h1: 'O que é GND?',
+    cenas: ['1 Linha', '2 Zero', '3 Em comum'],
     coach: '{n}, siga os desafios abaixo ou use o modo livre. Comece fechando a linha.',
     livre: 'Experimente à vontade: feche a linha, mude o GND e una os GND.',
     explicaT: 'Entenda o GND',
@@ -69,7 +70,7 @@
     draw: function (c) { return c === 1 ? cena1() : c === 2 ? cena2() : cena3(); },
     acoes: function (c) {
       if (c === 1) return '<button class="btn btn-primary" data-act="ret" type="button">' + (ret ? 'Remover fio de retorno' : 'Ligar fio de retorno') + '</button>';
-      if (c === 2) return ['N', 'M', 'P'].map(function (k) { return '<button class="btn sm" data-act="g' + k + '" type="button" aria-pressed="' + (gnd === k) + '">GND ' + ({ N: 'no negativo', M: 'no meio', P: 'no positivo' })[k] + '</button>'; }).join('');
+      if (c === 2) return CMD.s.grp('Colocar o GND', ['N', 'M', 'P'].map(function (k) { return '<button class="btn sm" data-act="g' + k + '" type="button" aria-pressed="' + (gnd === k) + '">' + ({ N: 'No negativo', M: 'No meio', P: 'No positivo' })[k] + '</button>'; }).join(''));
       return '<button class="btn btn-primary" data-act="gw" type="button">' + (gw ? 'Remover fio de GND' : 'Ligar fio de GND') + '</button>';
     },
     status: function (c) {

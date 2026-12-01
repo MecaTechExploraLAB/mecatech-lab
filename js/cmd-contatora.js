@@ -100,7 +100,8 @@
   var m = {
     id: 'contatora', nome: 'Contatora', titulo: 'Contatora: a chave comandada por bobina',
     sub: 'Uma bobina pequena comanda contatos grossos que ligam o motor. Energize a bobina, monte o selo com a botoeira e teste os defeitos clássicos. Tudo simulado.',
-    cenas: ['1. Bobina e contatos', '2. O selo', '3. Defeitos'],
+    h1: 'Contatora',
+    cenas: ['1 Bobina', '2 Selo', '3 Defeitos'],
     coach: '{n}, comece energizando a bobina: toque na chave.',
     livre: 'Experimente à vontade: energize a bobina, aperte S1 e S0, remova o selo e teste os defeitos.',
     explicaT: 'Entenda a contatora',
@@ -126,11 +127,13 @@
     sig: function () { return [sw, s0p, s1p, selo, K, defeito, stuck, med].join('|'); },
     draw: function (c) { return c === 2 ? drawSelo() : drawPot(c); },
     acoes: function (c) {
-      if (c === 1) return '<button class="btn btn-primary" data-act="sw" type="button">' + (sw ? 'Desenergizar a bobina' : 'Energizar a bobina') + '</button>';
-      if (c === 2) return '<button class="btn btn-primary" data-act="S1" type="button" aria-pressed="' + s1p + '">Apertar S1 (liga)</button><button class="btn" data-act="S0" type="button" aria-pressed="' + s0p + '">Apertar S0 (desliga)</button><button class="btn sm" data-act="selo" type="button" aria-pressed="' + selo + '">Selo (fio 13-14): ' + (selo ? 'ligado' : 'removido') + '</button>';
-      var L = leitura(), btM = [['bob', 'Bobina A1–A2'], ['p1', 'Contato 1–2'], ['p2', 'Contato 3–4'], ['p3', 'Contato 5–6']].map(function (x) { return '<button class="btn sm" data-act="M:' + x[0] + '" type="button" aria-pressed="' + (med === x[0]) + '">' + x[1] + '</button>'; }).join('');
-      return ['nenhum:Sem defeito', 'bobina:Bobina queimada', 'colado:Contato colado'].map(function (x) { var p = x.split(':'); return '<button class="btn sm" data-act="D:' + p[0] + '" type="button" aria-pressed="' + (defeito === p[0]) + '">' + p[1] + '</button>'; }).join('') + '<button class="btn btn-primary" data-act="sw" type="button">' + (sw ? 'Desenergizar a bobina' : 'Energizar a bobina') + '</button>'
-        + '<div class="mmrow"><b>Multímetro (ohms / continuidade):</b> ' + btM + '<output class="mmd" aria-live="polite">' + (L ? L.v : '— — —') + '</output></div>';
+      var G = CMD.s.grp, en = '<button class="btn btn-primary" data-act="sw" type="button">' + (sw ? 'Desenergizar a bobina' : 'Energizar a bobina') + '</button>';
+      if (c === 1) return en;
+      if (c === 2) return '<button class="btn btn-primary" data-act="S1" type="button" aria-pressed="' + s1p + '">Apertar S1 (liga)</button><button class="btn" data-act="S0" type="button" aria-pressed="' + s0p + '">Apertar S0 (desliga)</button>' + G('Selo (contato 13-14)', '<button class="btn sm" data-act="selo" type="button" aria-pressed="' + selo + '">' + (selo ? 'Selo ligado' : 'Selo removido') + '</button>');
+      var L = leitura();
+      var def = ['nenhum:Nenhum', 'bobina:Bobina aberta', 'colado:Contato colado'].map(function (x) { var q = x.split(':'); return '<button class="btn sm" data-act="D:' + q[0] + '" type="button" aria-pressed="' + (defeito === q[0]) + '">' + q[1] + '</button>'; }).join('');
+      var mm = [['bob', 'A1–A2'], ['p1', '1–2'], ['p2', '3–4'], ['p3', '5–6']].map(function (x) { return '<button class="btn sm" data-act="M:' + x[0] + '" type="button" aria-pressed="' + (med === x[0]) + '">' + x[1] + '</button>'; }).join('') + '<output class="mmd" aria-live="polite">' + (L ? L.v : '— — —') + '</output>';
+      return en + G('Defeito', def) + G('Multímetro (meça com a bobina desenergizada)', mm);
     },
     status: function (c) {
       var cl = potencia();
