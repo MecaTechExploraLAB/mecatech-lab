@@ -25,7 +25,7 @@
 @media(max-width:520px){.sim-main{padding:10px 10px 18px}#stage{max-height:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<script src="../js/global.js?v=8" defer></script>
+<script src="../js/global.js" defer></script>
 </head>
 <body data-page="multimetro">
 <main class="sim-main">
@@ -205,7 +205,6 @@ const CHALLENGES=[
 ];
 let chlIdx=0,chlActive=true,chlSolved=false;
 
-function sT(el,v){if(el.textContent!==v)el.textContent=v}
 function updateChallenge(r){
   const badge=document.getElementById('chlBadge');
   const txt=document.getElementById('chlText');
@@ -213,21 +212,21 @@ function updateChallenge(r){
   const togBtn=document.getElementById('chlToggle');
   if(!badge||!txt)return;
   if(!chlActive){
-    sT(badge,'Modo livre');
-    if(badge.className!=='challenge-badge')badge.className='challenge-badge';
-    sT(txt,'Bancada liberada para testar o que quiser.');
+    badge.textContent='Modo livre';
+    badge.className='challenge-badge';
+    txt.textContent='Bancada liberada para testar o que quiser.';
     nextBtn.style.display='none';
-    sT(togBtn,'Ativar desafio');
+    togBtn.textContent='Ativar desafio';
     return;
   }
   nextBtn.style.display='';
-  sT(togBtn,'Modo livre');
+  togBtn.textContent='Modo livre';
   const cur=CHALLENGES[chlIdx];
   const ok=cur.check(r,S);
   if(ok)chlSolved=true;
-  sT(badge,chlSolved?('Concluído '+(chlIdx+1)+'/'+CHALLENGES.length):('Desafio '+(chlIdx+1)+'/'+CHALLENGES.length));
-  {const cn='challenge-badge'+(chlSolved?' done':'');if(badge.className!==cn)badge.className=cn}
-  sT(txt,chlSolved?(cur.title+' — Mandou bem!'):cur.title);
+  badge.textContent=chlSolved?('Concluído '+(chlIdx+1)+'/'+CHALLENGES.length):('Desafio '+(chlIdx+1)+'/'+CHALLENGES.length);
+  badge.className='challenge-badge'+(chlSolved?' done':'');
+  txt.textContent=chlSolved?(cur.title+' — Mandou bem!'):cur.title;
 }
 
 function render(){
@@ -246,16 +245,16 @@ function render(){
   if(dial===1){const v=r.volt?r.volt+jit:0;s=Math.abs(v)<.005?'0.00':v.toFixed(2);am='DC';au='V'}
   else if(dial===2){s='0.00';am='AC';au='V'}
   else if(dial===3){s=r.conn?(0.2+Math.abs(jit)*6).toFixed(1):'OL';au='Ω';ab=r.conn?'•)))':''}
-  lcd(s,dial>0);sT(els.am,am);sT(els.au,au);sT(els.ab,ab);
+  lcd(s,dial>0);els.am.textContent=am;els.au.textContent=au;els.ab.textContent=ab;
   beep(dial===3&&r.conn);
   updateChallenge(r);
-  sT(document.getElementById('status'),
+  document.getElementById('status').textContent=
     r.short?'Curto-circuito: um fio liga + e − da pilha. Desfaça a ligação, senão ela esquentaria.':
     r.lit?'Circuito fechado: cerca de 15 mA passam pelo LED, e ele acende.':
     dial===0?'Multímetro desligado. Gire o seletor ou toque em V DC ou •))).':
     dial===1?'Tensão contínua: ponta vermelha em + e ponta preta em −, na pilha.':
     dial===2?'Tensão alternada: a pilha é corrente contínua, então a leitura fica em zero.':
-    'Continuidade: toque dois pontos. O bipe soa quando há caminho elétrico entre eles.');
+    'Continuidade: toque dois pontos. O bipe soa quando há caminho elétrico entre eles.';
 }
 
 function ensureBeepEl(){
@@ -376,7 +375,9 @@ document.getElementById('chlToggle').onclick=()=>{
 init();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f125d56c27d24f99a3ac41567d6e7537"}'></script><!-- End Cloudflare Web Analytics -->
-<script src="../js/aprendizado.js?v=5"></script>
+<script src="../js/aprendizado.js"></script>
 <script src="../js/aprendizado-multimetro.js"></script>
+<script src="../js/guia-personagens.js"></script>
+<script src="../js/guia-multimetro.js"></script>
 </body>
 </html>
