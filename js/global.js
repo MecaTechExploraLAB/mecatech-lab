@@ -1,7 +1,7 @@
 /* MecaTech LAB: cabeçalho, menu, rodapé e página atual (compartilhados). */
 (function () {
   'use strict';
-  var HOTMART = 'https://mecatechexplora.hotmart.host/projetos';
+  var HOTMART = 'https://mecatechexploralab.github.io/loja/';
   var YOUTUBE = 'https://youtube.com/@mecatechexplora?si=Xlm0DWXoSkHV9nT5';
   var ROOT = new URL('../', document.currentScript.src).href; /* raiz do portal, em qualquer subpasta */
   /* tempo de uso por laboratório (só para quem se identificou) */
@@ -44,7 +44,7 @@
     if (p[0] === current) a.setAttribute('aria-current', 'page');
     nav.appendChild(a);
   });
-  nav.appendChild(ext(el('a', { 'class': 'mt-ext', href: HOTMART }, 'Projetos para TCC ↗')));
+  nav.appendChild(ext(el('a', { 'class': 'mt-ext', href: HOTMART }, 'Loja ↗')));
   var yt = ext(el('a', { 'class': 'mt-yt', href: YOUTUBE, 'aria-label': 'Canal MecaTechExplora no YouTube (abre em nova aba)' }, '<span aria-hidden="true">▶</span><span class="mt-yt-t">YouTube</span>'));
   var left = el('div', { 'class': 'mt-left' });
   left.appendChild(brand); left.appendChild(yt);
@@ -90,7 +90,7 @@
     '<div><strong>MecaTech LAB</strong><p>Laboratórios virtuais gratuitos de eletrônica e mecatrônica, do canal MecaTechExplora.</p></div>' +
     '<div><h4>Laboratórios</h4><a href="' + ROOT + 'index.html">Início</a>' + labs + '</div>' +
     '<div><h4>TCC e projetos</h4><a href="' + ROOT + 'produtos/index.html">Como funcionam os projetos</a>' +
-    '<a href="' + HOTMART + '" target="_blank" rel="noopener noreferrer">Projetos para TCC ↗</a></div>' +
+    '<a href="' + HOTMART + '" target="_blank" rel="noopener noreferrer">Loja ↗</a></div>' +
     '<div><h4>Escolas e empresas</h4><a href="' + ROOT + 'professores.html">Para professores</a><a href="' + ROOT + 'privacidade.html">Privacidade</a></div>' +
     '<div><h4>Canal</h4><a href="' + YOUTUBE + '" target="_blank" rel="noopener noreferrer">MecaTechExplora no YouTube ↗</a></div>' +
     '</div><div class="mt-copy">© ' + new Date().getFullYear() + ' MecaTech LAB · MecaTechExplora. Os laboratórios são gratuitos.</div>';

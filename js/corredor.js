@@ -6,7 +6,7 @@
   var BASE = new URL('./', document.currentScript.src).href;
   var ROOT = new URL('../', document.currentScript.src).href;
   var YOUTUBE = 'https://youtube.com/@mecatechexplora?si=Xlm0DWXoSkHV9nT5';
-  var HOTMART = 'https://mecatechexplora.hotmart.host/projetos';
+  var HOTMART = 'https://mecatechexploralab.github.io/loja/';
   /* itens do corredor: lado -1 = parede esquerda, 1 = direita */
   var ITENS = [
     { tipo: 'lab', n: 'Robótica industrial', sala: 'robotica', url: 'laboratorios/robotica.html', cor: 0xff6a00, lado: -1, z: -8 },
@@ -173,7 +173,7 @@
       '<div id="cor-pad" aria-hidden="true"><i></i></div>' +
       '<div id="cor-btns"><button type="button" data-k="w" aria-label="Andar para frente">▲</button><button type="button" data-k="ArrowLeft" aria-label="Girar para a esquerda">◀</button><button type="button" data-k="s" aria-label="Andar para trás">▼</button><button type="button" data-k="ArrowRight" aria-label="Girar para a direita">▶</button></div>' +
       '<button id="cor-ent" type="button" hidden></button>' +
-      '<div id="cor-flash"></div><div id="cor-conf" hidden><div><p><b>Projetos para TCC</b></p><p>Isto abre a área oficial do MecaTechExplora na Hotmart, em uma nova aba.</p>' +
+      '<div id="cor-flash"></div><div id="cor-conf" hidden><div><p><b>Projetos para TCC</b></p><p>Isto abre a loja MecaTech, em uma nova aba.</p>' +
       '<div class="cor-acts"><button type="button" id="cor-conf-ok" class="cor-bt cor-pri">Abrir em nova aba</button><button type="button" id="cor-conf-no" class="cor-bt">Voltar ao corredor</button></div></div></div>';
     el.querySelector('.cor-nm').textContent = nome || 'Visitante';
     document.body.appendChild(el); document.body.style.overflow = 'hidden';
