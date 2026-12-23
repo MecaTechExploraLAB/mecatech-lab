@@ -92,7 +92,7 @@
     '<div><h4>TCC e projetos</h4><a href="' + ROOT + 'produtos/index.html">Como funcionam os projetos</a>' +
     '<a href="' + HOTMART + '" target="_blank" rel="noopener noreferrer">Loja ↗</a></div>' +
     '<div><h4>Escolas e empresas</h4><a href="' + ROOT + 'professores.html">Para professores</a><a href="' + ROOT + 'privacidade.html">Privacidade</a></div>' +
-    '<div><h4>Canal</h4><a href="' + YOUTUBE + '" target="_blank" rel="noopener noreferrer">MecaTechExplora no YouTube ↗</a></div>' +
+    '<div><h4>Siga o MecaTech</h4><a href="' + YOUTUBE + '" target="_blank" rel="noopener noreferrer">MecaTechExplora no YouTube ↗</a><a href="https://www.instagram.com/mecatechexplora" target="_blank" rel="noopener noreferrer">Instagram ↗</a><a href="https://www.tiktok.com/@mecatechexplora" target="_blank" rel="noopener noreferrer">TikTok ↗</a></div>' +
     '</div><div class="mt-copy">© ' + new Date().getFullYear() + ' MecaTech LAB · MecaTechExplora. Os laboratórios são gratuitos.</div>';
   document.body.appendChild(footer);
 })();
