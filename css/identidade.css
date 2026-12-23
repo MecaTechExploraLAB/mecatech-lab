@@ -184,3 +184,10 @@ a.card:hover{border-color:var(--mt-blue);transform:translateY(-2px)}
 @keyframes av-fala{from{transform:scaleY(.35)}to{transform:scaleY(1.2)}}
 #cor-guia{align-items:center}
 #cor.cor-toque #cor-guia .cor-av{width:42px;height:42px}
+
+/* entrada: só o primeiro nome */
+.bv-um{width:min(420px,100%);padding:24px}.bv-um h2{font-size:26px;margin:0 0 14px}
+.bv-um input{width:100%;min-height:54px;padding:10px 16px;border-radius:12px;border:2px solid var(--mt-metal2);background:var(--mt-bg);color:var(--mt-text);font:inherit;font-size:19px}
+.bv-um input:focus{border-color:var(--mt-blue);outline:none}.bv-um input::placeholder{color:var(--mt-mut)}
+.bv-um .btn-primary{width:100%;min-height:54px;font-size:18px;margin-top:12px}#bv-e{color:#ff9d9d;margin:6px 0 0;font-size:15px}#bv-e:empty{display:none}
+.bv-um #bv-sair{display:block;width:100%;min-height:44px;margin:6px 0 0;font-size:15px}.bv-um .bv-priv{font-size:13px;margin:6px 0 0;text-align:center}
