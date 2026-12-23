@@ -19,11 +19,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="MecaTech LAB | Laboratórios virtuais gratuitos">
 <meta name="twitter:image" content="https://mecatechexploralab.github.io/mecatech-lab/imagens/og-corredor.jpg">
-<link rel="stylesheet" href="css/identidade.css?v=6">
-<script src="js/global.js?v=8" defer></script>
+<link rel="stylesheet" href="css/identidade.css?v=7">
+<script src="js/global.js?v=9" defer></script>
 <script src="js/config.js"></script>
 <script src="js/aprendizado.js?v=5"></script>
-<script src="js/boas-vindas.js?v=7" defer></script>
+<script src="js/boas-vindas.js?v=8" defer></script>
 <script src="js/corredor.js?v=7" defer></script>
 <script src="js/home-demo.js" defer></script>
 <script src="js/contato.js" defer></script>
@@ -33,6 +33,7 @@
 .hero2 h1{font-size:clamp(28px,4.5vw,50px);line-height:1.08;margin:0 0 16px}
 .hero2 h1 em{font-style:normal;background:linear-gradient(90deg,#00D4FF,#5be3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero2 p{color:var(--mt-mut);font-size:18px;max-width:34em;margin:0}
+.hero2 .saud{display:table;margin:0 0 14px}.hero2 .saud[hidden]{display:none}
 .chips{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:22px 0 0}
 .chips li{padding:5px 12px;border:1px solid var(--mt-metal2);border-radius:999px;background:var(--mt-surf);font-size:13px}
 .hero3d{position:relative;aspect-ratio:1/1;max-height:600px;width:100%;border-radius:22px;overflow:hidden;border:1px solid var(--mt-metal2);background:radial-gradient(ellipse at 50% 30%,#14305c,#0a1020 72%);box-shadow:0 20px 60px #0009}
@@ -43,12 +44,12 @@
 .live i{width:8px;height:8px;border-radius:50%;background:#ff4d4d;animation:pulsa 1.4s ease-in-out infinite}
 @keyframes pulsa{50%{opacity:.3}}
 .cap{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--mt-mut)}
-.labs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.card.star{grid-column:span 2;border-color:#ff6a00;background:linear-gradient(135deg,#2a1708,var(--mt-surf) 70%)}
-.card.star h3{font-size:24px}.card.star ul{margin:8px 0 0;padding-left:18px;color:var(--mt-mut);font-size:15px}
-.badge.hot{background:#3a1d08;border-color:#ff6a00;color:#ffb27a}
+.trilha{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+.trilha a{display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 16px;border-radius:14px;background:var(--mt-surf);color:var(--mt-text);text-decoration:none}
+.trilha a:hover{background:var(--mt-elev)}.num{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--mt-blue);color:#00131a;font-weight:700;font-size:18px}
+.trilha b{display:block;font-size:18px;line-height:1.25}.trilha small{display:block;font-size:15px;color:var(--mt-mut);line-height:1.35}
 @media(max-width:860px){.hero2{grid-template-columns:1fr;padding-top:34px}.hero3d{aspect-ratio:4/3.4}
- .labs{grid-template-columns:1fr}.card.star{grid-column:auto}}
+ .trilha{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.live i{animation:none}}
 </style>
 </head>
@@ -58,13 +59,10 @@
   <div>
     <p class="saud" id="saud" hidden></p>
     <h1>Laboratórios virtuais de eletrônica e mecatrônica, <em>de graça.</em></h1>
-    <p>Pratique no celular ou no computador: meça tensão, teste continuidade, monte circuitos e opere um robô industrial de 6 eixos sem queimar nenhum componente.</p>
+    <p>Comece acendendo um LED. Leva menos de um minuto.</p>
     <div class="btn-row">
-      <a class="btn btn-primary" href="laboratorios/robotica.html">Operar o robô</a>
-      <a class="btn" href="#laboratorios">Ver os laboratórios</a>
-      <a class="btn" href="https://mecatechexploralab.github.io/loja/">Loja: projetos e guias</a>
-      <button class="btn" type="button" id="btn-corredor" hidden>Passeio 3D pelo corredor</button>
-      <button class="btn" type="button" id="btn-share">Compartilhar</button>
+      <a class="btn btn-primary" href="laboratorios/circuitos.html">Começar agora</a>
+      <a class="btn" href="laboratorios/robotica.html">Operar o robô</a>
     </div>
     <p id="contador" class="saud" hidden></p>
   </div>
@@ -75,19 +73,17 @@
   </div>
 </section>
 <section class="section container" id="laboratorios">
-  <h2>Laboratórios</h2>
-  <p class="lead">Todos gratuitos. Escolha por onde começar.</p>
-  <div class="labs">
-    <a class="card star" href="laboratorios/robotica.html"><span class="badge hot">Destaque</span><h3>Robótica industrial 3D</h3>
-      <p>Opere um robô articulado de 6 eixos pelo Teach Pendant, como numa célula industrial real.</p>
-      <ul><li>Movimento por eixo (A1 a A6) ou em linha reta (X, Y, Z)</li><li>Garra que pega e solta uma peça</li><li>Gravação de pontos com a garra e execução da sequência</li><li>Alarme de colisão com a bancada e com a peça</li></ul>
-      <span class="go">Operar o robô →</span></a>
-    <a class="card" href="laboratorios/circuitos.html"><span class="badge on">Disponível</span><h3>Circuitos elétricos</h3><p>Para iniciantes: ligue pilha, resistor e LED e veja a corrente passar.</p><span class="go">Abrir →</span></a>
-    <a class="card" href="laboratorios/comandos.html"><span class="badge on">Novo</span><h3>Comandos elétricos</h3><p>Teste disjuntor, GND e contatora na bancada virtual, force defeitos e aprenda como cada peça se comporta. Novos componentes a caminho.</p><span class="go">Abrir →</span></a>
-    <a class="card" href="laboratorios/multimetro.html"><span class="badge on">Disponível</span><h3>Simulador de multímetro</h3><p>Tensão contínua e continuidade, com pilha de 9V, LED, fios e desafios guiados.</p><span class="go">Abrir →</span></a>
-    <a class="card" href="laboratorios/clp.html"><span class="badge on">Disponível</span><h3>Bancada virtual de CLP</h3><p>Ligue alimentação, entradas, saídas, botões e sinaleiros, com diagnóstico das ligações.</p><span class="go">Abrir →</span></a>
-    <a class="card" href="laboratorios/motor.html"><span class="badge on">Disponível</span><h3>Motor trifásico de 12 terminais</h3><p>Feche as bobinas para 220, 380 ou 440 V, ligue o motor e aprenda com os erros.</p><span class="go">Abrir →</span></a>
-  </div>
+  <h2>Escolha um laboratório</h2>
+  <p class="lead">Do mais fácil ao mais avançado.</p>
+  <ol class="trilha">
+    <li><a href="laboratorios/circuitos.html"><span class="num">1</span><span><b>Circuitos</b><small>Acenda um LED e entenda a corrente</small></span></a></li>
+    <li><a href="laboratorios/multimetro.html"><span class="num">2</span><span><b>Multímetro</b><small>Meça tensão e teste continuidade</small></span></a></li>
+    <li><a href="laboratorios/comandos.html"><span class="num">3</span><span><b>Comandos elétricos</b><small>Disjuntor, contatora, relé e botoeira</small></span></a></li>
+    <li><a href="laboratorios/motor.html"><span class="num">4</span><span><b>Motor trifásico</b><small>Feche as bobinas e ligue em 220, 380 ou 440 V</small></span></a></li>
+    <li><a href="laboratorios/clp.html"><span class="num">5</span><span><b>CLP</b><small>Ligue entradas, saídas e sinaleiros</small></span></a></li>
+    <li><a href="laboratorios/robotica.html"><span class="num">6</span><span><b>Robô industrial 3D</b><small>Mova os 6 eixos e pegue a peça com a garra</small></span></a></li>
+  </ol>
+  <div class="btn-row"><button class="btn sm" type="button" id="btn-corredor" hidden>Passeio 3D pelo corredor</button><button class="btn sm" type="button" id="btn-share">Compartilhar</button></div>
 </section>
 <section class="section container">
   <div class="feature">
