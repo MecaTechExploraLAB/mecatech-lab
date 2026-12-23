@@ -5,43 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Laboratório de circuitos | MecaTech LAB</title>
 <link rel="icon" href="../imagens/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../css/identidade.css">
-<script src="../js/global.js?v=8" defer></script>
+<link rel="stylesheet" href="../css/identidade.css?v=7">
+<script src="../js/global.js?v=9" defer></script>
 <style>
-.lab-main{width:100%;max-width:1000px;margin:0 auto;padding:16px 14px 24px}
-.lab-main h1{font-size:clamp(22px,4vw,32px);margin:0 0 4px}
-.sub{color:var(--mt-mut);margin:0 0 14px}
-.chl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--mt-surf);border:1px solid var(--mt-metal);border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:14px}
-.chl-info{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1;min-width:220px}
-.chl-act{display:flex;flex-wrap:wrap;gap:6px}
-.sm{min-height:36px;padding:6px 14px;font-size:14px}
-.badge.ok{background:#0b3d2a;border-color:#2ea372;color:#7ef2be}
-#status{background:var(--mt-surf);border:1px solid var(--mt-metal);border-left:3px solid var(--mt-blue);border-radius:12px;padding:10px 14px;margin:0 0 10px;min-height:4.4em}
-#hint{display:none;background:#13203F;border:1px dashed var(--mt-metal2);border-radius:12px;padding:10px 14px;margin:0 0 10px;font-size:14px;color:var(--mt-mut)}
-#stage{display:block;width:100%;height:auto;border:1px solid var(--mt-metal);border-radius:16px;touch-action:none;user-select:none;-webkit-user-select:none}
-.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 4px}
-.ctl span{color:var(--mt-mut);font-size:14px}
-.seg button[aria-pressed="true"]{background:var(--mt-blue);border-color:var(--mt-blue);color:#00131a}
-.vals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-.val{background:var(--mt-surf);border:1px solid var(--mt-metal);border-radius:12px;padding:8px 10px;text-align:center}
-.val small{display:block;color:var(--mt-mut);font-size:12px}.val b{font-size:20px;color:var(--mt-blue)}
-#ohm{margin:0 0 10px;color:var(--mt-mut);font-size:14px;min-height:1.5em}
-details{background:var(--mt-surf);border:1px solid var(--mt-metal);border-radius:12px;padding:10px 14px;color:var(--mt-mut);font-size:14px}
-summary{cursor:pointer;color:var(--mt-text);font-weight:700}details p{margin:8px 0 0}details b{color:var(--mt-text)}
+.lab-main{width:100%;max-width:760px;margin:0 auto;padding:12px 14px 24px}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}
+.topo h1{font-size:18px;margin:0;color:var(--mt-mut)}
+.passos{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.passos li{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;border:2px solid var(--mt-metal2);color:var(--mt-mut)}
+.passos li.at{border-color:var(--mt-blue);color:var(--mt-blue)}.passos li.ok{background:var(--mt-blue);border-color:var(--mt-blue);color:#00131a}
+#fala{font-size:22px;line-height:1.25;font-weight:700;margin:0 0 10px;min-height:2.4em;display:flex;align-items:center}
+#fala.bom{color:#7ef2be}#fala.ruim{color:#ffb27a}
+#stage{display:block;width:100%;max-height:58svh;height:auto;border:1px solid var(--mt-metal);border-radius:16px;touch-action:none;user-select:none;-webkit-user-select:none}
+.alvo{animation:alvo 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes alvo{50%{transform:scale(1.35);opacity:.45}}
+#porque{margin:10px 0 0;font-size:16px;color:var(--mt-text)}#porque:empty{display:none}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}.acoes .btn{flex:1 1 auto}.acoes [hidden],.ctl[hidden],.vals[hidden],#ohm[hidden]{display:none}
+.ctl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 0}.ctl .btn{padding:8px 4px}
+.ctl button[aria-pressed="true"]{background:var(--mt-blue);border-color:var(--mt-blue);color:#00131a}
+.vals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 0}
+.val{background:var(--mt-surf);border-radius:12px;padding:8px 6px;text-align:center}
+.val small{display:block;color:var(--mt-mut);font-size:13px;line-height:1.25}.val b{font-size:20px;color:var(--mt-blue)}
+#ohm{margin:10px 0 0;color:var(--mt-mut);font-size:15px}
+details{margin-top:20px;border-top:1px solid var(--mt-metal);padding:12px 0;color:var(--mt-mut);font-size:15px}
+summary{cursor:pointer;color:var(--mt-text);font-weight:700;padding:6px 0}details p{margin:10px 0 0}details b{color:var(--mt-text)}
+@media (prefers-reduced-motion:reduce){.alvo{animation:none}}
 </style>
 </head>
 <body data-page="circuitos">
 <main class="lab-main">
-<h1>Laboratório de circuitos</h1>
-<p class="sub">Para iniciantes: ligue os fios, veja a corrente passar e entenda por quê.</p>
-<p id="coach" class="coach" role="status" aria-live="polite"></p>
-<div class="chl">
-  <div class="chl-info"><span class="badge" id="cBadge">Desafio 1/3</span><span id="cText"></span></div>
-  <div class="chl-act"><button class="btn sm" id="cHint" type="button">Dica</button><button class="btn sm" id="cNext" type="button">Próximo desafio</button><button class="btn sm" id="cFree" type="button">Modo livre</button><button class="btn sm" id="cCert" type="button" style="display:none">Ver meu certificado</button></div>
-</div>
-<p id="hint"></p>
-<small class="nota">Ao concluir os 3 desafios, você recebe um certificado de conclusão.</small>
-<p id="status" role="status" aria-live="polite"></p>
+<div class="topo"><h1>Circuitos</h1><ol class="passos" id="passos" aria-label="Progresso nos 4 desafios"></ol></div>
+<p id="fala" role="status" aria-live="polite"></p>
 <svg id="stage" role="application" aria-label="Bancada com pilha de 9 volts, chave, resistor e LED. Arraste de um terminal a outro para criar fios."><defs>
 <linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#13203F"/><stop offset="1" stop-color="#0A1226"/></linearGradient>
 <pattern id="gG" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#8bb8e51a"/></pattern>
@@ -49,32 +43,38 @@ summary{cursor:pointer;color:var(--mt-text);font-weight:700}details p{margin:8px
 <radialGradient id="gH"><stop offset="0" stop-color="#ff5a4d" stop-opacity=".95"/><stop offset="1" stop-color="#ff5a4d" stop-opacity="0"/></radialGradient>
 <linearGradient id="gBat" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2d3b47"/><stop offset="1" stop-color="#151c23"/></linearGradient>
 </defs><g id="scene"></g></svg>
-<div class="ctl seg" role="group" aria-label="Valor do resistor"><span>Resistor:</span><span id="opts" style="display:contents"></span><button class="btn sm" id="rst" type="button" style="margin-left:auto">Reiniciar</button></div>
-<div class="vals"><div class="val"><small>Corrente no LED</small><b id="vI">0 mA</b></div><div class="val"><small>Tensão no resistor</small><b id="vR">0 V</b></div><div class="val"><small>Tensão no LED</small><b id="vL">0 V</b></div></div>
+<div class="ctl" id="opts" role="group" aria-label="Valor do resistor"></div>
+<p id="porque"></p>
+<div class="acoes"><button class="btn btn-primary" id="cNext" type="button" hidden></button><button class="btn" id="cCert" type="button" hidden>Ver meu certificado</button><button class="btn" id="undo" type="button" hidden>Desfazer fio</button><button class="btn" id="rst" type="button" hidden>Recomeçar</button></div>
+<div class="vals" id="vals"><div class="val"><small>Corrente no LED</small><b id="vI">0 mA</b></div><div class="val"><small>Tensão no resistor</small><b id="vR">0 V</b></div><div class="val"><small>Tensão no LED</small><b id="vL">0 V</b></div></div>
 <p id="ohm"></p>
-<details><summary>Entenda os conceitos</summary>
+<details><summary>Mais opções</summary>
+<p><button class="btn" id="cFree" type="button">Modo livre: montar do meu jeito</button></p>
 <p><b>Tensão (V, volts):</b> a "força" que empurra a corrente. A pilha entrega 9 V.</p>
 <p><b>Corrente (A, amperes):</b> a quantidade de carga que passa por segundo. Num LED comum usamos poucos miliamperes (mA).</p>
 <p><b>Resistência (Ω, ohms):</b> o quanto o componente dificulta a passagem. Lei de Ohm: <b>V = R × I</b>.</p>
 <p><b>Por que o resistor?</b> O LED quase não resiste sozinho. Sem resistor, passa corrente demais e ele queima.</p></details>
-<p class="sub" style="margin-top:14px">Quer medir de verdade? Use o <a href="multimetro.html">simulador de multímetro</a>. Pronto para comandar uma carga de verdade? Veja os <a href="comandos.html">comandos elétricos</a>.</p>
 </main>
 <script src="../js/aprendizado.js?v=5"></script>
 <script>
-const F=MTA.fmt,ann=[0,0,0];let certShown=false,avisouQueima=false;
+const F=MTA.fmt;
 const NS='http://www.w3.org/2000/svg',svg=document.getElementById('stage'),sc=document.getElementById('scene'),$=i=>document.getElementById(i),FONT='"Chakra Petch",Arial,sans-serif';
 const E=(t,a,p,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;(p||sc).appendChild(e);return e};
 const OPT=[100,330,1000,10000],FM={100:'100 Ω',330:'330 Ω',1000:'1 kΩ',10000:'10 kΩ'},BD={100:[1,0,1],330:[3,3,1],1000:[1,0,2],10000:[1,0,3]},BC=['#111','#7a3b12','#d33','#f08a24'];
+/* desafios: ini = fios já prontos; falta = fios que a pessoa liga, na ordem em que são mostrados */
 const CH=[
- {t:'Acenda o LED.',d:'Ligue o + da pilha, o resistor, o LED e volte ao − da pilha. A corrente só passa em caminho fechado.',h:'Arraste de um círculo até outro para criar um fio. Sugestão: + da pilha ao resistor, resistor ao + do LED, − do LED ao − da pilha. Toque num fio para apagá-lo.'},
- {t:'Ligue e desligue com a chave.',d:'Ponha a chave no caminho, acenda o LED e depois desligue a chave.',h:'Faça: + da pilha, chave, resistor, LED, − da pilha. Toque na alavanca da chave para abrir e fechar.'},
- {t:'Escolha o resistor certo.',d:'Monte o circuito e teste os valores. Procure entre 12 e 25 mA: LED forte, sem queimar.',h:'100 Ω deixa passar corrente demais e queima o LED. 10 kΩ quase o apaga. Qual valor fica no meio?'}];
-let L,T,els,R=330,sw=true,burned=false,burnI=0,wires=[],sel=null,drag=null,ch=0,free=false,done=[0,0,0],st={},cur={};
-const showSw=()=>free||ch>0,vis=t=>!t.sw||showSw();
+ {ini:[['bp','r1'],['r2','la']],falta:[['lk','bm']],r:330,ok:'Acendeu, {n}!',pq:'A corrente sai do + da pilha, passa por tudo e volta ao −. Faltava fechar esse caminho.'},
+ {ini:[],falta:[['bp','r1'],['r2','la'],['lk','bm']],r:330,ok:'Você montou o circuito inteiro!',pq:'O resistor segura a corrente. Sem ele, passaria corrente demais e o LED queimaria.'},
+ {ini:[['bp','s1'],['s2','r1'],['r2','la'],['lk','bm']],falta:[],r:330,ok:'É assim que um interruptor funciona.',pq:'Chave aberta corta o caminho e a corrente para. Fechada, ela volta a passar.'},
+ {ini:[['bp','r1'],['r2','la'],['lk','bm']],falta:[],r:10000,ok:'Esse é o resistor certo: 330 Ω.',pq:'Passam uns 20 mA: o LED fica forte e não queima.'}];
+const NM={bp:'+ da pilha',bm:'− da pilha',r1:'lado esquerdo do resistor',r2:'lado direito do resistor',la:'+ do LED',lk:'− do LED',s1:'lado esquerdo da chave',s2:'lado direito da chave'};
+const mesmo=(w,a,b)=>(w[0]===a&&w[1]===b)||(w[0]===b&&w[1]===a);
+let L,T,els,R=330,sw=true,burned=false,burnI=0,wires=[],sel=null,drag=null,ch=0,free=false,done=[0,0,0,0],st={},cur={};
+const showSw=()=>free||ch===2,vis=t=>!t.sw||showSw();
 
 function init(){
   const p=innerWidth<760;
-  L=p?{w:400,h:400,b:[40,30],s:[240,40],r:[40,250],l:[250,200]}:{w:720,h:340,b:[60,100],s:[250,30],r:[270,230],l:[560,100]};
+  L=p?{w:400,h:352,b:[40,34],s:[240,40],r:[40,250],l:[250,200]}:{w:720,h:340,b:[60,100],s:[250,30],r:[270,230],l:[560,100]};
   T=[['bp','b',24,18,'+'],['bm','b',66,18,'−'],['s1','s',16,28,''],['s2','s',104,28,''],['r1','r',12,25,''],['r2','r',118,25,''],['la','l',24,106,'+'],['lk','l',66,106,'−']]
    .map(([id,o,x,y,s])=>({id,x:L[o][0]+x,y:L[o][1]+y,s,sw:id[0]==='s'}));
   svg.setAttribute('viewBox','0 0 '+L.w+' '+L.h);build();render();
@@ -92,13 +92,13 @@ function build(){
   els.sg=E('g',{transform:'translate('+L.s+')'});
   E('rect',{width:120,height:56,rx:10,fill:'#13203F',stroke:'#3B6998','stroke-width':2,'data-sw':1,style:'cursor:pointer'},els.sg);
   els.lv=E('line',{x1:16,y1:28,'stroke-width':7,'stroke-linecap':'round',stroke:'#f1f5f9','data-sw':1,style:'cursor:pointer'},els.sg);
-  E('text',{x:60,y:76,'text-anchor':'middle','font-size':11,fill:'#94A3B8','font-family':FONT},els.sg,'Chave (toque)');
+  E('text',{x:60,y:76,'text-anchor':'middle','font-size':11,fill:'#94A3B8','font-family':FONT},els.sg,'Chave');
   /* resistor */
   const r=E('g',{transform:'translate('+L.r+')'});
   E('line',{x1:12,y1:25,x2:118,y2:25,stroke:'#8b939b','stroke-width':4},r);
   E('rect',{x:24,y:10,width:82,height:30,rx:9,fill:'#d9c7a0'},r);
   els.bd=[0,1,2].map(i=>E('rect',{x:40+i*18,y:10,width:7,height:30,fill:'#000'},r));
-  els.rl=E('text',{x:65,y:64,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#F1F5F9','font-family':FONT},r);
+  els.rl=E('text',{x:65,y:0,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#F1F5F9','font-family':FONT},r);
   /* LED */
   const d=E('g',{transform:'translate('+L.l+')'});
   E('path',{d:'M24 70V106M66 70V106',stroke:'#8b939b','stroke-width':4,fill:'none'},d);
@@ -108,14 +108,16 @@ function build(){
   els.led=E('circle',{cx:45,cy:34,r:28,fill:'#ff6a5c',opacity:0},d);
   E('ellipse',{cx:36,cy:24,rx:8,ry:5,fill:'#ffffff55'},d);
   els.bn=E('path',{d:'M30 20L60 48M60 20L30 48',stroke:'#1a1a1a','stroke-width':5,'stroke-linecap':'round',opacity:0},d);
-  E('text',{x:45,y:124,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#F1F5F9','font-family':FONT},d,'LED');
+  E('text',{x:88,y:40,'text-anchor':'start','font-size':15,'font-weight':700,fill:'#F1F5F9','font-family':FONT},d,'LED');
   els.wl=E('g',{});
   els.rb=E('line',{stroke:'#00D4FF','stroke-width':4,'stroke-dasharray':'6 5','stroke-linecap':'round',opacity:0});
+  els.gh=E('line',{stroke:'#ffd23f','stroke-width':4,'stroke-dasharray':'2 12','stroke-linecap':'round',opacity:0});
+  els.sa=E('rect',{x:L.s[0]-5,y:L.s[1]-5,width:130,height:66,rx:14,fill:'none',stroke:'#ffd23f','stroke-width':4,opacity:0});
   els.tr={};
   T.forEach(t=>{const q=E('g',{});
     E('circle',{cx:t.x,cy:t.y,r:14,fill:'url(#gM)',stroke:'#20262b','stroke-width':2},q);E('circle',{cx:t.x,cy:t.y,r:5,fill:'#1a1f23'},q);
-    if(t.s)E('text',{x:t.x,y:t.y+(t.id[0]==='l'?-20:36),'text-anchor':'middle','font-size':16,'font-weight':700,fill:'#fff','font-family':FONT},q,t.s);
-    els.tr[t.id]=[q,E('circle',{cx:t.x,cy:t.y,r:19,fill:'none',stroke:'#ffd23f','stroke-width':3,opacity:0},q)]});
+    if(t.s)E('text',{x:t.x,y:t.y-20,'text-anchor':'middle','font-size':16,'font-weight':700,fill:'#fff','font-family':FONT},q,t.s);
+    els.tr[t.id]=[q,E('circle',{cx:t.x,cy:t.y,r:19,fill:'none',stroke:'#ffd23f','stroke-width':4,opacity:0},q)]});
 }
 
 function solve(swap){
@@ -148,10 +150,10 @@ const mA=a=>a<0.0095?fmt(a*1000,1)+' mA':fmt(a*1000,0)+' mA';
 
 function render(){
   let r=solve(false);
-  if(!burned&&r.iL>0.03){burned=true;burnI=r.iL;if(!avisouQueima){avisouQueima=true;coach(F('Sem problema, {n}: o LED queimou porque passou corrente demais. Toque em Reiniciar para tentar de novo.'))}r=solve(false)}
+  if(!burned&&r.iL>0.03){burned=true;burnI=r.iL;r=solve(false)}
   const lit=!burned&&r.iL>0.0005,short=r.iB>1;
   const rev=!lit&&!burned&&!short&&solve(true).iL>0.0005;
-  cur={r,lit,burned};
+  cur={r,lit,burned,short,rev};
   /* peças */
   els.sg.setAttribute('display',showSw()?'':'none');
   els.lv.setAttribute('x2',sw?104:92);els.lv.setAttribute('y2',sw?28:2);
@@ -166,62 +168,75 @@ function render(){
     E('path',{d,fill:'none',stroke:'#050912','stroke-width':10,'stroke-linecap':'round'},els.wl);
     E('path',{d,fill:'none',stroke:act?'#00D4FF':'#7f93ad','stroke-width':6,'stroke-linecap':'round'},els.wl);
     E('path',{d,fill:'none',stroke:'transparent','stroke-width':22,'stroke-linecap':'round','data-w':i,style:'cursor:pointer'},els.wl)});
-  T.forEach(t=>{els.tr[t.id][0].setAttribute('display',vis(t)?'':'none');els.tr[t.id][1].setAttribute('opacity',sel===t.id?1:0)});
+  T.forEach(t=>els.tr[t.id][0].setAttribute('display',vis(t)?'':'none'));
   if(drag&&drag.moved){const a=T.find(t=>t.id===drag.a);['x1','y1'].forEach((k,i)=>els.rb.setAttribute(k,i?a.y:a.x));els.rb.setAttribute('x2',drag.x);els.rb.setAttribute('y2',drag.y);els.rb.setAttribute('opacity',1)}else els.rb.setAttribute('opacity',0);
   /* textos */
   $('vI').textContent=mA(r.iL);$('vR').textContent=fmt(r.vR,1)+' V';$('vL').textContent=fmt(r.vL,1)+' V';
   $('ohm').textContent=r.iL>0.0005&&!burned?'Lei de Ohm no resistor: V = R × I → '+fmt(r.vR,1)+' V = '+FM[R]+' × '+mA(r.iL)+'. Pilha 9 V ≈ '+fmt(r.vR,1)+' V (resistor) + '+fmt(r.vL,1)+' V (LED).':'';
-  $('status').textContent=short?'Curto-circuito: um fio liga + e − da pilha sem nada no caminho. Passa corrente enorme e a pilha esquentaria. Apague esse fio.':
-    burned?'O LED queimou: passaram cerca de '+mA(burnI)+', e ele aguenta uns 30 mA. Com um resistor maior a corrente cai. Toque em Reiniciar para trocar de LED.':
-    lit?'Circuito fechado! Passam '+mA(r.iL)+' pelo LED, e ele acende'+(r.iL<0.003?' fraquinho: o resistor está grande e limita demais.':r.iL>0.025?' forte demais, perto do limite.':'.'):
-    rev?'Quase: o LED só deixa a corrente passar num sentido. Ligue o lado + dele (perna longa) ao lado da pilha que vem do +.':
-    'Circuito aberto: ainda não há caminho fechado. Ligue + da pilha, resistor, LED e volte ao − da pilha.';
   $('opts').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.r===R)));
   challenge();
 }
+/* próximo fio que falta no desafio */
+const falta=()=>CH[ch].falta.find(f=>!wires.some(w=>mesmo(w,f[0],f[1])));
+const sobra=()=>wires.some(w=>!CH[ch].ini.concat(CH[ch].falta).some(f=>mesmo(w,f[0],f[1])));
 function challenge(){
   const c=CH[ch],r=cur.r;
-  if(!free&&!done[ch]){
-    if(ch===0&&cur.lit)done[ch]=1;
-    if(ch===1){if(cur.lit&&sw)st.lit=1;if(st.lit&&!sw&&!cur.lit&&!cur.burned)done[ch]=1}
-    if(ch===2&&!cur.burned&&r.iL>=0.012&&r.iL<=0.025)done[ch]=1;
+  if(!free&&!done[ch]&&!drag){
+    if(ch<2&&cur.lit)done[ch]=1;
+    if(ch===2){if(!sw&&!cur.lit)st.off=1;if(st.off&&sw&&cur.lit)done[ch]=1}
+    if(ch===3&&!cur.burned&&r.iL>=0.012&&r.iL<=0.025)done[ch]=1;
   }
-  $('cBadge').textContent=free?'Modo livre':'Desafio '+(ch+1)+'/3'+(done[ch]?' ✓':'');
-  $('cBadge').className='badge'+(free||done[ch]?' ok':'');
-  $('cText').textContent=free?'Monte do seu jeito com todas as peças.':c.t+' '+c.d;
-  $('cNext').style.display=free?'none':'';$('cNext').textContent=done[ch]&&ch===2?'Ver desafio 1':'Próximo desafio';
-  $('cFree').textContent=free?'Voltar aos desafios':'Modo livre';$('cHint').style.display=free?'none':'';
-  $('hint').textContent=c.h;
-  if(done[ch]&&!ann[ch]){ann[ch]=1;coach(F('Muito bem, {n}! Desafio '+(ch+1)+' concluído.'))}
-  const todos=done.every(Boolean);$('cCert').style.display=todos?'':'none';
-  if(todos&&!certShown){certShown=true;showCert()}
+  const fim=!free&&done[ch];
+  let t='',pq='',cl='',alvos=[],chave=false;
+  if(cur.burned){cl='ruim';t='Queimou! Aqui não tem problema.';pq='Passaram cerca de '+mA(burnI)+' e esse LED aguenta uns 30 mA. '+(ch===3&&!free?'Troque o LED e tente um resistor maior.':'Coloque um resistor no caminho para segurar a corrente.')}
+  else if(cur.short){cl='ruim';t='Curto-circuito! Tire esse fio.';pq='O + e o − da pilha ficaram ligados direto, sem nada no caminho.'}
+  else if(fim){cl='bom';t=F(c.ok);pq=c.pq}
+  else if(free){t=cur.lit?'Circuito fechado: '+mA(r.iL)+' no LED.':'Monte do seu jeito.';pq=cur.rev?'O LED está invertido. A corrente só passa do + para o − dele.':cur.lit?'':'Toque em dois círculos para ligar um fio. Toque num fio para tirar.'}
+  else if(ch===2){t=sw?(st.off?'':'Toque na chave para apagar o LED'):'Agora toque de novo para acender';chave=true}
+  else if(ch===3)t=R===10000?'LED fraquinho. Toque em outro resistor':'Melhorou, mas dá para brilhar mais';
+  else if(sobra()){cl='ruim';t='Esse fio foi para outro lugar.';pq='Toque em Desfazer fio e siga os círculos amarelos.'}
+  else{const f=falta();
+    if(f){const pega=sel===f[0]?f[1]:sel===f[1]?f[0]:null;alvos=pega?[pega]:[f[0]];t=pega?'Agora toque no '+NM[pega]:(ch===0?'Falta um fio. ':'')+'Toque no '+NM[f[0]];
+      const a=T.find(x=>x.id===f[0]),b=T.find(x=>x.id===f[1]);[['x1',a.x],['y1',a.y],['x2',b.x],['y2',b.y],['opacity',.75]].forEach(q=>els.gh.setAttribute(q[0],q[1]))}}
+  if(!alvos.length)els.gh.setAttribute('opacity',0);
+  T.forEach(x=>{const q=els.tr[x.id][1],on=alvos.includes(x.id);q.classList.toggle('alvo',on);q.setAttribute('opacity',on||sel===x.id?1:0)});
+  els.sa.setAttribute('opacity',chave?1:0);els.sa.classList.toggle('alvo',false);
+  if($('fala').textContent!==t)$('fala').textContent=t;$('fala').className=cl;$('porque').textContent=pq;
+  $('passos').innerHTML=done.map((d,i)=>'<li class="'+(d?'ok':i===ch&&!free?'at':'')+'">'+(d?'✓':i+1)+'</li>').join('');
+  const n=$('cNext'),todos=done.every(Boolean);
+  n.hidden=!fim;n.textContent=ch<3?'Próximo':'Ir para o multímetro';
+  $('cCert').hidden=!(fim&&ch===3&&todos);
+  $('undo').hidden=!(!fim&&!free&&!cur.burned&&(cur.short||(ch<2&&sobra())));
+  $('rst').hidden=!(cur.burned||free);$('rst').textContent=cur.burned?'Trocar o LED':'Recomeçar';
+  $('rst').classList.toggle('btn-primary',cur.burned);
+  $('opts').hidden=!(free||ch===3)||cur.burned;$('vals').hidden=$('ohm').hidden=!(free||(ch===3&&fim));
+  $('cFree').textContent=free?'Voltar aos desafios':'Modo livre: montar do meu jeito';
 }
-function coach(t){$('coach').textContent=t}
-function showCert(){MTA.certificado({titulo:'Laboratório de Circuitos Elétricos',texto:'concluiu os 3 desafios do laboratório de circuitos: LED com resistor, chave liga e desliga e escolha do resistor correto.'})}
-function reset(){avisouQueima=false;wires=[];sel=null;drag=null;burned=false;sw=true;st={};render()}
+function showCert(){MTA.certificado({titulo:'Laboratório de Circuitos Elétricos',texto:'concluiu os 4 desafios do laboratório de circuitos: fechar o circuito, montar o LED com resistor, usar a chave e escolher o resistor correto.'})}
+function abrir(){sel=null;drag=null;burned=false;sw=true;st={};wires=free?[]:CH[ch].ini.map(w=>w.slice());R=free?330:CH[ch].r;render()}
+function trocar(){burned=false;if(free){sel=null;render();return}if(ch===3)R=10000;render()}
 function addWire(a,b){if(a===b||wires.some(w=>(w[0]===a&&w[1]===b)||(w[0]===b&&w[1]===a))||wires.length>=14)return;wires.push([a,b])}
 
 const pt=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
 function hit(p){let best=null,d=26;T.forEach(t=>{if(!vis(t))return;const k=Math.hypot(t.x-p.x,t.y-p.y);if(k<d){d=k;best=t.id}});return best}
 svg.addEventListener('pointerdown',e=>{
-  const p=pt(e),t=hit(p);
+  const p=pt(e),t=(free||ch<2&&!done[ch])&&!burned?hit(p):null;
   if(t){if(sel&&sel!==t){addWire(sel,t);sel=null;drag=null}else{drag={a:t,x:p.x,y:p.y,moved:false};sel=t;svg.setPointerCapture(e.pointerId)}e.preventDefault();render();return}
-  const w=e.target.closest('[data-w]');if(w){wires.splice(+w.dataset.w,1);sel=null;render();return}
+  const w=e.target.closest('[data-w]');if(w&&(free||!done[ch]&&ch<2)){wires.splice(+w.dataset.w,1);sel=null;render();return}
   if(e.target.closest('[data-sw]')){sw=!sw;render();return}
   sel=null;render();
 });
 svg.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);drag.x=p.x;drag.y=p.y;drag.moved=true;render()});
 function drop(){if(!drag)return;const t=hit(drag);if(drag.moved){if(t&&t!==drag.a)addWire(drag.a,t);sel=null}drag=null;render()}
 svg.addEventListener('pointerup',drop);svg.addEventListener('pointercancel',drop);
-OPT.forEach(v=>{const b=document.createElement('button');b.type='button';b.className='btn sm';b.dataset.r=v;b.textContent=FM[v];b.onclick=()=>{R=v;render()};$('opts').appendChild(b)});
-$('rst').onclick=reset;
-$('cHint').onclick=()=>{const h=$('hint');h.style.display=h.style.display==='block'?'none':'block'};
-$('cNext').onclick=()=>{ch=(ch+1)%3;st={};$('hint').style.display='none';reset()};
-$('cFree').onclick=()=>{free=!free;$('hint').style.display='none';reset()};
-matchMedia('(max-width:759px)').addEventListener('change',init);
+OPT.forEach(v=>{const b=document.createElement('button');b.type='button';b.className='btn';b.dataset.r=v;b.textContent=FM[v];b.onclick=()=>{R=v;render()};$('opts').appendChild(b)});
+$('rst').onclick=()=>{if(burned){if(free)wires=[];trocar()}else abrir()};
+$('undo').onclick=()=>{const c=CH[ch],k=wires.findIndex(w=>!c.ini.concat(c.falta).some(f=>mesmo(w,f[0],f[1])));if(k>=0)wires.splice(k,1);sel=null;render()};
+$('cNext').onclick=()=>{if(ch===3){location.href='multimetro.html';return}ch++;abrir();scrollTo({top:0,behavior:'instant'})};
+$('cFree').onclick=()=>{free=!free;if(!free&&done[ch]&&ch<3)ch++;abrir();$('cFree').closest('details').open=false;scrollTo({top:0,behavior:'instant'})};
 $('cCert').onclick=showCert;
-init();
-coach(F('{n}, siga os desafios abaixo ou use o modo livre.'));
+matchMedia('(max-width:759px)').addEventListener('change',()=>init());
+wires=CH[0].ini.map(w=>w.slice());init();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f125d56c27d24f99a3ac41567d6e7537"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
