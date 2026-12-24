@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Motor trifásico de 12 terminais | MecaTech LAB</title>
 <link rel="icon" href="../imagens/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../css/identidade.css">
-<script src="../js/global.js?v=8" defer></script>
+<link rel="stylesheet" href="../css/identidade.css?v=12">
+<script src="../js/global.js?v=12" defer></script>
 <style>
 .lab-main{width:100%;max-width:1000px;margin:0 auto;padding:16px 14px 24px}
 .lab-main h1{font-size:clamp(22px,4vw,32px);margin:0 0 4px}
@@ -14,20 +14,20 @@
 .chl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--mt-surf);border:1px solid var(--mt-metal);border-radius:12px;padding:10px 14px;margin-bottom:6px;font-size:14px}
 .chl-info{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1;min-width:220px}
 .chl-act{display:flex;flex-wrap:wrap;gap:6px}
-.badge.ok{background:#0b3d2a;border-color:#2ea372;color:#7ef2be}
-#hint{display:none;background:#13203F;border:1px dashed var(--mt-metal2);border-radius:12px;padding:10px 14px;margin:0 0 8px;font-size:14px;color:var(--mt-mut)}
+.badge.ok{background:#DCF3E4;border-color:#15803D;color:#15803D}
+#hint{display:none;background:#EAF0F8;border:1px dashed var(--mt-metal2);border-radius:12px;padding:10px 14px;margin:0 0 8px;font-size:14px;color:var(--mt-mut)}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .ctl label{color:var(--mt-mut);font-size:14px}
-.seg{display:flex;gap:6px}.seg .btn[aria-pressed="true"]{background:var(--mt-blue);border-color:var(--mt-blue);color:#00131a}
+.seg{display:flex;gap:6px}.seg .btn[aria-pressed="true"]{background:var(--mt-blue);border-color:var(--mt-blue);color:#FFFFFF}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-#stage{display:block;width:100%;height:auto;border:1px solid var(--mt-metal);border-radius:16px;background:#0a1226}
+#stage{display:block;width:100%;height:auto;border:2px solid var(--mt-text);border-radius:16px;background:#FFFFFF}
 .pn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 @media(max-width:760px){.pn{grid-template-columns:1fr}}
 .box{background:var(--mt-surf);border:1px solid var(--mt-metal);border-radius:14px;padding:12px 14px}
 .box h2{font-size:17px;margin:0 0 8px}
-#res h3{margin:0 0 6px;font-size:18px}#res h3.ok{color:#7ef2be}#res h3.erro{color:#ffc2c0}#res h3.aviso{color:#ffe29a}#res h3.perigo{color:#ff8a8a}
+#res h3{margin:0 0 6px;font-size:18px}#res h3.ok{color:#15803D}#res h3.erro{color:#9B1C14}#res h3.aviso{color:#5C4400}#res h3.perigo{color:#D92D23}
 #res p{margin:0 0 8px;font-size:15px}#res ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--mt-mut)}
-#nets{display:flex;flex-wrap:wrap;gap:6px;min-height:34px}#nets span{padding:3px 10px;border:1px solid var(--mt-metal2);border-radius:999px;background:#0d162c;font-size:13px}
+#nets{display:flex;flex-wrap:wrap;gap:6px;min-height:34px}#nets span{padding:3px 10px;border:1px solid var(--mt-metal2);border-radius:999px;background:#F6F9FC;font-size:13px}
 details{background:var(--mt-surf);border:1px solid var(--mt-metal);border-radius:12px;padding:10px 14px;color:var(--mt-mut);font-size:14px;margin-top:12px}
 summary{cursor:pointer;color:var(--mt-text);font-weight:700}details p{margin:8px 0 0}details b{color:var(--mt-text)}
 .mta-placa{margin:8px 0 0;padding-left:18px}
@@ -61,9 +61,9 @@ summary{cursor:pointer;color:var(--mt-text);font-weight:700}details p{margin:8px
 <p><b>Sentido de giro:</b> trocar duas fases quaisquer inverte o sentido.</p>
 <p>A disposição dos terminais na caixa varia entre fabricantes e a numeração segue o padrão de 12 terminais. No mundo real, confira sempre a placa do motor. Aqui é tudo simulado.</p></details>
 </main>
-<script src="../js/aprendizado.js?v=5"></script>
-<script src="../js/motor-logica.js"></script>
-<script src="../js/fiacao.js"></script>
+<script src="../js/aprendizado.js?v=12"></script>
+<script src="../js/motor-logica.js?v=12"></script>
+<script src="../js/fiacao.js?v=12"></script>
 <script>
 const ML=MotorLogica,F=MTA.fmt,$=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',svg=$('stage'),gS=$('gS'),gL=$('gL'),FONT='"Chakra Petch",Arial,sans-serif';
 const E=(t,a,p,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;(p||gS).appendChild(e);return e};
@@ -81,47 +81,47 @@ function layout(){const p=innerWidth<760;
   return p?{p,w:420,h:1045,rede:[10,20,400,120],L1:[90,102],L2:[210,102],L3:[330,102],plate:[10,160,400,340],col:[100,210,320],row:[232,312,392,472],coil:[10,515,400,110],mot:[210,760,120],g:[40,925,340]}
   :{p,w:940,h:600,rede:[20,30,190,300],L1:[115,140],L2:[115,220],L3:[115,300],plate:[260,30,320,420],col:[330,420,510],row:[110,200,290,380],coil:[260,465,320,120],mot:[770,175,118],g:[650,350,260]}}
 const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
-function bloco(r,tit){E('rect',{x:r[0],y:r[1],width:r[2],height:r[3],rx:14,fill:'#111b2e',stroke:'#2d3a46','stroke-width':2});E('text',{x:r[0]+12,y:r[1]+22,'font-size':12,'font-weight':700,fill:'#94A3B8','font-family':FONT,'letter-spacing':1,'paint-order':'stroke',stroke:'#0a1226','stroke-width':3.5,'stroke-linejoin':'round'},gL,tit)}
+function bloco(r,tit){E('rect',{x:r[0],y:r[1],width:r[2],height:r[3],rx:14,fill:'#FFFFFF',stroke:'#0B1F45','stroke-width':2});E('text',{x:r[0]+12,y:r[1]+22,'font-size':12,'font-weight':700,fill:'#465672','font-family':FONT,'letter-spacing':1,'paint-order':'stroke',stroke:'#ffffff','stroke-width':3.5,'stroke-linejoin':'round'},gL,tit)}
 function tn(id,x,y,txt,cor){TT.push({id,x,y});E('circle',{cx:x,cy:y,r:18,fill:cor||'#cfd6de',stroke:'#1b2128','stroke-width':2});E('text',{x,y:y+5.5,'text-anchor':'middle','font-size':16,'font-weight':700,fill:'#ffffff','font-family':FONT,'paint-order':'stroke',stroke:'#0b0f14','stroke-width':4,'stroke-linejoin':'round'},gL,txt)}
 
 function desenhar(){
-  gS.textContent='';gL.textContent='';TT=[];G={};L=layout();svg.setAttribute('viewBox','0 0 '+L.w+' '+L.h);E('rect',{width:L.w,height:L.h,fill:'#0a1226'});
-  bloco(L.rede,'REDE TRIFÁSICA');G.vt=E('text',{x:L.rede[0]+L.rede[2]/2,y:L.rede[1]+(L.p?62:62),'text-anchor':'middle','font-size':26,'font-weight':700,fill:'#35d0ff','font-family':FONT},gS,VT+' V');
-  [['L1','#ffd23f'],['L2','#35d0ff'],['L3','#ff7a7a']].forEach(([id,c])=>tn(id,L[id][0],L[id][1],id,c));
+  gS.textContent='';gL.textContent='';TT=[];G={};L=layout();svg.setAttribute('viewBox','0 0 '+L.w+' '+L.h);E('rect',{width:L.w,height:L.h,fill:'#E9EFF7'});
+  bloco(L.rede,'REDE TRIFÁSICA');G.vt=E('text',{x:L.rede[0]+L.rede[2]/2,y:L.rede[1]+(L.p?62:62),'text-anchor':'middle','font-size':26,'font-weight':700,fill:'#1E9BFF','font-family':FONT},gS,VT+' V');
+  [['L1','#D99A00'],['L2','#1E9BFF'],['L3','#D92D23']].forEach(([id,c])=>tn(id,L[id][0],L[id][1],id,c));
   bloco(L.plate,'CAIXA DE LIGAÇÃO · 12 TERMINAIS');
   for(let i=0;i<12;i++)tn('T'+(i+1),L.col[i%3],L.row[Math.floor(i/3)],String(i+1));
   /* bobinas */
-  const [cx0,cy0,cw]=L.coil;bloco(L.coil,'BOBINAS (6 de 220 V)');const cor=['#ffd23f','#35d0ff','#ff7a7a'];
+  const [cx0,cy0,cw]=L.coil;bloco(L.coil,'BOBINAS (6 de 220 V)');const cor=['#D99A00','#1E9BFF','#D92D23'];
   ML.BOBINAS.forEach((b,i)=>{const col=b.fase,lin=(i%2),x=cx0+12+col*(cw-24)/3,y=cy0+38+lin*38,w=(cw-24)/3-8;
-    E('rect',{x,y,width:w,height:30,rx:6,fill:'#0d162c',stroke:cor[col],'stroke-width':2});
+    E('rect',{x,y,width:w,height:30,rx:6,fill:'#FFFFFF',stroke:cor[col],'stroke-width':2});
     E('text',{x:x+w/2,y:y+20,'text-anchor':'middle','font-size':12,'font-weight':700,fill:cor[col],'font-family':FONT},gS,b.id+' · '+b.a.slice(1)+'–'+b.b.slice(1))});
   /* motor */
   const [mx,my,R]=L.mot;
-  G.casa=E('circle',{cx:mx,cy:my,r:R,fill:'#2f3b4a',stroke:'#0b0f14','stroke-width':4});
+  G.casa=E('circle',{cx:mx,cy:my,r:R,fill:'#5A6B85',stroke:'#0b0f14','stroke-width':4});
   for(let a=0;a<360;a+=15){const r1=R-6,r2=R+0,x1=mx+r1*Math.cos(a*Math.PI/180),y1=my+r1*Math.sin(a*Math.PI/180),x2=mx+r2*Math.cos(a*Math.PI/180),y2=my+r2*Math.sin(a*Math.PI/180);E('line',{x1,y1,x2,y2,stroke:'#0b0f14','stroke-width':2,opacity:.7})}
-  E('circle',{cx:mx,cy:my,r:R*.82,fill:'#141c27',stroke:'#0b0f14','stroke-width':3});
-  G.fan=E('g',{});for(let i=0;i<8;i++)E('path',{d:'M0 0L'+R*.66+' '+(-R*.13)+'L'+R*.66+' '+R*.13+'Z',fill:i%2?'#4a5d70':'#35d0ff',transform:'rotate('+i*45+')'},G.fan);
+  E('circle',{cx:mx,cy:my,r:R*.82,fill:'#DCE6F2',stroke:'#0b0f14','stroke-width':3});
+  G.fan=E('g',{});for(let i=0;i<8;i++)E('path',{d:'M0 0L'+R*.66+' '+(-R*.13)+'L'+R*.66+' '+R*.13+'Z',fill:i%2?'#8FA0B8':'#1E9BFF',transform:'rotate('+i*45+')'},G.fan);
   E('circle',{cx:mx,cy:my,r:R*.14,fill:'#cfd6de',stroke:'#0b0f14','stroke-width':3},gS);
   G.glow=E('circle',{cx:mx,cy:my,r:R+10,fill:'none',stroke:'#ff4d4d','stroke-width':6,opacity:0},gS);
   G.smoke=E('g',{opacity:0},gS);[[-30,0],[10,-20],[40,10]].forEach(([dx,dy],i)=>E('circle',{cx:mx+dx,cy:my-R-20+dy-i*14,r:26+i*6,fill:'#6b7480',opacity:.6},G.smoke));
-  E('text',{x:mx,y:my+R+26,'text-anchor':'middle','font-size':12,fill:'#94A3B8','font-family':FONT},gS,'MOTOR · 4 POLOS · 60 Hz · bobinas 220 V');
+  E('text',{x:mx,y:my+R+26,'text-anchor':'middle','font-size':12,fill:'#465672','font-family':FONT},gS,'MOTOR · 4 POLOS · 60 Hz · bobinas 220 V');
   /* termômetro e status */
   const [gx,gy,gw]=L.g;G.gx=gx;G.gw=gw;
-  E('rect',{x:gx,y:gy,width:gw,height:16,rx:8,fill:'#0d162c',stroke:'#2d3a46','stroke-width':2});G.bar=E('rect',{x:gx,y:gy,width:0,height:16,rx:8,fill:'#2ea372'},gS);
-  G.temp=E('text',{x:gx,y:gy+38,'font-size':14,fill:'#e8eef8','font-family':FONT},gS,'25 °C');G.rpm=E('text',{x:gx+gw,y:gy+38,'text-anchor':'end','font-size':14,fill:'#e8eef8','font-family':FONT},gS,'0 rpm');
-  G.st=E('text',{x:gx,y:gy+66,'font-size':15,'font-weight':700,fill:'#e8eef8','font-family':FONT},gS,'Desligado');G.dir=E('text',{x:gx,y:gy+90,'font-size':13,fill:'#94A3B8','font-family':FONT},gS,'');
+  E('rect',{x:gx,y:gy,width:gw,height:16,rx:8,fill:'#FFFFFF',stroke:'#0B1F45','stroke-width':2});G.bar=E('rect',{x:gx,y:gy,width:0,height:16,rx:8,fill:'#2ea372'},gS);
+  G.temp=E('text',{x:gx,y:gy+38,'font-size':14,fill:'#0B1F45','font-family':FONT},gS,'25 °C');G.rpm=E('text',{x:gx+gw,y:gy+38,'text-anchor':'end','font-size':14,fill:'#0B1F45','font-family':FONT},gS,'0 rpm');
+  G.st=E('text',{x:gx,y:gy+66,'font-size':15,'font-weight':700,fill:'#0B1F45','font-family':FONT},gS,'Desligado');G.dir=E('text',{x:gx,y:gy+90,'font-size':13,fill:'#465672','font-family':FONT},gS,'');
   fio.setTerminals(TT);pintar();
 }
 function pintar(){
   const [mx,my,R]=L.mot,r=mot.res,rod=mot.on&&r&&r.partida&&['ok','sobretensao','subtensao'].includes(r.estado);
   const trava=mot.on&&r&&!rod&&r.estado!=='aberto',j=trava?(Math.random()-.5)*5:0;
   G.fan.setAttribute('transform','translate('+(mx+j)+','+(my+j)+') rotate('+(mot.ang*180/Math.PI)%360+')');
-  G.casa.setAttribute('fill',mix('#2f3b4a','#c0392b',Math.min(1,Math.max(0,(mot.T-60)/95))));
+  G.casa.setAttribute('fill',mix('#5A6B85','#c0392b',Math.min(1,Math.max(0,(mot.T-60)/95))));
   G.glow.setAttribute('opacity',mot.on&&mot.T>110?(mot.T>135?.9:.5):0);G.smoke.setAttribute('opacity',mot.queimado?1:0);
-  const f=Math.min(1,Math.max(0,(mot.T-25)/130));G.bar.setAttribute('width',G.gw*f);G.bar.setAttribute('fill',mot.T>135?'#ff4d4d':mot.T>105?'#ff9a52':mot.T>80?'#ffd23f':'#2ea372');
+  const f=Math.min(1,Math.max(0,(mot.T-25)/130));G.bar.setAttribute('width',G.gw*f);G.bar.setAttribute('fill',mot.T>135?'#ff4d4d':mot.T>105?'#ff9a52':mot.T>80?'#D99A00':'#2ea372');
   setT(G.temp,Math.round(mot.T)+' °C'+(mot.T>=155?'  (limite do isolamento)':''));setT(G.rpm,Math.round(mot.rpm)+' rpm');
   setT(G.st,mot.queimado?'MOTOR QUEIMADO':mot.trip?'Disjuntor desarmou (curto-circuito)':!mot.on?'Desligado':r&&r.estado==='aberto'?'Ligado, sem corrente (circuito aberto)':rod?(mot.T>105?'Em operação, mas sobreaquecendo':'Em operação'):'Rotor travado: zumbido e corrente alta');
-  G.st.setAttribute('fill',mot.queimado||mot.trip?'#ff8a8a':trava||mot.T>105?'#ffd23f':mot.on&&rod?'#7ef2be':'#e8eef8');
+  G.st.setAttribute('fill',mot.queimado||mot.trip?'#D92D23':trava||mot.T>105?'#D99A00':mot.on&&rod?'#15803D':'#0B1F45');
   setT(G.dir,rod?('Sentido de giro: '+(r.sentido==='invertido'?'anti-horário':'horário')):'');
 }
 function step(dt){
@@ -138,7 +138,7 @@ function step(dt){
 }
 function queimou(){mot.queimado=true;mot.on=false;mot.rpm=0;if(mot.res&&mot.res.estado==='sobretensao')mot.por='sobretensao';atualizarBotoes();
   coach(F('{n}, o motor queimou. Na prática isso custa caro e para a produção: confira sempre a placa e a tensão antes de energizar. Toque em Trocar motor.'));
-  $('res').insertAdjacentHTML('beforeend','<p style="color:#ff8a8a;font-weight:700">O isolamento das bobinas passou do limite e o motor queimou.</p>')}
+  $('res').insertAdjacentHTML('beforeend','<p style="color:#D92D23;font-weight:700">O isolamento das bobinas passou do limite e o motor queimou.</p>')}
 function resultado(r){
   const cls={ok:'ok',sobretensao:'perigo',subtensao:'erro',invalida:'erro',aberto:'aviso',curto:'perigo',fase:'perigo'}[r.estado];
   $('res').innerHTML='<h2>Resultado</h2><h3 class="'+cls+'">'+r.titulo+'</h3><p>'+r.texto+'</p>'+(r.detalhes.length?'<details><summary>Ver detalhes do diagnóstico</summary><ul>'+r.detalhes.map(x=>'<li>'+x+'</li>').join('')+'</ul></details>':'')}

@@ -6,7 +6,7 @@
 <title>Simulador de multímetro | MecaTech LAB</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap">
 <link rel="icon" href="../imagens/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../css/identidade.css">
+<link rel="stylesheet" href="../css/identidade.css?v=12">
 <style>
 :root{--bg:#0b111b;--fg:#e8eef8;--mut:#9aa9bd;--chip:#151f2e;--line:#2a3a50;--acc:#2478c8;color-scheme:dark}
 .sim-main{width:100%;max-width:1000px;margin:0 auto;padding:16px 14px 24px}
@@ -18,14 +18,14 @@
 .challenge-info{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1;min-width:220px}
 .challenge-actions{display:flex;flex-wrap:wrap;gap:6px}
 .challenge-badge{display:inline-flex;align-self:flex-start;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--mt-metal);border:1px solid var(--mt-metal2);color:var(--mt-text)}
-.challenge-badge.done{background:#0b3d2a;border-color:#2ea372;color:#7ef2be}
+.challenge-badge.done{background:#DCF3E4;border-color:#15803D;color:#15803D}
 #status{background:var(--mt-surf);border:1px solid var(--mt-metal);border-left:3px solid var(--mt-blue);border-radius:12px;padding:10px 14px;margin:0 0 10px;min-height:3em}
-#stage{display:block;width:100%;height:auto;max-height:calc(100svh - 150px);border:1px solid var(--mt-metal);border-radius:16px;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage{display:block;width:100%;height:auto;max-height:calc(100svh - 150px);border:2px solid var(--mt-text);border-radius:16px;touch-action:none;user-select:none;-webkit-user-select:none}
 .tips{margin:12px 0 0;padding:11px 14px 11px 30px;color:var(--mt-mut);font-size:14px;background:var(--mt-surf);border:1px solid var(--mt-metal);border-radius:12px}.tips li+li{margin-top:4px}
 @media(max-width:520px){.sim-main{padding:10px 10px 18px}#stage{max-height:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<script src="../js/global.js" defer></script>
+<script src="../js/global.js?v=12" defer></script>
 </head>
 <body data-page="multimetro">
 <main class="sim-main">
@@ -46,8 +46,8 @@
 <p id="status" role="status" aria-live="polite"></p>
 <svg id="stage" role="application" aria-label="Bancada didática MecaTech Lab com multímetro amarelo, pilha de 9 volts, LED e fios para testes de tensão e continuidade">
 <defs>
-<linearGradient id="gBench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17283d"/><stop offset="1" stop-color="#0c1522"/></linearGradient>
-<pattern id="gGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#8bb8e51c"/></pattern>
+<linearGradient id="gBench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D5E0EC"/></linearGradient>
+<pattern id="gGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#0B1F4514"/></pattern>
 <linearGradient id="gBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9c823"/><stop offset="1" stop-color="#e2a600"/></linearGradient>
 <linearGradient id="gLcd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7d5a8"/><stop offset="1" stop-color="#a6b983"/></linearGradient>
 <radialGradient id="gKnob" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#4d555c"/><stop offset="1" stop-color="#1b1f23"/></radialGradient>
@@ -91,7 +91,7 @@ function build(){
   E('rect',{width:L.w,height:L.h,fill:'url(#gGrid)'});
   const [tx,ty,tw,th]=L.tray;
   E('rect',{x:tx,y:ty,width:tw,height:th,rx:14,fill:'#00000026',stroke:'#ffffff55','stroke-dasharray':'6 6'});
-  E('text',{x:tx+14,y:ty+22,fill:'#ffffffaa','font-size':13,'font-family':FONT},null,'Bandeja de fios');
+  E('text',{x:tx+14,y:ty+22,fill:'#0B1F45','font-size':13,'font-family':FONT},null,'Bandeja de fios');
   /* multímetro */
   const m=E('g',{transform:'translate('+L.m+')'});
   E('rect',{width:250,height:430,rx:30,fill:'#1d2124'},m);
@@ -142,7 +142,7 @@ function build(){
     E('circle',{cx:t.x,cy:t.y,r:14,fill:'url(#gMetal)',stroke:'#20262b','stroke-width':2},q);
     E('circle',{cx:t.x,cy:t.y,r:5,fill:'#1a1f23'},q);
     E('text',{x:t.x,y:t.y+t.dy,'text-anchor':'middle','font-size':16,'font-weight':700,fill:'#fff','font-family':FONT},q,t.s);
-    els['t'+t.id]=E('circle',{cx:t.x,cy:t.y,r:19,fill:'none',stroke:'#ffd23f','stroke-width':3,opacity:0},q)});
+    els['t'+t.id]=E('circle',{cx:t.x,cy:t.y,r:19,fill:'none',stroke:'#FF8A00','stroke-width':3,opacity:0},q)});
   /* fios */
   S.w.forEach((w,i)=>{
     const u=E('path',{fill:'none',stroke:'#0d1411','stroke-width':10,'stroke-linecap':'round'}),t=E('path',{fill:'none',stroke:w.c,'stroke-width':6,'stroke-linecap':'round'});
@@ -375,9 +375,9 @@ document.getElementById('chlToggle').onclick=()=>{
 init();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f125d56c27d24f99a3ac41567d6e7537"}'></script><!-- End Cloudflare Web Analytics -->
-<script src="../js/aprendizado.js"></script>
-<script src="../js/aprendizado-multimetro.js"></script>
-<script src="../js/guia-personagens.js"></script>
-<script src="../js/guia-multimetro.js"></script>
+<script src="../js/aprendizado.js?v=12"></script>
+<script src="../js/aprendizado-multimetro.js?v=12"></script>
+<script src="../js/guia-personagens.js?v=12"></script>
+<script src="../js/guia-multimetro.js?v=12"></script>
 </body>
 </html>

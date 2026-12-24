@@ -6,9 +6,9 @@
 <title>Comandos elétricos: disjuntor, GND e contatora | MecaTech LAB</title>
 <meta name="description" content="Laboratório virtual gratuito de comandos elétricos: teste disjuntor, GND e contatora, force defeitos e aprenda na prática. Direto no celular.">
 <link rel="icon" href="../imagens/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../css/identidade.css">
+<link rel="stylesheet" href="../css/identidade.css?v=12">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap">
-<script src="../js/global.js?v=8" defer></script>
+<script src="../js/global.js?v=12" defer></script>
 <style>
 .lab-main{width:100%;max-width:1000px;margin:0 auto;padding:16px 14px 24px}
 .lab-main h1{font-size:clamp(22px,4vw,32px);margin:0 0 4px}
@@ -16,7 +16,7 @@
 .sub{color:var(--mt-mut);margin:0 0 8px}
 .ctl{display:flex;gap:8px;align-items:center;margin:8px 0}.ctl #cenas{flex:1;flex-wrap:nowrap}.ctl #cenas .btn{flex:1;padding:6px 6px;font-size:14px}.ctl #rst{white-space:nowrap}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg .btn[aria-pressed="true"],#acoes .btn[aria-pressed="true"]{background:#08394d;border-color:var(--mt-blue);color:var(--mt-blue)}
+.seg .btn[aria-pressed="true"],#acoes .btn[aria-pressed="true"]{background:#DCEBFA;border-color:var(--mt-blue);color:var(--mt-blue)}
 #abas .btn[aria-pressed="true"]{box-shadow:inset 0 -3px 0 var(--mt-blue)}
 #abas{margin:10px 0 6px}#abas .btn{min-height:44px;min-width:110px}
 .voltar{display:inline-block;margin:0 0 6px;font-weight:700;text-decoration:none}
@@ -27,33 +27,33 @@ a.comp:hover{border-color:var(--mt-blue);transform:translateY(-2px)}
 .comp .ic{color:var(--mt-blue);height:44px}.comp .nm{font-weight:700;font-size:18px;line-height:1.2}.comp .ds{color:var(--mt-mut);font-size:14px;flex:1}
 .comp.soon{opacity:.5}.comp.soon .ic{color:var(--mt-mut)}
 .comp .bd{align-self:flex-start;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--mt-metal);border:1px solid var(--mt-metal2)}
-.comp .bd.on{background:#003846;border-color:var(--mt-blue);color:var(--mt-blue)}
+.comp .bd.on{background:#DCEBFA;border-color:var(--mt-blue);color:var(--mt-blue)}
 .comp.livre{margin-top:18px;min-height:0;border-style:dashed}
 #vComp.aula .so-b,#vComp.bancada .so-a{display:none!important}
 #vComp.aula #stage{pointer-events:none}
-#lousa{background:#14251f;border:7px solid #6b4a2b;border-radius:12px;padding:14px 18px 16px;margin:8px 0 10px;box-shadow:inset 0 0 36px rgba(0,0,0,.45);color:#eef5f0}
-#lousa .lh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#9cc2b0}
-#lousa .pts{display:flex;gap:5px}#lousa .pts i{width:9px;height:9px;border-radius:50%;border:1.5px solid #9cc2b0}
-#lousa .pts i.ok{background:#9cc2b0}#lousa .pts i.on{background:#fff;border-color:#fff}
-#lousa .lt{font:700 clamp(30px,8vw,44px)/1.05 'Caveat','Segoe Print','Bradley Hand',cursive;margin:8px 0 8px;color:#fff;letter-spacing:.01em;animation:escreve .9s steps(24,end) both}
-#lousa .lf{margin:0;font-size:17px;line-height:1.5;color:#dcebe3}#lousa .lf b{color:#ffe08a}
+#lousa{background:#fff;border:3px solid #0B1F45;border-radius:12px;padding:14px 18px 16px;margin:8px 0 10px;color:#0B1F45}
+#lousa .lh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#465672}
+#lousa .pts{display:flex;gap:5px}#lousa .pts i{width:9px;height:9px;border-radius:50%;border:1.5px solid #8FA0B8}
+#lousa .pts i.ok{background:#8FA0B8}#lousa .pts i.on{background:#0068C9;border-color:#0068C9}
+#lousa .lt{font:800 clamp(24px,6vw,34px)/1.12 Inter,system-ui,sans-serif;margin:8px 0 8px;color:#0068C9;letter-spacing:.01em;animation:escreve .9s steps(24,end) both}
+#lousa .lf{margin:0;font-size:17px;line-height:1.5;color:#0B1F45}#lousa .lf b{color:#0068C9}
 @keyframes escreve{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 #aulaCtl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}#aulaCtl .btn{min-height:46px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-#stage{display:block;width:100%;height:auto;border:1px solid var(--mt-metal);border-radius:16px;background:#0a1226}
+#stage{display:block;width:100%;height:auto;border:2px solid var(--mt-text);border-radius:16px;background:#FFFFFF}
 #stage [data-act]{cursor:pointer}
 #gsym{touch-action:none;cursor:grab}
 #acoes{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;align-items:center}
 #status{background:var(--mt-surf);border:1px solid var(--mt-metal);border-left:3px solid var(--mt-blue);border-radius:12px;padding:10px 14px;margin:12px 0 0;min-height:3em}
-.miss{margin-top:16px;background:var(--mt-surf);border:1px solid var(--mt-metal);border-radius:16px;padding:14px}
+.miss{margin-top:16px;background:var(--mt-surf);border:2px solid var(--mt-text);border-radius:16px;padding:14px}
 .miss h2{font-size:20px;margin:0}
 .miss-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 #cChips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 #cChips button{min-width:44px;min-height:40px;padding:4px 10px}
-#cChips button[aria-current="true"]{border-color:var(--mt-blue);color:var(--mt-blue)}#cChips button.ok{background:#0b3d2a;border-color:#2ea372;color:#7ef2be}
+#cChips button[aria-current="true"]{border-color:var(--mt-blue);color:var(--mt-blue)}#cChips button.ok{background:#DCF3E4;border-color:#15803D;color:#15803D}
 #cBox{margin:0 0 8px}#cBox .badge{margin-right:8px}
-.badge.ok{background:#0b3d2a;border-color:#2ea372;color:#7ef2be}
-#hint{display:none;background:#13203F;border:1px dashed var(--mt-metal2);border-radius:10px;padding:8px 12px;color:var(--mt-mut);font-size:14px;margin:0 0 8px}
+.badge.ok{background:#DCF3E4;border-color:#15803D;color:#15803D}
+#hint{display:none;background:#EAF0F8;border:1px dashed var(--mt-metal2);border-radius:10px;padding:8px 12px;color:var(--mt-mut);font-size:14px;margin:0 0 8px}
 .mact{display:flex;gap:8px;flex-wrap:wrap}.mact .btn{min-height:40px;padding:6px 14px;font-size:14px}
 details{background:var(--mt-surf);border:1px solid var(--mt-metal);border-radius:12px;padding:10px 14px;color:var(--mt-mut);font-size:14px;margin-top:12px}
 summary{cursor:pointer;color:var(--mt-text);font-weight:700}details p{margin:8px 0 0}details b{color:var(--mt-text)}
@@ -62,7 +62,7 @@ summary{cursor:pointer;color:var(--mt-text);font-weight:700}details p{margin:8px
 .grp{flex:1 1 100%;display:flex;flex-direction:column;gap:6px;margin-top:4px}
 .grp .cap{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mt-mut)}
 .grp .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.mmd{font:700 22px/1 'Chakra Petch',monospace;color:#7ef2be;background:#0a1226;border:1px solid var(--mt-metal2);border-radius:8px;padding:8px 14px;min-width:96px;text-align:center;margin-left:auto}
+.mmd{font:700 22px/1 Inter,system-ui,sans-serif;color:#15803D;background:#FFFFFF;border:1px solid var(--mt-metal2);border-radius:8px;padding:8px 14px;min-width:96px;text-align:center;margin-left:auto}
 @keyframes fl{to{stroke-dashoffset:-24}}
 .corrente{stroke-dasharray:6 6;animation:fl .8s linear infinite}
 @keyframes gr{to{transform:rotate(360deg)}}
@@ -100,15 +100,15 @@ summary{cursor:pointer;color:var(--mt-text);font-weight:700}details p{margin:8px
 <details class="so-b"><summary id="explT">Entenda</summary><div id="explB"></div></details>
 </section>
 </main>
-<script src="../js/aprendizado.js?v=5"></script>
-<script src="../js/comandos.js?v=6"></script>
-<script src="../js/cmd-disjuntor.js?v=7"></script>
-<script src="../js/cmd-gnd.js?v=4"></script>
-<script src="../js/cmd-contatora.js?v=6"></script>
-<script src="../js/cmd-botoeira.js?v=1"></script>
-<script src="../js/cmd-rele.js?v=1"></script>
-<script src="../js/cmd-termico.js?v=1"></script>
-<script src="../js/cmd-seletora.js?v=1"></script>
+<script src="../js/aprendizado.js?v=12"></script>
+<script src="../js/comandos.js?v=12"></script>
+<script src="../js/cmd-disjuntor.js?v=12"></script>
+<script src="../js/cmd-gnd.js?v=12"></script>
+<script src="../js/cmd-contatora.js?v=12"></script>
+<script src="../js/cmd-botoeira.js?v=12"></script>
+<script src="../js/cmd-rele.js?v=12"></script>
+<script src="../js/cmd-termico.js?v=12"></script>
+<script src="../js/cmd-seletora.js?v=12"></script>
 <script>CMD.start();</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f125d56c27d24f99a3ac41567d6e7537"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
