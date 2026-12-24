@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MecaTech LAB | Laboratórios virtuais gratuitos de eletrônica e robótica</title>
-<meta name="description" content="Laboratórios virtuais de eletrônica e mecatrônica, de graça: multímetro, circuitos e um robô industrial de 6 eixos com Teach Pendant virtual, garra e alarme de colisão.">
+<meta name="description" content="Treine diagnóstico de defeitos e laboratórios virtuais de mecatrônica, de graça: multímetro, circuitos e um robô industrial de 6 eixos com Teach Pendant virtual, garra e alarme de colisão.">
 <link rel="icon" href="imagens/logo.svg" type="image/svg+xml">
 <link rel="canonical" href="https://mecatechexploralab.github.io/mecatech-lab/">
 <meta property="og:type" content="website">
@@ -13,40 +13,42 @@
 <meta property="og:title" content="MecaTech LAB | Laboratórios virtuais gratuitos">
 <meta property="og:description" content="Opere um robô industrial de 6 eixos, ligue um CLP e um motor trifásico e monte circuitos, de graça, no celular ou no computador.">
 <meta property="og:url" content="https://mecatechexploralab.github.io/mecatech-lab/">
-<meta property="og:image" content="https://mecatechexploralab.github.io/mecatech-lab/imagens/og-corredor.jpg">
+<meta property="og:image" content="https://mecatechexploralab.github.io/mecatech-lab/imagens/og-lab.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="MecaTech LAB | Laboratórios virtuais gratuitos">
-<meta name="twitter:image" content="https://mecatechexploralab.github.io/mecatech-lab/imagens/og-corredor.jpg">
-<link rel="stylesheet" href="css/identidade.css?v=7">
-<script src="js/global.js?v=9" defer></script>
-<script src="js/config.js"></script>
-<script src="js/aprendizado.js?v=5"></script>
-<script src="js/boas-vindas.js?v=8" defer></script>
-<script src="js/corredor.js?v=7" defer></script>
-<script src="js/home-demo.js" defer></script>
-<script src="js/contato.js" defer></script>
-<script src="js/social.js" defer></script>
+<meta name="twitter:image" content="https://mecatechexploralab.github.io/mecatech-lab/imagens/og-lab.jpg">
+<link rel="stylesheet" href="css/identidade.css?v=12">
+<script src="js/global.js?v=12" defer></script>
+<script src="js/config.js?v=12"></script>
+<script src="js/aprendizado.js?v=12"></script>
+<script src="js/boas-vindas.js?v=12" defer></script>
+<script src="js/corredor.js?v=12" defer></script>
+<script src="js/home-demo.js?v=12" defer></script>
+<script src="js/contato.js?v=12" defer></script>
+<script src="js/social.js?v=12" defer></script>
 <style>
 .hero2{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center;padding:52px 16px 28px}
 .hero2 h1{font-size:clamp(28px,4.5vw,50px);line-height:1.08;margin:0 0 16px}
-.hero2 h1 em{font-style:normal;background:linear-gradient(90deg,#00D4FF,#5be3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero2 h1 em{font-style:normal;color:#0068C9}
 .hero2 p{color:var(--mt-mut);font-size:18px;max-width:34em;margin:0}
 .hero2 .saud{display:table;margin:0 0 14px}.hero2 .saud[hidden]{display:none}
 .chips{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:22px 0 0}
 .chips li{padding:5px 12px;border:1px solid var(--mt-metal2);border-radius:999px;background:var(--mt-surf);font-size:13px}
-.hero3d{position:relative;aspect-ratio:1/1;max-height:600px;width:100%;border-radius:22px;overflow:hidden;border:1px solid var(--mt-metal2);background:radial-gradient(ellipse at 50% 30%,#14305c,#0a1020 72%);box-shadow:0 20px 60px #0009}
+.hero3d{position:relative;aspect-ratio:1/1;max-height:600px;width:100%;border-radius:22px;overflow:hidden;border:2px solid var(--mt-text);background:radial-gradient(ellipse at 50% 30%,#FFFFFF,#C3D0E0 72%);box-shadow:none}
 #heroCv{position:absolute;inset:0}#heroCv canvas{display:block;width:100%;height:100%}
 #heroFb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--mt-mut);font-size:14px}
 #heroFb[hidden]{display:none}
-.live{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;background:#060B19cc;border:1px solid var(--mt-metal2);font-size:12px;font-weight:700;letter-spacing:.08em}
+.live{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;background:#ffffffe6;font-size:13px;font-weight:700}
 .live i{width:8px;height:8px;border-radius:50%;background:#ff4d4d;animation:pulsa 1.4s ease-in-out infinite}
 @keyframes pulsa{50%{opacity:.3}}
 .cap{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--mt-mut)}
+.casos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px;margin-top:18px}.caso{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;align-items:center;background:#fff;border:2px solid var(--mt-text);border-radius:16px;overflow:hidden;color:var(--mt-text);text-decoration:none}.caso img{grid-column:1/-1;width:100%;height:auto;display:block;border-bottom:2px solid var(--mt-text)}.caso span{padding:14px 16px}.caso b{display:block;font-size:19px;line-height:1.2}.caso small{display:block;font-size:15px;color:var(--mt-mut);line-height:1.35;margin-top:3px}.caso strong{background:#D92D23;color:#fff;border-radius:11px;padding:11px 16px;margin-right:16px}
+@media(max-width:860px){.section.container{padding-left:14px;padding-right:14px}}
 .trilha{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
 .trilha a{display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 16px;border-radius:14px;background:var(--mt-surf);color:var(--mt-text);text-decoration:none}
-.trilha a:hover{background:var(--mt-elev)}.num{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--mt-blue);color:#00131a;font-weight:700;font-size:18px}
+.trilha a:hover{background:var(--mt-elev)}.num{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--mt-blue);color:#FFFFFF;font-weight:700;font-size:18px}
 .trilha b{display:block;font-size:18px;line-height:1.25}.trilha small{display:block;font-size:15px;color:var(--mt-mut);line-height:1.35}
 @media(max-width:860px){.hero2{grid-template-columns:1fr;padding-top:34px}.hero3d{aspect-ratio:4/3.4}
  .trilha{grid-template-columns:1fr}}
@@ -58,22 +60,25 @@
 <section class="hero2 container">
   <div>
     <p class="saud" id="saud" hidden></p>
-    <h1>Laboratórios virtuais de eletrônica e mecatrônica, <em>de graça.</em></h1>
-    <p>Comece acendendo um LED. Leva menos de um minuto.</p>
+    <h1>A máquina parou. <em>Você acha o defeito?</em></h1>
+    <p>Treine manutenção, elétrica e robótica em laboratórios virtuais. Grátis, no celular, sem criar conta.</p>
     <div class="btn-row">
-      <a class="btn btn-primary" href="laboratorios/circuitos.html">Começar agora</a>
-      <a class="btn" href="laboratorios/robotica.html">Operar o robô</a>
+      <a class="btn btn-primary" href="laboratorios/plantao.html">Fazer meu primeiro diagnóstico</a>
+      <a class="btn" href="laboratorios/circuitos.html">Sou iniciante</a>
     </div>
     <p id="contador" class="saud" hidden></p>
   </div>
   <div class="hero3d" id="hero3d" role="img" aria-label="Demonstração em 3D: o robô industrial pega uma peça e a leva para outro ponto da bancada">
     <div id="heroCv"></div>
     <div id="heroFb" hidden>A demonstração 3D não pôde ser aberta neste navegador. O laboratório completo está no botão “Operar o robô”.</div>
-    <span class="live"><i></i>DEMO AO VIVO</span><span class="cap">O robô pega e leva a peça, sozinho</span>
+    <span class="live"><i></i>Demonstração</span><span class="cap">O robô pega e leva a peça, sozinho</span>
   </div>
 </section>
 <section class="section container" id="laboratorios">
-  <h2>Escolha um laboratório</h2>
+  <h2 id="jogos" style="scroll-margin-top:84px">Jogos: a máquina parou</h2>
+  <p class="lead">O técnico é você. Ache o defeito antes que o prejuízo cresça.</p>
+  <div class="casos"><a class="caso" href="laboratorios/plantao.html"><img src="imagens/caso-1.jpg" alt="" width="640" height="336" loading="lazy"><span><b>A mesa que travava</b><small>Trava no meio do giro. A equipe real levou 2 dias.</small></span><strong>Jogar</strong></a><a class="caso" href="laboratorios/plantao-2.html"><img src="imagens/caso-2.jpg" alt="" width="640" height="336" loading="lazy"><span><b>A garra que não fechava</b><small>Trocaram o sensor e a falha continuou.</small></span><strong>Jogar</strong></a><a class="caso" href="laboratorios/plantao-3.html"><img src="imagens/caso-3.jpg" alt="" width="640" height="336" loading="lazy"><span><b>A CNC que não achava o zero</b><small>O eixo X anda, chega no lugar e a luz não acende.</small></span><strong>Jogar</strong></a><a class="caso" href="laboratorios/plantao-5.html"><img src="imagens/caso-5.jpg" alt="" width="640" height="336" loading="lazy"><span><b>O cilindro que não avançava</b><small>Tem comando, tem 24 V e tem ar.</small></span><strong>Jogar</strong></a><a class="caso" href="laboratorios/plantao-4.html"><img src="imagens/caso-4.jpg" alt="" width="640" height="336" loading="lazy"><span><b>O zero depois do fuso</b><small>Nível difícil. Devolva o zero da CNC com 0,001 mm.</small></span><strong>Jogar</strong></a></div>
+  <h2 style="margin-top:44px">Escolha um laboratório</h2>
   <p class="lead">Do mais fácil ao mais avançado.</p>
   <ol class="trilha">
     <li><a href="laboratorios/circuitos.html"><span class="num">1</span><span><b>Circuitos</b><small>Acenda um LED e entenda a corrente</small></span></a></li>
@@ -81,7 +86,7 @@
     <li><a href="laboratorios/comandos.html"><span class="num">3</span><span><b>Comandos elétricos</b><small>Disjuntor, contatora, relé e botoeira</small></span></a></li>
     <li><a href="laboratorios/motor.html"><span class="num">4</span><span><b>Motor trifásico</b><small>Feche as bobinas e ligue em 220, 380 ou 440 V</small></span></a></li>
     <li><a href="laboratorios/clp.html"><span class="num">5</span><span><b>CLP</b><small>Ligue entradas, saídas e sinaleiros</small></span></a></li>
-    <li><a href="laboratorios/robotica.html"><span class="num">6</span><span><b>Robô industrial 3D</b><small>Mova os 6 eixos e pegue a peça com a garra</small></span></a></li>
+    <li><a href="laboratorios/robotica.html"><span class="num">6</span><span><b>Robô industrial 3D</b><small>Mova os 6 eixos e pegue a peça</small></span></a></li>
   </ol>
   <div class="btn-row"><button class="btn sm" type="button" id="btn-corredor" hidden>Passeio 3D pelo corredor</button><button class="btn sm" type="button" id="btn-share">Compartilhar</button></div>
 </section>
