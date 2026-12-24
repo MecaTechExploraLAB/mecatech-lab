@@ -33,6 +33,16 @@
   try { compart = JSON.parse(sessionStorage.getItem('mt_compart') || '[]') || []; } catch (e) { compart = []; }
   try { labs = JSON.parse(sessionStorage.getItem('mt_seg_lab') || '{}') || {}; } catch (e) { labs = {}; }
   Object.keys(labs).forEach(function (k) { total += +labs[k] || 0; });
+  /* de onde a pessoa veio (?de=tiktok) e até onde foi em cada jogo; vai na mesma coluna dos compartilhamentos */
+  var ORIG = { yt: 'YouTube', short: 'Shorts', tiktok: 'TikTok', insta: 'Instagram', zap: 'desafio WhatsApp', loja: 'loja' }, de = (location.search.match(/[?&]de=([a-z]+)/) || [])[1];
+  function guarda() { try { sessionStorage.setItem('mt_compart', JSON.stringify(compart)); } catch (e) {} enviado = -1; }
+  if (ORIG[de] && !compart.some(function (x) { return x.indexOf('veio: ') === 0; })) { compart.unshift('veio: ' + ORIG[de]); guarda(); }
+  function passo(jogo, p) {
+    if (fim) return; var i = compart.findIndex(function (x) { return x.indexOf(jogo + ' ') === 0; });
+    if (i < 0) { compart.push(jogo + ' ' + p); if (compart.length > 6) compart.splice(compart[0].indexOf('veio: ') === 0 ? 1 : 0, 1); }
+    else if (compart[i].split(/[ >]/).indexOf(p) < 0) compart[i] = (compart[i] + '>' + p).slice(0, 40);
+    guarda(); envia(false);
+  }
   function marca() { ultimo = Date.now(); }
   ['pointerdown', 'keydown', 'touchstart', 'scroll', 'wheel'].forEach(function (t) { addEventListener(t, marca, { passive: true, capture: true }); });
   var mv = 0; addEventListener('pointermove', function () { var n = Date.now(); if (n - mv > 2000) { mv = n; marca(); } }, { passive: true });
@@ -55,6 +65,7 @@
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && !fim) envia(false); });
   setTimeout(function () { envia(false); }, 8000);
   window.MTSessao = {
+    passo: passo,
     fim: function () { if (fim) return; envia(true); fim = true; },
     compartilhou: function (nome) { if (fim) return; compart.push(String(nome || 'site').slice(0, 40)); compart = compart.slice(-6); try { sessionStorage.setItem('mt_compart', JSON.stringify(compart)); } catch (e) { } enviado = -1; envia(false); }
   };

@@ -8,6 +8,7 @@
   (function () { var a = document.createElement('script'); a.src = new URL('sessao.js?v=5', document.currentScript.src).href; a.defer = true; function ok() { document.head.appendChild(a); } if (window.MT_CONFIG) ok(); else { var c = document.createElement('script'); c.src = new URL('config.js', document.currentScript.src).href; c.onload = ok; document.head.appendChild(c); } })();
   var PAGES = [
     ['inicio', 'index.html', 'Início'],
+    ['jogos', 'index.html#jogos', 'Jogos'],
     ['multimetro', 'laboratorios/multimetro.html', 'Multímetro'],
     ['circuitos', 'laboratorios/circuitos.html', 'Circuitos'],
     ['comandos', 'laboratorios/comandos.html', 'Comandos'],

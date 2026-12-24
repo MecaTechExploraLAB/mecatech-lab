@@ -3,12 +3,12 @@
 (function (root) {
   'use strict';
   var NS = 'http://www.w3.org/2000/svg';
-  var CORES = ['#ffd23f', '#35d0ff', '#ff7a7a', '#7bffb0', '#ff9a52', '#c4a1ff', '#f1f5f9', '#5aa8ff'];
+  var CORES = ['#ffd23f', '#1E9BFF', '#ff7a7a', '#7bffb0', '#ff9a52', '#c4a1ff', '#f1f5f9', '#5aa8ff'];
   function el(t, a, p) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
   function Fiacao(svg, opt) {
     var me = this; me.svg = svg; me.layer = opt.layer; me.onChange = opt.onChange || function () {};
     me.terms = []; me.pos = {}; me.wires = []; me.sel = null; me.drag = null; me.bloqueado = false; me.max = opt.max || 40; me.raio = opt.raio || 26;
-    me.gf = el('g', {}, me.layer); me.rb = el('line', { stroke: '#35d0ff', 'stroke-width': 4, 'stroke-dasharray': '6 5', 'stroke-linecap': 'round', opacity: 0 }, me.layer);
+    me.gf = el('g', {}, me.layer); me.rb = el('line', { stroke: '#1E9BFF', 'stroke-width': 4, 'stroke-dasharray': '6 5', 'stroke-linecap': 'round', opacity: 0 }, me.layer);
     me.gr = el('g', {}, me.layer); me.rings = {}; me.marcas = {};
     svg.style.touchAction = 'pan-y';
     svg.addEventListener('pointerdown', function (e) { me.down(e); });
@@ -61,13 +61,13 @@
     me.wires.forEach(function (w, i) {
       var a = me.pos[w[0]], b = me.pos[w[1]]; if (!a || !b) return;
       var k = 36 + 0.22 * Math.hypot(a.x - b.x, a.y - b.y) + (i % 4) * 9, d = 'M' + a.x + ' ' + a.y + 'C' + a.x + ' ' + (a.y + k) + ' ' + b.x + ' ' + (b.y + k) + ' ' + b.x + ' ' + b.y;
-      el('path', { d: d, fill: 'none', stroke: '#04080f', 'stroke-width': 9, 'stroke-linecap': 'round' }, me.gf);
+      el('path', { d: d, fill: 'none', stroke: '#0B1F45', 'stroke-width': 9, 'stroke-linecap': 'round' }, me.gf);
       el('path', { d: d, fill: 'none', stroke: CORES[i % CORES.length], 'stroke-width': 5, 'stroke-linecap': 'round' }, me.gf);
       el('path', { d: d, fill: 'none', stroke: 'transparent', 'stroke-width': 20, 'stroke-linecap': 'round', 'data-w': i, style: 'cursor:pointer' }, me.gf);
     });
     me.terms.forEach(function (t) {
       var r = me.rings[t.id], m = me.marcas[t.id];
-      if (me.sel === t.id) { r.setAttribute('stroke', '#ffd23f'); r.setAttribute('opacity', 1); }
+      if (me.sel === t.id) { r.setAttribute('stroke', '#FF8A00'); r.setAttribute('opacity', 1); }
       else if (m) { r.setAttribute('stroke', m); r.setAttribute('opacity', .9); } else r.setAttribute('opacity', 0);
     });
     if (me.drag && me.drag.moved && me.pos[me.drag.a]) { var a = me.pos[me.drag.a]; me.rb.setAttribute('x1', a.x); me.rb.setAttribute('y1', a.y); me.rb.setAttribute('x2', me.drag.x); me.rb.setAttribute('y2', me.drag.y); me.rb.setAttribute('opacity', 1); }

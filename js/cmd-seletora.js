@@ -5,49 +5,49 @@
   var X0 = 100, X1 = 610, W = 90, XS = 260;
   var pos = '0', x = XS, dir = 0, fcOn = true, bateu = false, visto = {}, timer = null, R = function () { };
   function lamp(cx, cy, on, cor, rot) {
-    return (on ? el('circle', { cx: cx, cy: cy, r: 44, fill: cor, opacity: .22 }) : '') + el('circle', { cx: cx, cy: cy, r: 26, fill: on ? cor : '#0a1226', stroke: on ? cor : '#51607a', 'stroke-width': 3 }) + T(cx, cy + 60, rot, on ? cor : '#9fb2d0', 12);
+    return (on ? el('circle', { cx: cx, cy: cy, r: 44, fill: cor, opacity: .22 }) : '') + el('circle', { cx: cx, cy: cy, r: 26, fill: on ? cor : '#FFFFFF', stroke: on ? cor : '#7A8AA3', 'stroke-width': 3 }) + T(cx, cy + 60, rot, on ? cor : '#465672', 12);
   }
   function contato(cx, cy, f, rot) {
-    return el('circle', { cx: cx, cy: cy, r: 6, fill: '#9fb2d0' }) + el('circle', { cx: cx + 90, cy: cy, r: 6, fill: '#9fb2d0' }) + (f ? '<path d="M' + (cx + 4) + ' ' + cy + 'H' + (cx + 86) + '" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/>' : '<path d="M' + (cx + 4) + ' ' + cy + 'L' + (cx + 72) + ' ' + (cy - 26) + '" stroke="#9fb2d0" stroke-width="5" stroke-linecap="round"/>') + T(cx + 45, cy - 38, rot, f ? '#ffd23f' : '#9fb2d0', 11);
+    return el('circle', { cx: cx, cy: cy, r: 6, fill: '#465672' }) + el('circle', { cx: cx + 90, cy: cy, r: 6, fill: '#465672' }) + (f ? '<path d="M' + (cx + 4) + ' ' + cy + 'H' + (cx + 86) + '" stroke="#D07A00" stroke-width="5" stroke-linecap="round"/>' : '<path d="M' + (cx + 4) + ' ' + cy + 'L' + (cx + 72) + ' ' + (cy - 26) + '" stroke="#465672" stroke-width="5" stroke-linecap="round"/>') + T(cx + 45, cy - 38, rot, f ? '#D07A00' : '#465672', 11);
   }
   function seletora() {
     var s = '', M = pos === 'M', A = pos === 'A';
-    s += el('rect', { x: 20, y: 130, width: 100, height: 160, rx: 10, fill: '#13203F', stroke: '#2d4a7a', 'stroke-width': 2 }) + T(70, 200, 'FONTE', '#9fb2d0', 12) + T(70, 232, '24 V', '#e6edf7', 15);
+    s += el('rect', { x: 20, y: 130, width: 100, height: 160, rx: 10, fill: '#DCE6F2', stroke: '#0B1F45', 'stroke-width': 2 }) + T(70, 200, 'FONTE', '#465672', 12) + T(70, 232, '24 V', '#0B1F45', 15);
     s += fio('M120 170H170V320', true) + fio('M170 170H230', true) + fio('M170 320H230', true);
     s += contato(230, 170, M, '13-14') + contato(230, 320, A, '23-24');
     s += fio('M320 170H574', M) + fio('M626 170H700V260', M) + fio('M320 320H574', A) + fio('M626 320H700V260', A);
     s += fio('M700 260V400H70V290', true);
-    s += lamp(600, 170, M, '#7ef2be', 'Manual') + lamp(600, 320, A, '#7ec8ff', 'Automático');
+    s += lamp(600, 170, M, '#15803D', 'Manual') + lamp(600, 320, A, '#0068C9', 'Automático');
     /* botão giratório */
     var ang = M ? -50 : A ? 50 : 0;
-    s += '<g data-act="girar" role="button" tabindex="0" aria-label="Girar a seletora">' + el('circle', { cx: 275, cy: 245, r: 44, fill: '#1a2745', stroke: '#4a6fa8', 'stroke-width': 3 }) + '<g transform="rotate(' + ang + ' 275 245)"><path d="M275 245V210" stroke="#e6edf7" stroke-width="8" stroke-linecap="round"/></g><circle cx="275" cy="245" r="9" fill="#4a6fa8"/><rect x="225" y="195" width="100" height="100" fill="transparent"/></g>';
-    s += T(215, 236, 'M', '#9fb2d0', 11, 'end') + T(335, 236, 'A', '#9fb2d0', 11, 'start') + T(275, 190, '0', '#9fb2d0', 11);
-    s += '<path d="M275 245L' + (M ? '237 213' : A ? '313 213' : '275 214') + '" stroke="#51607a" stroke-width="2" stroke-dasharray="4 4"/>'.slice(0, 0);
+    s += '<g data-act="girar" role="button" tabindex="0" aria-label="Girar a seletora">' + el('circle', { cx: 275, cy: 245, r: 44, fill: '#C9D8EA', stroke: '#0B1F45', 'stroke-width': 3 }) + '<g transform="rotate(' + ang + ' 275 245)"><path d="M275 245V210" stroke="#0B1F45" stroke-width="8" stroke-linecap="round"/></g><circle cx="275" cy="245" r="9" fill="#0B1F45"/><rect x="225" y="195" width="100" height="100" fill="transparent"/></g>';
+    s += T(215, 236, 'M', '#465672', 11, 'end') + T(335, 236, 'A', '#465672', 11, 'start') + T(275, 190, '0', '#465672', 11);
+    s += '<path d="M275 245L' + (M ? '237 213' : A ? '313 213' : '275 214') + '" stroke="#7A8AA3" stroke-width="2" stroke-dasharray="4 4"/>'.slice(0, 0);
     return s;
   }
   function fim(cx, y, ativo, lado) {
     /* corpo do fim de curso com alavanca */
-    var s = el('rect', { x: cx - 12, y: y - 30, width: 24, height: 60, rx: 5, fill: '#1a2745', stroke: ativo ? '#ff8a8a' : '#4a6fa8', 'stroke-width': 3 });
+    var s = el('rect', { x: cx - 12, y: y - 30, width: 24, height: 60, rx: 5, fill: '#C9D8EA', stroke: ativo ? '#D92D23' : '#0B1F45', 'stroke-width': 3 });
     var dx = lado === 'D' ? -1 : 1, tip = ativo ? 8 : 24;
-    s += '<path d="M' + cx + ' ' + y + 'L' + (cx + dx * -1 * 0 + (lado === 'D' ? -tip : tip)) + ' ' + (y - 24) + '" stroke="' + (ativo ? '#ff8a8a' : '#e6edf7') + '" stroke-width="5" stroke-linecap="round"/>' + el('circle', { cx: cx + (lado === 'D' ? -tip : tip), cy: y - 24, r: 6, fill: ativo ? '#ff8a8a' : '#e6edf7' });
+    s += '<path d="M' + cx + ' ' + y + 'L' + (cx + dx * -1 * 0 + (lado === 'D' ? -tip : tip)) + ' ' + (y - 24) + '" stroke="' + (ativo ? '#D92D23' : '#0B1F45') + '" stroke-width="5" stroke-linecap="round"/>' + el('circle', { cx: cx + (lado === 'D' ? -tip : tip), cy: y - 24, r: 6, fill: ativo ? '#D92D23' : '#0B1F45' });
     return s;
   }
   function carrinho() {
-    return '<g id="cart" transform="translate(' + Math.round(x) + ',0)">' + el('rect', { x: 0, y: 192, width: W, height: 50, rx: 8, fill: bateu ? '#4a1f1f' : '#13203F', stroke: bateu ? '#ff5d5d' : '#00D4FF', 'stroke-width': 3 }) + el('circle', { cx: 20, cy: 250, r: 10, fill: '#51607a' }) + el('circle', { cx: 70, cy: 250, r: 10, fill: '#51607a' }) + T(45, 224, 'carro', '#9fb2d0', 11) + '</g>';
+    return '<g id="cart" transform="translate(' + Math.round(x) + ',0)">' + el('rect', { x: 0, y: 192, width: W, height: 50, rx: 8, fill: bateu ? '#FAD5D2' : '#DCE6F2', stroke: bateu ? '#D92D23' : '#0068C9', 'stroke-width': 3 }) + el('circle', { cx: 20, cy: 250, r: 10, fill: '#7A8AA3' }) + el('circle', { cx: 70, cy: 250, r: 10, fill: '#7A8AA3' }) + T(45, 224, 'carro', '#465672', 11) + '</g>';
   }
   function fimcurso() {
     var s = '', dd = dir === 1 ? 'avançando' : dir === -1 ? 'recuando' : 'parado', noFim = x >= X1 - 1, noIni = x <= X0 + 1;
-    s += '<path d="M60 262H740" stroke="#4a6fa8" stroke-width="6" stroke-linecap="round"/>';
-    s += el('rect', { x: 20, y: 40, width: 150, height: 80, rx: 10, fill: dir ? '#0f3d2e' : '#13203F', stroke: dir ? '#7ef2be' : '#2d4a7a', 'stroke-width': 2 }) + T(95, 72, 'MOTOR', '#9fb2d0', 11) + T(95, 102, (dir === 1 ? '→ ' : dir === -1 ? '← ' : '') + dd, dir ? '#7ef2be' : '#9fb2d0', 12);
+    s += '<path d="M60 262H740" stroke="#0B1F45" stroke-width="6" stroke-linecap="round"/>';
+    s += el('rect', { x: 20, y: 40, width: 150, height: 80, rx: 10, fill: dir ? '#CDEBD8' : '#DCE6F2', stroke: dir ? '#15803D' : '#0B1F45', 'stroke-width': 2 }) + T(95, 72, 'MOTOR', '#465672', 11) + T(95, 102, (dir === 1 ? '→ ' : dir === -1 ? '← ' : '') + dd, dir ? '#15803D' : '#465672', 12);
     if (fcOn) {
       s += fim(60, 224, noIni, 'E') + fim(740, 224, noFim, 'D');
-      s += T(60, 162, 'FC1', '#9fb2d0', 11) + T(740, 162, 'FC2', '#9fb2d0', 11);
-      s += T(480, 84, 'FC1 e FC2 (NF) em série com o comando', '#7e92b8', 10);
-      s += T(480, 112, noFim ? 'FC2 aberto: o avanço foi cortado' : noIni ? 'FC1 aberto: o recuo foi cortado' : 'FC1 e FC2 fechados', noFim || noIni ? '#ff8a8a' : '#7ef2be', 11);
+      s += T(60, 162, 'FC1', '#465672', 11) + T(740, 162, 'FC2', '#465672', 11);
+      s += T(480, 84, 'FC1 e FC2 (NF) em série com o comando', '#56657F', 10);
+      s += T(480, 112, noFim ? 'FC2 aberto: o avanço foi cortado' : noIni ? 'FC1 aberto: o recuo foi cortado' : 'FC1 e FC2 fechados', noFim || noIni ? '#D92D23' : '#15803D', 11);
     } else {
-      s += el('rect', { x: 724, y: 214, width: 24, height: 60, rx: 4, fill: '#2a2a35', stroke: '#51607a', 'stroke-width': 2 }) + el('rect', { x: 52, y: 214, width: 24, height: 60, rx: 4, fill: '#2a2a35', stroke: '#51607a', 'stroke-width': 2 });
-      s += T(480, 84, 'Sem fim de curso: nada corta o comando', '#ffb454', 11);
-      if (bateu) s += T(660, 190, 'BATEU!', '#ff8a8a', 16) + '<path d="M714 214l-16-12M714 232h-20M714 250l-16 12" stroke="#ff8a8a" stroke-width="3" stroke-linecap="round"/>';
+      s += el('rect', { x: 724, y: 214, width: 24, height: 60, rx: 4, fill: '#C9D3E0', stroke: '#7A8AA3', 'stroke-width': 2 }) + el('rect', { x: 52, y: 214, width: 24, height: 60, rx: 4, fill: '#C9D3E0', stroke: '#7A8AA3', 'stroke-width': 2 });
+      s += T(480, 84, 'Sem fim de curso: nada corta o comando', '#C26A00', 11);
+      if (bateu) s += T(660, 190, 'BATEU!', '#D92D23', 16) + '<path d="M714 214l-16-12M714 232h-20M714 250l-16 12" stroke="#D92D23" stroke-width="3" stroke-linecap="round"/>';
     }
     s += carrinho();
     return s;

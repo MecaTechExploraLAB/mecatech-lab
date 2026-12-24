@@ -9,18 +9,18 @@
   var $ = function (id) { return document.getElementById(id); }, F = function (s) { return MTA.fmt(s); };
   /* ---------- peças de desenho (SVG) compartilhadas ---------- */
   function el(t, a, x) { return '<' + t + ' ' + Object.keys(a || {}).map(function (k) { return k + '="' + a[k] + '"'; }).join(' ') + '>' + (x || '') + '</' + t + '>'; }
-  function T(x, y, s, c, a, an) { return el('text', { x: x, y: y, fill: c || '#e6edf7', 'font-size': Math.round((a || 16) * 1.3), 'font-family': 'Chakra Petch,Arial,sans-serif', 'text-anchor': an || 'middle' }, s); }
-  function T2(x, y, s, c, a, an) { return el('text', { x: x, y: y, fill: c || '#e6edf7', 'font-size': Math.max(18, Math.round((a || 16) * 1.6)), 'font-family': 'Chakra Petch,Arial,sans-serif', 'text-anchor': an || 'middle' }, s); }
-  function fio(d, on) { return el('path', { d: d, stroke: on ? '#ffd23f' : '#9fb2d0', 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }) + (on ? el('path', { d: d, stroke: '#fff7cc', 'stroke-width': 3, fill: 'none', 'class': 'corrente', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }) : ''); }
+  function T(x, y, s, c, a, an) { return el('text', { x: x, y: y, fill: c || '#0B1F45', 'font-size': Math.round((a || 16) * 1.3), 'font-family': 'Inter,system-ui,sans-serif', 'text-anchor': an || 'middle' }, s); }
+  function T2(x, y, s, c, a, an) { return el('text', { x: x, y: y, fill: c || '#0B1F45', 'font-size': Math.max(18, Math.round((a || 16) * 1.6)), 'font-family': 'Inter,system-ui,sans-serif', 'text-anchor': an || 'middle' }, s); }
+  function fio(d, on) { return el('path', { d: d, stroke: on ? '#D07A00' : '#465672', 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }) + (on ? el('path', { d: d, stroke: '#fff7cc', 'stroke-width': 3, fill: 'none', 'class': 'corrente', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }) : ''); }
   var S = {
     el: el, T: T, T2: T2, fio: fio,
     grp: function (cap, h) { return '<div class="grp"><span class="cap">' + cap + '</span><div class="row">' + h + '</div></div>'; },
     f1: function (v) { return (v < 0 ? '−' : '+') + Math.abs(v).toFixed(1).replace('.', ',') + ' V'; },
     n1: function (v) { return v.toFixed(1).replace('.', ','); },
     gsym: function (x, y, cor) { return '<g stroke="' + cor + '" stroke-width="3" fill="none" stroke-linecap="round"><path d="M' + x + ' ' + y + 'v18"/><path d="M' + (x - 18) + ' ' + (y + 18) + 'h36"/><path d="M' + (x - 11) + ' ' + (y + 26) + 'h22"/><path d="M' + (x - 5) + ' ' + (y + 34) + 'h10"/></g>'; },
-    led: function (x, y, on) { var c = on ? '#ffd23f' : '#51607a'; return (on ? el('circle', { cx: x, cy: y + 40, r: 46, fill: '#ffd23f', opacity: .22 }) : '') + '<g stroke="' + c + '" stroke-width="3" fill="' + (on ? '#ffd23f' : 'none') + '" stroke-linejoin="round"><path d="M' + (x - 22) + ' ' + (y + 14) + 'h44l-22 38z"/><path d="M' + (x - 22) + ' ' + (y + 56) + 'h44" fill="none"/></g>'; },
-    resistor: function (x, y) { return '<path d="M' + x + ' ' + y + 'h14l8-14 14 28 14-28 14 28 14-28 14 28 8-14h14" stroke="#9fb2d0" stroke-width="3" fill="none" stroke-linejoin="round"/>'; },
-    bateria: function (x, y) { return el('rect', { x: x - 34, y: y, width: 68, height: 150, rx: 8, fill: '#13203F', stroke: '#2d4a7a', 'stroke-width': 2 }) + T(x, y + 60, '9 V', '#e6edf7', 22) + T(x, y + 88, 'PILHA', '#7e92b8', 12) + T(x + 22, y + 22, '+', '#ff8a8a', 22) + T(x + 22, y + 138, '−', '#7ec8ff', 26); }
+    led: function (x, y, on) { var c = on ? '#D07A00' : '#7A8AA3'; return (on ? el('circle', { cx: x, cy: y + 40, r: 46, fill: '#D07A00', opacity: .22 }) : '') + '<g stroke="' + c + '" stroke-width="3" fill="' + (on ? '#D07A00' : 'none') + '" stroke-linejoin="round"><path d="M' + (x - 22) + ' ' + (y + 14) + 'h44l-22 38z"/><path d="M' + (x - 22) + ' ' + (y + 56) + 'h44" fill="none"/></g>'; },
+    resistor: function (x, y) { return '<path d="M' + x + ' ' + y + 'h14l8-14 14 28 14-28 14 28 14-28 14 28 8-14h14" stroke="#465672" stroke-width="3" fill="none" stroke-linejoin="round"/>'; },
+    bateria: function (x, y) { return el('rect', { x: x - 34, y: y, width: 68, height: 150, rx: 8, fill: '#DCE6F2', stroke: '#0B1F45', 'stroke-width': 2 }) + T(x, y + 60, '9 V', '#0B1F45', 22) + T(x, y + 88, 'PILHA', '#56657F', 12) + T(x + 22, y + 22, '+', '#D92D23', 22) + T(x + 22, y + 138, '−', '#0068C9', 26); }
   };
   /* ---------- catálogo (estante) ---------- */
   var IC = {

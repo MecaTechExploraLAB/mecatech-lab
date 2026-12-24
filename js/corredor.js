@@ -109,7 +109,7 @@
   }
   function placa(T, txt, cor, larg, sub) {
     var t = canvasTex(T, 512, 128, function (g, w, h) {
-      g.fillStyle = '#0a1226'; g.fillRect(0, 0, w, h); g.fillStyle = hex(cor); g.fillRect(0, 0, w, 8); g.fillRect(0, h - 8, w, 8);
+      g.fillStyle = '#0B1F45'; g.fillRect(0, 0, w, h); g.fillStyle = hex(cor); g.fillRect(0, 0, w, 8); g.fillRect(0, h - 8, w, 8);
       g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
       var f = 56; g.font = 'bold ' + f + 'px system-ui,Arial'; while (g.measureText(txt).width > w - 40 && f > 20) { f -= 4; g.font = 'bold ' + f + 'px system-ui,Arial'; }
       g.fillText(txt, w / 2, sub ? h / 2 - 8 : h / 2 + 2);
@@ -185,26 +185,26 @@
     var leve = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
     var R = new T.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance' });
     R.setPixelRatio(leve ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
-    var S = new T.Scene(); S.background = new T.Color(0x050a18); S.fog = new T.Fog(0x08112a, 16, 40);
+    var S = new T.Scene(); S.background = new T.Color(0xdfe8f2); S.fog = new T.Fog(0xdfe8f2, 18, 46);
     var cam = new T.PerspectiveCamera(68, 1, 0.1, 60);
     function tam() { var w = el.clientWidth || innerWidth, h = el.clientHeight || innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (typeof posDrone === 'function' && drone) posDrone(); }
 
-    S.add(new T.HemisphereLight(0xbfd2ff, 0x1f2a46, 1.05));
-    [-5, -13, -21, -29].forEach(function (z) { var p = new T.PointLight(0xcfe3ff, 0.8, 16); p.position.set(0, H - 0.6, z); S.add(p); });
+    S.add(new T.HemisphereLight(0xffffff, 0xb9c7d8, .95));
+    [-5, -13, -21, -29].forEach(function (z) { var p = new T.PointLight(0xffffff, 0.18, 16); p.position.set(0, H - 0.6, z); S.add(p); });
 
     var brilho = []; /* objetos que também aparecem refletidos no piso */
     function neon(w, h, d, x, y, z, cor) { var m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: cor })); m.position.set(x, y, z); S.add(m); brilho.push(m); return m; }
 
     /* piso (translúcido, para mostrar o reflexo), teto e paredes */
     var piso = canvasTex(T, 256, 256, function (g, w, h) {
-      g.fillStyle = '#1a2640'; g.fillRect(0, 0, w, h); g.fillStyle = '#202d4c'; g.fillRect(0, 0, w / 2, h / 2); g.fillRect(w / 2, h / 2, w / 2, h / 2);
-      g.strokeStyle = '#0a1224'; g.lineWidth = 3; g.strokeRect(0, 0, w, h);
+      g.fillStyle = '#D3DDE9'; g.fillRect(0, 0, w, h); g.fillStyle = '#E9EFF6'; g.fillRect(0, 0, w / 2, h / 2); g.fillRect(w / 2, h / 2, w / 2, h / 2);
+      g.strokeStyle = '#AEBCCD'; g.lineWidth = 3; g.strokeRect(0, 0, w, h);
     });
     piso.wrapS = piso.wrapT = T.RepeatWrapping; piso.repeat.set(3, 18);
     var matPiso = new T.MeshLambertMaterial({ map: piso, transparent: true, opacity: leve ? 1 : 0.82 });
     var floor = new T.Mesh(new T.PlaneGeometry(W * 2, 36), matPiso); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -17); S.add(floor);
-    var teto = new T.Mesh(new T.PlaneGeometry(W * 2, 36), new T.MeshLambertMaterial({ color: 0x1b2540 })); teto.rotation.x = Math.PI / 2; teto.position.set(0, H, -17); S.add(teto);
-    var matParede = new T.MeshLambertMaterial({ color: 0x33426a });
+    var teto = new T.Mesh(new T.PlaneGeometry(W * 2, 36), new T.MeshLambertMaterial({ color: 0xf4f7fb })); teto.rotation.x = Math.PI / 2; teto.position.set(0, H, -17); S.add(teto);
+    var matParede = new T.MeshLambertMaterial({ color: 0xe6edf5 });
     function parede(s) { /* parede com um vão para cada porta, para enxergar a sala atrás */
       var sh = new T.Shape(); sh.moveTo(-18, -H / 2); sh.lineTo(18, -H / 2); sh.lineTo(18, H / 2); sh.lineTo(-18, H / 2); sh.lineTo(-18, -H / 2);
       ITENS.forEach(function (d) {
@@ -216,18 +216,18 @@
     }
     [-1, 1].forEach(function (s) {
       var p = new T.Mesh(parede(s), matParede); p.position.set(s * W, H / 2, -17); p.rotation.y = -s * Math.PI / 2; S.add(p);
-      neon(0.06, 0.14, 36, s * (W - 0.03), 0.08, -17, 0x1e90ff);
-      neon(0.06, 0.1, 36, s * (W - 0.03), 3.05, -17, 0x00d4ff);
-      neon(0.06, 0.06, 36, s * (W - 0.03), 3.55, -17, 0x1e90ff);
-      neon(0.14, 0.05, 36, s * 1.5, H - 0.03, -17, 0x1e90ff);
+      neon(0.06, 0.14, 36, s * (W - 0.03), 0.08, -17, 0x0068c9);
+      neon(0.06, 0.1, 36, s * (W - 0.03), 3.05, -17, 0x5cc3ff);
+      neon(0.06, 0.06, 36, s * (W - 0.03), 3.55, -17, 0x0068c9);
+      neon(0.14, 0.05, 36, s * 1.5, H - 0.03, -17, 0x0068c9);
     });
     var fundo = new T.Mesh(new T.PlaneGeometry(W * 2, H), matParede); fundo.position.set(0, H / 2, FIM); S.add(fundo);
     var ini = new T.Mesh(new T.PlaneGeometry(W * 2, H), matParede); ini.position.set(0, H / 2, 2); ini.rotation.y = Math.PI; S.add(ini);
     for (var z = -3; z > -34; z -= 4) neon(1.8, 0.05, 0.32, 0, H - 0.03, z, 0xeaf3ff);
     /* tapete luminoso e setas no chão */
-    var tap = new T.Mesh(new T.PlaneGeometry(1.5, 34), new T.MeshLambertMaterial({ color: 0x0d3a66 })); tap.rotation.x = -Math.PI / 2; tap.position.set(0, 0.01, -17); S.add(tap);
-    neon(0.05, 0.02, 34, -0.75, 0.02, -17, 0x1ec8ff); neon(0.05, 0.02, 34, 0.75, 0.02, -17, 0x1ec8ff);
-    var seta = canvasTex(T, 128, 128, function (g) { g.strokeStyle = '#59d8ff'; g.lineWidth = 12; g.lineCap = 'round'; g.lineJoin = 'round'; [30, 62, 94].forEach(function (y, i) { g.globalAlpha = 1 - i * 0.28; g.beginPath(); g.moveTo(24, y + 14); g.lineTo(64, y - 14); g.lineTo(104, y + 14); g.stroke(); }); });
+    var tap = new T.Mesh(new T.PlaneGeometry(1.5, 34), new T.MeshLambertMaterial({ color: 0x9cc8ef })); tap.rotation.x = -Math.PI / 2; tap.position.set(0, 0.01, -17); S.add(tap);
+    neon(0.05, 0.02, 34, -0.75, 0.02, -17, 0x0068c9); neon(0.05, 0.02, 34, 0.75, 0.02, -17, 0x0068c9);
+    var seta = canvasTex(T, 128, 128, function (g) { g.strokeStyle = '#0B1F45'; g.lineWidth = 12; g.lineCap = 'round'; g.lineJoin = 'round'; [30, 62, 94].forEach(function (y, i) { g.globalAlpha = 1 - i * 0.28; g.beginPath(); g.moveTo(24, y + 14); g.lineTo(64, y - 14); g.lineTo(104, y + 14); g.stroke(); }); });
     for (var za = -4; za > -33; za -= 6) { var sm = new T.Mesh(new T.PlaneGeometry(1.1, 1.1), new T.MeshBasicMaterial({ map: seta, transparent: true })); sm.rotation.x = -Math.PI / 2; sm.position.set(0, 0.03, za); S.add(sm); }
 
     /* plantas */

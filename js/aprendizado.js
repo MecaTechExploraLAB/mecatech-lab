@@ -74,23 +74,23 @@
   function carregaLogo() { return new Promise(function (res) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { res(null); }; i.src = RAIZ + 'imagens/logo.svg'; setTimeout(function () { res(null); }, 2500); }); }
   function desenhaCartao(logo, nome, d) {
     var cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350; var c = cv.getContext('2d');
-    var g = c.createLinearGradient(0, 0, 0, 1350); g.addColorStop(0, '#060B19'); g.addColorStop(1, '#0d2750'); c.fillStyle = g; c.fillRect(0, 0, 1080, 1350);
-    var rg = c.createRadialGradient(900, 120, 10, 900, 120, 700); rg.addColorStop(0, 'rgba(0,212,255,.22)'); rg.addColorStop(1, 'rgba(0,212,255,0)'); c.fillStyle = rg; c.fillRect(0, 0, 1080, 1350);
-    c.strokeStyle = 'rgba(0,212,255,.7)'; c.lineWidth = 4; caminho(c, 40, 40, 1000, 1270, 36); c.stroke();
+    var g = c.createLinearGradient(0, 0, 0, 1350); g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, '#C3D0E0'); c.fillStyle = g; c.fillRect(0, 0, 1080, 1350);
+    var rg = c.createRadialGradient(900, 120, 10, 900, 120, 700); rg.addColorStop(0, 'rgba(30,155,255,.10)'); rg.addColorStop(1, 'rgba(30,155,255,0)'); c.fillStyle = rg; c.fillRect(0, 0, 1080, 1350);
+    c.strokeStyle = '#0B1F45'; c.lineWidth = 8; caminho(c, 40, 40, 1000, 1270, 36); c.stroke();
     c.textAlign = 'center'; c.textBaseline = 'alphabetic';
     var y0 = 150; if (logo) c.drawImage(logo, 80, 88, 84, 84);
-    c.textAlign = 'left'; c.font = '700 54px ' + FONTE; c.fillStyle = '#F1F5F9'; c.fillText('MecaTech ', logo ? 182 : 80, y0); var w1 = c.measureText('MecaTech ').width; c.fillStyle = '#00D4FF'; c.fillText('LAB', (logo ? 182 : 80) + w1, y0);
-    c.textAlign = 'center'; c.fillStyle = '#00D4FF'; c.font = '700 28px ' + FONTE; if ('letterSpacing' in c) c.letterSpacing = '8px'; c.fillText('CERTIFICADO DE CONCLUSÃO', 540, 300); if ('letterSpacing' in c) c.letterSpacing = '0px';
-    c.fillStyle = '#FFFFFF'; c.font = '700 66px ' + FONTE; var tl = linhas(c, d.titulo, 880, 3), y = 392; tl.forEach(function (l) { c.fillText(l, 540, y); y += 78; });
-    y = Math.max(y + 30, 650); c.fillStyle = '#94A3B8'; c.font = '500 30px ' + FONTE; c.fillText('Certificamos que', 540, y); y += 100;
+    c.textAlign = 'left'; c.font = '700 54px ' + FONTE; c.fillStyle = '#0B1F45'; c.fillText('MecaTech ', logo ? 182 : 80, y0); var w1 = c.measureText('MecaTech ').width; c.fillStyle = '#0068C9'; c.fillText('LAB', (logo ? 182 : 80) + w1, y0);
+    c.textAlign = 'center'; c.fillStyle = '#0068C9'; c.font = '700 28px ' + FONTE; if ('letterSpacing' in c) c.letterSpacing = '8px'; c.fillText('CERTIFICADO DE CONCLUSÃO', 540, 300); if ('letterSpacing' in c) c.letterSpacing = '0px';
+    c.fillStyle = '#0B1F45'; c.font = '700 66px ' + FONTE; var tl = linhas(c, d.titulo, 880, 3), y = 392; tl.forEach(function (l) { c.fillText(l, 540, y); y += 78; });
+    y = Math.max(y + 30, 650); c.fillStyle = '#465672'; c.font = '500 30px ' + FONTE; c.fillText('Certificamos que', 540, y); y += 100;
     var tam = 100; do { c.font = '700 ' + tam + 'px ' + FONTE; tam -= 4; } while (c.measureText(nome).width > 900 && tam > 40);
-    c.fillStyle = '#00D4FF'; c.fillText(nome, 540, y); y += 76;
-    c.fillStyle = '#CBD5E1'; c.font = '500 32px ' + FONTE; linhas(c, d.texto, 860, 4).forEach(function (l) { c.fillText(l, 540, y); y += 46; });
-    y += 22; c.fillStyle = '#F1F5F9'; c.font = '700 30px ' + FONTE; c.fillText(dataHora(d.quando), 540, y);
+    c.fillStyle = '#0068C9'; c.fillText(nome, 540, y); y += 76;
+    c.fillStyle = '#0B1F45'; c.font = '500 32px ' + FONTE; linhas(c, d.texto, 860, 4).forEach(function (l) { c.fillText(l, 540, y); y += 46; });
+    y += 22; c.fillStyle = '#0B1F45'; c.font = '700 30px ' + FONTE; c.fillText(dataHora(d.quando), 540, y);
     var sy = Math.min(y + 80, 1190); c.strokeStyle = '#ff6a00'; c.lineWidth = 5; c.beginPath(); c.arc(540, sy, 38, 0, 6.2832); c.stroke();
     c.beginPath(); c.moveTo(522, sy + 2); c.lineTo(535, sy + 15); c.lineTo(560, sy - 14); c.stroke();
-    c.fillStyle = '#94A3B8'; c.font = '500 26px ' + FONTE; c.fillText('Laboratórios virtuais gratuitos · Canal MecaTechExplora', 540, 1250);
-    c.fillStyle = '#00D4FF'; c.font = '700 28px ' + FONTE; c.fillText(RAIZ.replace(/^https?:\/\//, '').replace(/\/$/, ''), 540, 1284);
+    c.fillStyle = '#465672'; c.font = '500 26px ' + FONTE; c.fillText('Laboratórios virtuais gratuitos · Canal MecaTechExplora', 540, 1250);
+    c.fillStyle = '#0068C9'; c.font = '700 28px ' + FONTE; c.fillText(RAIZ.replace(/^https?:\/\//, '').replace(/\/$/, ''), 540, 1284);
     return cv;
   }
   function gerarCartao(nome, d) {

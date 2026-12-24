@@ -8,39 +8,39 @@
   function cena1() {
     var on = ret, s = '';
     s += bateria(140, 150);
-    s += fio('M162 150V90H210', on) + resistor(210, 90) + fio('M338 90H560V150', on) + T(274, 60, 'Resistor', '#9fb2d0', 14) + led(560, 150, on) + fio('M560 206V250', on) + T(620, 200, 'LED', '#9fb2d0', 14);
+    s += fio('M162 150V90H210', on) + resistor(210, 90) + fio('M338 90H560V150', on) + T(274, 60, 'Resistor', '#465672', 14) + led(560, 150, on) + fio('M560 206V250', on) + T(620, 200, 'LED', '#465672', 14);
     s += fio('M162 300V340', on);
     if (on) { s += fio('M560 250V340H162', on); }
-    else { s += '<g data-act="ret" role="button" tabindex="0" aria-label="Ligar o fio de retorno ao GND"><path d="M560 250V292" stroke="#9fb2d0" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="560" cy="300" r="12" fill="#ffb454" stroke="#fff" stroke-width="2"/><circle cx="560" cy="300" r="34" fill="none" stroke="#ffb454" stroke-width="2" stroke-dasharray="5 5"/><circle cx="162" cy="340" r="30" fill="none" stroke="#7ec8ff" stroke-width="2" stroke-dasharray="5 5"/><rect x="520" y="270" width="80" height="60" fill="transparent"/></g>' + T(560, 372, aula() ? 'linha aberta' : 'ponta solta', '#ffb454', 14); }
-    s += gsym(162, 346, '#7ec8ff') + T(162, 404, 'GND (retorno)', '#7ec8ff', 14);
+    else { s += '<g data-act="ret" role="button" tabindex="0" aria-label="Ligar o fio de retorno ao GND"><path d="M560 250V292" stroke="#465672" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="560" cy="300" r="12" fill="#C26A00" stroke="#fff" stroke-width="2"/><circle cx="560" cy="300" r="34" fill="none" stroke="#C26A00" stroke-width="2" stroke-dasharray="5 5"/><circle cx="162" cy="340" r="30" fill="none" stroke="#0068C9" stroke-width="2" stroke-dasharray="5 5"/><rect x="520" y="270" width="80" height="60" fill="transparent"/></g>' + T(560, 372, aula() ? 'linha aberta' : 'ponta solta', '#C26A00', 14); }
+    s += gsym(162, 346, '#0068C9') + T(162, 404, 'GND (retorno)', '#0068C9', 14);
     return s;
   }
   function cena2() {
     var s = '';
     s += bateria(140, 150);
-    s += fio('M162 150V90H210', 1) + resistor(210, 90) + fio('M338 90H560V150', 1) + led(560, 150, 1) + fio('M560 206V250V340H162V300', 1) + T(274, 60, 'Resistor', '#9fb2d0', 14) + T(620, 200, 'LED', '#9fb2d0', 14);
+    s += fio('M162 150V90H210', 1) + resistor(210, 90) + fio('M338 90H560V150', 1) + led(560, 150, 1) + fio('M560 206V250V340H162V300', 1) + T(274, 60, 'Resistor', '#465672', 14) + T(620, 200, 'LED', '#465672', 14);
     var lab = { P: 'Pilha +', M: 'Resistor/LED', N: 'Pilha −' }, lx = { P: [84, 46], M: [700, 74], N: [84, 380] };
     Object.keys(POS).forEach(function (k) {
       var v = VOLT[k] - VOLT[gnd], at = k === gnd, q = POS[k];
-      s += '<g data-act="g' + k + '" role="button" tabindex="0" aria-label="Colocar o GND em ' + lab[k] + '"><circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + (at ? 9 : 13) + '" fill="' + (at ? '#00D4FF' : '#0a1226') + '" stroke="#00D4FF" stroke-width="2" ' + (at ? '' : 'stroke-dasharray="4 4"') + '/><circle cx="' + q[0] + '" cy="' + q[1] + '" r="30" fill="transparent"/></g>';
-      s += el('rect', { x: lx[k][0] - 62, y: lx[k][1] - 30, width: 124, height: 62, rx: 8, fill: '#0D162C', stroke: at ? '#00D4FF' : '#2d4a7a' }) + T(lx[k][0], lx[k][1] - 10, lab[k], '#9fb2d0', 12) + T(lx[k][0], lx[k][1] + 20, v === 0 ? '0,0 V' : f1(v), v === 0 ? '#00D4FF' : (v > 0 ? '#7ef2be' : '#ffb4b0'), 17);
+      s += '<g data-act="g' + k + '" role="button" tabindex="0" aria-label="Colocar o GND em ' + lab[k] + '"><circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + (at ? 9 : 13) + '" fill="' + (at ? '#0068C9' : '#FFFFFF') + '" stroke="#0068C9" stroke-width="2" ' + (at ? '' : 'stroke-dasharray="4 4"') + '/><circle cx="' + q[0] + '" cy="' + q[1] + '" r="30" fill="transparent"/></g>';
+      s += el('rect', { x: lx[k][0] - 62, y: lx[k][1] - 30, width: 124, height: 62, rx: 8, fill: '#FFFFFF', stroke: at ? '#0068C9' : '#0B1F45' }) + T(lx[k][0], lx[k][1] - 10, lab[k], '#465672', 12) + T(lx[k][0], lx[k][1] + 20, v === 0 ? '0,0 V' : f1(v), v === 0 ? '#0068C9' : (v > 0 ? '#15803D' : '#D92D23'), 17);
     });
     var g = POS[gnd], rot = gnd === 'N' ? '' : gnd === 'M' ? 'rotate(180 ' + g[0] + ' ' + g[1] + ')' : 'rotate(90 ' + g[0] + ' ' + g[1] + ')';
-    s += '<g id="gsym" role="img" aria-label="Símbolo de GND, arraste até um ponto" transform="' + rot + '"><circle cx="' + g[0] + '" cy="' + (g[1] + 22) + '" r="40" fill="transparent"/>' + gsym(g[0], g[1], '#00D4FF') + '</g>';
-    if (!aula()) s += T(480, 428, 'Toque num ponto para colocar o GND lá, ou arraste o símbolo.', '#7e92b8', 12);
+    s += '<g id="gsym" role="img" aria-label="Símbolo de GND, arraste até um ponto" transform="' + rot + '"><circle cx="' + g[0] + '" cy="' + (g[1] + 22) + '" r="40" fill="transparent"/>' + gsym(g[0], g[1], '#0068C9') + '</g>';
+    if (!aula()) s += T(480, 428, 'Toque num ponto para colocar o GND lá, ou arraste o símbolo.', '#56657F', 12);
     return s;
   }
   function cena3() {
     var s = '';
-    s += el('rect', { x: 50, y: 90, width: 230, height: 230, rx: 12, fill: '#13203F', stroke: '#2d4a7a', 'stroke-width': 2 }) + T(165, 122, 'PLACA A (fonte 5 V)', '#9fb2d0', 15);
-    s += el('rect', { x: 520, y: 90, width: 230, height: 230, rx: 12, fill: '#13203F', stroke: '#2d4a7a', 'stroke-width': 2 }) + T(635, 122, 'MÓDULO B (LED)', '#9fb2d0', 15);
-    s += fio('M280 170H520', 0) + T(400, 152, 'sinal 5 V', '#ffb454', 14);
-    s += el('circle', { cx: 280, cy: 170, r: 7, fill: '#ffb454' }) + el('circle', { cx: 520, cy: 170, r: 7, fill: '#ffb454' });
-    s += T(165, 170, 'saída', '#e6edf7', 14) + T(635, 170, 'entrada', '#e6edf7', 14);
-    s += led(635, 185, gw) + (gw ? '' : T(690, 230, 'apagado', '#7e92b8', 13));
-    s += el('circle', { cx: 165, cy: 320, r: 8, fill: '#7ec8ff' }) + el('circle', { cx: 635, cy: 320, r: 8, fill: '#7ec8ff' }) + T(165, 348, 'GND', '#7ec8ff', 15) + T(635, 348, 'GND', '#7ec8ff', 15);
+    s += el('rect', { x: 50, y: 90, width: 230, height: 230, rx: 12, fill: '#DCE6F2', stroke: '#0B1F45', 'stroke-width': 2 }) + T(165, 122, 'PLACA A (fonte 5 V)', '#465672', 15);
+    s += el('rect', { x: 520, y: 90, width: 230, height: 230, rx: 12, fill: '#DCE6F2', stroke: '#0B1F45', 'stroke-width': 2 }) + T(635, 122, 'MÓDULO B (LED)', '#465672', 15);
+    s += fio('M280 170H520', 0) + T(400, 152, 'sinal 5 V', '#C26A00', 14);
+    s += el('circle', { cx: 280, cy: 170, r: 7, fill: '#C26A00' }) + el('circle', { cx: 520, cy: 170, r: 7, fill: '#C26A00' });
+    s += T(165, 170, 'saída', '#0B1F45', 14) + T(635, 170, 'entrada', '#0B1F45', 14);
+    s += led(635, 185, gw) + (gw ? '' : T(690, 230, 'apagado', '#56657F', 13));
+    s += el('circle', { cx: 165, cy: 320, r: 8, fill: '#0068C9' }) + el('circle', { cx: 635, cy: 320, r: 8, fill: '#0068C9' }) + T(165, 348, 'GND', '#0068C9', 15) + T(635, 348, 'GND', '#0068C9', 15);
     if (gw) { s += fio('M165 328V390H635V328', 1); }
-    else { s += '<g data-act="gw" role="button" tabindex="0" aria-label="Ligar o fio de GND entre a placa e o módulo"><path d="M165 328V362" stroke="#9fb2d0" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="165" cy="372" r="12" fill="#ffb454" stroke="#fff" stroke-width="2"/><circle cx="635" cy="372" r="34" fill="none" stroke="#7ec8ff" stroke-width="2" stroke-dasharray="5 5"/><circle cx="165" cy="372" r="34" fill="none" stroke="#ffb454" stroke-width="2" stroke-dasharray="5 5"/><rect x="120" y="340" width="560" height="70" fill="transparent"/></g>' + T(400, 410, aula() ? 'GND separados' : 'GND separados: toque para ligar o fio', '#ffb454', 14); }
+    else { s += '<g data-act="gw" role="button" tabindex="0" aria-label="Ligar o fio de GND entre a placa e o módulo"><path d="M165 328V362" stroke="#465672" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="165" cy="372" r="12" fill="#C26A00" stroke="#fff" stroke-width="2"/><circle cx="635" cy="372" r="34" fill="none" stroke="#0068C9" stroke-width="2" stroke-dasharray="5 5"/><circle cx="165" cy="372" r="34" fill="none" stroke="#C26A00" stroke-width="2" stroke-dasharray="5 5"/><rect x="120" y="340" width="560" height="70" fill="transparent"/></g>' + T(400, 410, aula() ? 'GND separados' : 'GND separados: toque para ligar o fio', '#C26A00', 14); }
     return s;
   }
   var m = {

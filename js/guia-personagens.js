@@ -8,10 +8,10 @@
   try { off = localStorage.getItem(KEY) === '1'; } catch (e) {}
   var css = '#guia{position:fixed;left:12px;bottom:12px;z-index:50;display:flex;align-items:flex-end;gap:8px;max-width:min(92vw,430px);font-family:inherit;pointer-events:none}' +
     '#guia img{width:130px;height:auto;flex:none;filter:drop-shadow(0 4px 6px #0008);pointer-events:auto}' +
-    '#guia .bal{position:relative;pointer-events:auto;background:#0a1a3d;color:#fff;border:2px solid #00c8ff;border-radius:14px;padding:8px 28px 8px 12px;font-size:14px;line-height:1.35;margin-bottom:44px;box-shadow:0 6px 18px #0006}' +
-    '#guia.ohm .bal{border-color:#ffd45a}#guia .quem{display:block;font-weight:800;font-size:11px;letter-spacing:1px;color:#00c8ff;margin-bottom:2px}#guia.ohm .quem{color:#ffd45a}' +
-    '#guia .x{position:absolute;top:2px;right:4px;background:none;border:0;color:#8fd6ff;font-size:18px;line-height:1;cursor:pointer;padding:2px 6px}' +
-    '#guiaBtn{position:fixed;left:12px;bottom:12px;z-index:50;width:48px;height:48px;border-radius:50%;border:2px solid #00c8ff;background:#0a1a3d url(' + base + 'imagens/personagens/volt-happy.png) center 20%/84px auto no-repeat;cursor:pointer;display:none}' +
+    '#guia .bal{position:relative;pointer-events:auto;background:#fff;color:#0B1F45;border:2.5px solid #0B1F45;border-radius:14px;padding:8px 28px 8px 12px;font-size:15px;line-height:1.35;margin-bottom:44px;box-shadow:0 6px 18px #0b1f4533}' +
+    '#guia .quem{display:block;font-weight:800;font-size:13px;color:#0068C9;margin-bottom:2px}#guia.ohm .quem{color:#9A5B00}' +
+    '#guia .x{position:absolute;top:2px;right:4px;background:none;border:0;color:#465672;font-size:18px;line-height:1;cursor:pointer;padding:2px 6px}' +
+    '#guiaBtn{position:fixed;left:12px;bottom:12px;z-index:50;width:48px;height:48px;border-radius:50%;border:2.5px solid #0B1F45;background:#fff url(' + base + 'imagens/personagens/volt-happy.png) center 20%/84px auto no-repeat;cursor:pointer;display:none}' +
     '@media(max-width:560px){#guia img{width:64px}#guia .bal{font-size:13px;margin-bottom:22px}}' +
     '@media(prefers-reduced-motion:no-preference){#guia img{animation:gpop .35s ease-out}@keyframes gpop{from{transform:translateY(14px) scale(.9);opacity:0}}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);

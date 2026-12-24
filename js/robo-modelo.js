@@ -9,7 +9,7 @@
     opt = opt || {};
     var K = root.RoboCin, sc = new THREE.Scene(), W = new THREE.Group();
     W.rotation.x = -Math.PI / 2; sc.add(W);
-    sc.background = new THREE.Color(opt.bg || 0x0a1020); sc.fog = new THREE.Fog(opt.bg || 0x0a1020, 6, 14);
+    sc.background = new THREE.Color(opt.bg || 0xe3ebf4); sc.fog = new THREE.Fog(opt.bg || 0xe3ebf4, 6, 14);
     var M = function (c, m, r) { return new THREE.MeshStandardMaterial({ color: c, metalness: m, roughness: r }); };
     var OR = M(0xff6a00, .25, .45), DK = M(0x2b3038, .5, .4), GR = M(0xa7b0bb, .6, .35);
     var add = function (g, m, p, x, y, z, rx, ry, rz) {
@@ -31,15 +31,15 @@
       s.scale.set(.1, .1, 1); s.position.set(x, y, z); s.renderOrder = 9; p.add(s); labels.push(s); return s;
     };
     /* célula: piso, grade, faixa de segurança, bancada e área de destino */
-    var fl = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), M(0x121b2b, 0, .9)); fl.receiveShadow = true; W.add(fl);
-    var gr = new THREE.GridHelper(4, 20, 0x1e3a5f, 0x16253d); gr.rotation.x = H; gr.position.z = .001; W.add(gr);
+    var fl = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), M(0xc9d5e4, 0, .9)); fl.receiveShadow = true; W.add(fl);
+    var gr = new THREE.GridHelper(4, 20, 0x8fa0b8, 0xaebccd); gr.rotation.x = H; gr.position.z = .001; W.add(gr);
     var hz = new THREE.Mesh(new THREE.RingGeometry(1.02, 1.08, 72), new THREE.MeshBasicMaterial({ color: 0xf9c823 })); hz.position.z = .003; W.add(hz);
     var B = K.BENCH, bw = (B.max[0] - B.min[0]) / 1000, bd = (B.max[1] - B.min[1]) / 1000, bcx = (B.max[0] + B.min[0]) / 2000, bcy = (B.max[1] + B.min[1]) / 2000;
     var BH = (B.max[2] - 30) / 1000;
-    add(bx(bw, bd, BH), M(0x3a4756, .4, .6), W, bcx, bcy, BH / 2); add(bx(bw + .02, bd + .02, .03), GR, W, bcx, bcy, B.max[2] / 1000 - .015);
+    add(bx(bw, bd, BH), M(0x5a6b85, .4, .6), W, bcx, bcy, BH / 2); add(bx(bw + .02, bd + .02, .03), GR, W, bcx, bcy, B.max[2] / 1000 - .015);
     var dz = new THREE.Mesh(bx(.09, .09, .002), new THREE.MeshBasicMaterial({ color: 0x2ee59d, transparent: true, opacity: .45 }));
     dz.position.set(K.PEC.dest[0] / 1000, K.PEC.dest[1] / 1000, B.max[2] / 1000 + .001); W.add(dz);
-    var piece = add(bx(.04, .04, .04), new THREE.MeshStandardMaterial({ color: 0x00d4ff, metalness: .1, roughness: .4, emissive: 0x003344 }), W);
+    var piece = add(bx(.04, .04, .04), new THREE.MeshStandardMaterial({ color: 0x0068c9, metalness: .1, roughness: .4, emissive: 0x001a33 }), W);
     if (opt.axes !== false) {
       var ax = new THREE.AxesHelper(.3); ax.position.set(-.32, -.32, .032); W.add(ax);
       lab('X', W, 0, -.32, .032, '#ff5a5a'); lab('Y', W, -.32, -.02, .032, '#59f0a8'); lab('Z', W, -.32, -.32, .34, '#6fa8ff');
@@ -69,7 +69,7 @@
     rings[5] = ring(g6, 'x', .065, .07, .1); lab('A6', g6, .12, -.12, 0);
     var tg = new THREE.Mesh(new THREE.SphereGeometry(.022, 20, 20), new THREE.MeshBasicMaterial({ color: 0x2ee59d, transparent: true, opacity: .55 }));
     tg.position.set(.6, .15, .6); tg.visible = false; W.add(tg);
-    sc.add(new THREE.HemisphereLight(0xbfd6ff, 0x1a2030, .85));
+    sc.add(new THREE.HemisphereLight(0xffffff, 0x9fb0c6, .8));
     var dl = new THREE.DirectionalLight(0xffffff, .95); dl.position.set(2, 4, 2); dl.castShadow = true; dl.shadow.mapSize.set(1024, 1024);
     Object.assign(dl.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2 }); sc.add(dl);
     return { scene: sc, model: { j: [g1, g2, g3, g4, g5, g6], rings: rings, labels: labels, target: tg, piece: piece, fingers: [f1, f2], dest: dz } };
@@ -109,7 +109,7 @@
     var P = K.pieceWorld(q, pc), R = P.R;
     m.piece.position.set(P.c[0] / 1000, P.c[1] / 1000, P.c[2] / 1000);
     m.piece.quaternion.setFromRotationMatrix(new THREE.Matrix4().set(R[0][0], R[0][1], R[0][2], 0, R[1][0], R[1][1], R[1][2], 0, R[2][0], R[2][1], R[2][2], 0, 0, 0, 0, 1));
-    m.piece.material.emissive.setHex(K.graspReady(q, pc) ? 0x00aa66 : 0x003344);
+    m.piece.material.emissive.setHex(K.graspReady(q, pc) ? 0x00aa66 : 0x001a33);
   }
   root.RoboModelo = { cena: cena, render: render, aplicar: aplicar };
 })(typeof window !== 'undefined' ? window : this);

@@ -4,25 +4,25 @@
   var S = CMD.s, el = S.el, T = S.T2, fio = S.fio;
   var p = false, modo = 'mola', visto = {}, timer = null, R = function () { };
   function lamp(x, y, on, cor, rot) {
-    return (on ? el('circle', { cx: x, cy: y, r: 46, fill: cor, opacity: .22 }) : '') + el('circle', { cx: x, cy: y, r: 26, fill: on ? cor : '#0a1226', stroke: on ? cor : '#51607a', 'stroke-width': 3 }) + T(x, y + 62, rot, on ? cor : '#9fb2d0', 12);
+    return (on ? el('circle', { cx: x, cy: y, r: 46, fill: cor, opacity: .22 }) : '') + el('circle', { cx: x, cy: y, r: 26, fill: on ? cor : '#FFFFFF', stroke: on ? cor : '#7A8AA3', 'stroke-width': 3 }) + T(x, y + 62, rot, on ? cor : '#465672', 12);
   }
   function contato(x, y, fechado, rot, abaixo) {
-    var s = el('circle', { cx: x, cy: y, r: 6, fill: '#9fb2d0' }) + el('circle', { cx: x + 100, cy: y, r: 6, fill: '#9fb2d0' });
-    s += fechado ? '<path d="M' + (x + 4) + ' ' + y + 'H' + (x + 96) + '" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/>' : '<path d="M' + (x + 4) + ' ' + y + 'L' + (x + 80) + ' ' + (y - 28) + '" stroke="#9fb2d0" stroke-width="5" stroke-linecap="round"/>';
-    return s + T(x + 50, abaixo ? y + 44 : y - 42, rot + (fechado ? ' fechado' : ' aberto'), fechado ? '#ffd23f' : '#9fb2d0', 12);
+    var s = el('circle', { cx: x, cy: y, r: 6, fill: '#465672' }) + el('circle', { cx: x + 100, cy: y, r: 6, fill: '#465672' });
+    s += fechado ? '<path d="M' + (x + 4) + ' ' + y + 'H' + (x + 96) + '" stroke="#D07A00" stroke-width="5" stroke-linecap="round"/>' : '<path d="M' + (x + 4) + ' ' + y + 'L' + (x + 80) + ' ' + (y - 28) + '" stroke="#465672" stroke-width="5" stroke-linecap="round"/>';
+    return s + T(x + 50, abaixo ? y + 44 : y - 42, rot + (fechado ? ' fechado' : ' aberto'), fechado ? '#D07A00' : '#465672', 12);
   }
   function draw() {
     var s = '', na = p, nf = !p;
-    s += el('rect', { x: 30, y: 130, width: 110, height: 170, rx: 10, fill: '#13203F', stroke: '#2d4a7a', 'stroke-width': 2 }) + T(85, 200, 'FONTE', '#9fb2d0', 13) + T(85, 236, '24 V', '#e6edf7', 17);
+    s += el('rect', { x: 30, y: 130, width: 110, height: 170, rx: 10, fill: '#DCE6F2', stroke: '#0B1F45', 'stroke-width': 2 }) + T(85, 200, 'FONTE', '#465672', 13) + T(85, 236, '24 V', '#0B1F45', 17);
     s += fio('M140 170H200V330', true) + fio('M200 170H260', true) + fio('M200 330H260', true);
     s += fio('M360 170H574', na) + fio('M626 170H700V250', na) + fio('M360 330H574', nf) + fio('M626 330H700V250', nf);
     s += fio('M700 250V400H100V260H140', true);
     s += contato(260, 170, na, '13-14 NA') + contato(260, 330, nf, '21-22 NF', true);
-    s += lamp(600, 170, na, '#7ef2be', 'Verde') + lamp(600, 330, nf, '#ff6b6b', 'Vermelha');
+    s += lamp(600, 170, na, '#15803D', 'Verde') + lamp(600, 330, nf, '#E5342B', 'Vermelha');
     /* ligação mecânica e botão */
-    s += '<path d="M310 222V182M310 288V324" stroke="#51607a" stroke-width="3" stroke-dasharray="5 5"/>';
-    s += '<g data-act="P" role="button" tabindex="0" aria-label="Botão: apertar">' + el('rect', { x: 268, y: 266, width: 84, height: 22, rx: 5, fill: '#1a2745', stroke: '#4a6fa8', 'stroke-width': 2 }) + el('rect', { x: 284, y: p ? 238 : 220, width: 52, height: 34, rx: 17, fill: p ? '#1f7a58' : '#2ea372', stroke: '#fff', 'stroke-width': 2 }) + '<rect x="250" y="205" width="120" height="95" fill="transparent"/></g>';
-    s += T(400, 256, p ? 'apertado' : 'solto', p ? '#7ef2be' : '#9fb2d0', 12, 'start');
+    s += '<path d="M310 222V182M310 288V324" stroke="#7A8AA3" stroke-width="3" stroke-dasharray="5 5"/>';
+    s += '<g data-act="P" role="button" tabindex="0" aria-label="Botão: apertar">' + el('rect', { x: 268, y: 266, width: 84, height: 22, rx: 5, fill: '#C9D8EA', stroke: '#0B1F45', 'stroke-width': 2 }) + el('rect', { x: 284, y: p ? 238 : 220, width: 52, height: 34, rx: 17, fill: p ? '#22A35A' : '#22A35A', stroke: '#fff', 'stroke-width': 2 }) + '<rect x="250" y="205" width="120" height="95" fill="transparent"/></g>';
+    s += T(400, 256, p ? 'apertado' : 'solto', p ? '#15803D' : '#465672', 12, 'start');
     return s;
   }
   function solta() { return setTimeout(function () { p = false; timer = null; visto.mola = 1; R(); }, 900); }

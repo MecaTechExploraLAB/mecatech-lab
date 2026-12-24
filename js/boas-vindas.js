@@ -35,9 +35,9 @@
 
   /* janela: um campo só, o primeiro nome */
   var ov = document.createElement('div'); ov.id = 'bv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'bv-t');
-  ov.innerHTML = '<form class="bv-card bv-um" id="bv-f1" novalidate><h2 id="bv-t">Qual é o seu nome?</h2>' +
-    '<input id="bv-in" type="text" maxlength="40" autocomplete="given-name" aria-labelledby="bv-t" aria-describedby="bv-e" placeholder="Só o primeiro nome"><p id="bv-e" role="alert"></p>' +
-    '<button class="btn btn-primary" type="submit">Entrar no laboratório</button>' +
+  ov.innerHTML = '<form class="bv-card bv-um" id="bv-f1" novalidate><h2 id="bv-t">Laboratório virtual grátis</h2><p class="bv-oq">Treine defeitos de máquina, circuitos e robô industrial no celular. Aqui dá para errar sem quebrar nada.</p><label for="bv-in">Como podemos te chamar?</label>' +
+    '<input id="bv-in" type="text" maxlength="40" autocomplete="given-name" aria-describedby="bv-e" placeholder="Só o primeiro nome"><p id="bv-e" role="alert"></p>' +
+    '<button class="btn btn-primary" type="submit">Entrar grátis</button>' +
     (C.permitirPular !== false ? '<button id="bv-sair" type="button">Entrar sem dizer o nome</button>' : '') +
     '<p class="bv-priv">Guardamos o nome, a data, o tempo de uso e os laboratórios abertos. <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a></p></form>';
   document.body.appendChild(ov); ov.classList.add('on'); document.body.style.overflow = 'hidden'; window.__mtPorta = true;

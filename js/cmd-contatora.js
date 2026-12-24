@@ -22,71 +22,71 @@
     return potencia() ? { v: '0,0 Ω', t: 'Multímetro entre ' + par + ': 0,0 Ω, com continuidade. Mas a bobina está desligada, então o contato deveria estar aberto: ele está colado.' } : { v: 'OL', t: 'Multímetro entre ' + par + ': OL, sem continuidade. Com a bobina desligada, o contato está aberto, como deve ser.' };
   }
   function motor(x, y, w, h, run) {
-    var s = el('rect', { x: x, y: y, width: w, height: h, rx: 12, fill: run ? '#0b3d2a' : '#13203F', stroke: run ? '#2ea372' : '#2d4a7a', 'stroke-width': 3 });
+    var s = el('rect', { x: x, y: y, width: w, height: h, rx: 12, fill: run ? '#CDEBD8' : '#DCE6F2', stroke: run ? '#22A35A' : '#0B1F45', 'stroke-width': 3 });
     var cx = x + w / 2, cy = y + h / 2;
-    s += '<g ' + (run ? 'class="gira" ' : '') + 'style="transform-box:fill-box;transform-origin:center"><circle cx="' + cx + '" cy="' + cy + '" r="' + (h / 2 - 10) + '" fill="none" stroke="' + (run ? '#7ef2be' : '#51607a') + '" stroke-width="3" stroke-dasharray="14 8"/></g>';
-    s += T(cx, cy + 7, 'M 3~', run ? '#7ef2be' : '#9fb2d0', 15);
+    s += '<g ' + (run ? 'class="gira" ' : '') + 'style="transform-box:fill-box;transform-origin:center"><circle cx="' + cx + '" cy="' + cy + '" r="' + (h / 2 - 10) + '" fill="none" stroke="' + (run ? '#15803D' : '#7A8AA3') + '" stroke-width="3" stroke-dasharray="14 8"/></g>';
+    s += T(cx, cy + 7, 'M 3~', run ? '#15803D' : '#465672', 15);
     return s;
   }
   /* partes 1 e 3: potência + bobina */
   function drawPot(c) {
     var s = '', cl = potencia(), e = bobinaLig(c), xs = [290, 350, 410], nl = ['L1', 'L2', 'L3'], top = ['1', '3', '5'], bot = ['2', '4', '6'];
-    s += el('rect', { x: 230, y: 90, width: 340, height: 180, rx: 12, fill: '#1a2745', stroke: '#4a6fa8', 'stroke-width': 3 });
+    s += el('rect', { x: 230, y: 90, width: 340, height: 180, rx: 12, fill: '#C9D8EA', stroke: '#0B1F45', 'stroke-width': 3 });
     xs.forEach(function (x, i) {
-      s += T(x, 24, nl[i], '#ff8a8a', 14) + fio('M' + x + ' 34V90', cl) + fio('M' + x + ' 270V318', cl);
-      s += T(x + 16, 112, top[i], '#9fb2d0', 11) + T(x + 16, 258, bot[i], '#9fb2d0', 11);
-      s += '<path d="M' + x + ' 90V150" stroke="' + (cl ? '#ffd23f' : '#9fb2d0') + '" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M' + x + ' 270V210" stroke="' + (cl ? '#ffd23f' : '#9fb2d0') + '" stroke-width="5" stroke-linecap="round" fill="none"/>';
-      s += cl ? '<path d="M' + x + ' 150V210" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/>' : '<path d="M' + x + ' 210L' + (x + 16) + ' 168" stroke="#9fb2d0" stroke-width="5" stroke-linecap="round" fill="none"/>';
-      if (defeito === 'colado') s += '<circle cx="' + x + '" cy="180" r="9" fill="none" stroke="#ff5d5d" stroke-width="2" stroke-dasharray="3 3"/>';
+      s += T(x, 24, nl[i], '#D92D23', 14) + fio('M' + x + ' 34V90', cl) + fio('M' + x + ' 270V318', cl);
+      s += T(x + 16, 112, top[i], '#465672', 11) + T(x + 16, 258, bot[i], '#465672', 11);
+      s += '<path d="M' + x + ' 90V150" stroke="' + (cl ? '#D07A00' : '#465672') + '" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M' + x + ' 270V210" stroke="' + (cl ? '#D07A00' : '#465672') + '" stroke-width="5" stroke-linecap="round" fill="none"/>';
+      s += cl ? '<path d="M' + x + ' 150V210" stroke="#D07A00" stroke-width="5" stroke-linecap="round"/>' : '<path d="M' + x + ' 210L' + (x + 16) + ' 168" stroke="#465672" stroke-width="5" stroke-linecap="round" fill="none"/>';
+      if (defeito === 'colado') s += '<circle cx="' + x + '" cy="180" r="9" fill="none" stroke="#D92D23" stroke-width="2" stroke-dasharray="3 3"/>';
     });
     /* bobina */
     var bx = 500, aberta = defeito === 'bobina';
-    s += el('rect', { x: bx - 24, y: 140, width: 48, height: 80, rx: 6, fill: K ? '#0e3a5c' : '#0a1226', stroke: aberta ? '#ff5d5d' : K ? '#00D4FF' : '#51607a', 'stroke-width': 3 });
-    s += T(bx, 188, 'K1', K ? '#7ec8ff' : '#9fb2d0', 14) + T(bx - 30, 124, 'A1', '#9fb2d0', 11) + T(bx - 30, 256, 'A2', '#9fb2d0', 11);
+    s += el('rect', { x: bx - 24, y: 140, width: 48, height: 80, rx: 6, fill: K ? '#CFE3F8' : '#FFFFFF', stroke: aberta ? '#D92D23' : K ? '#0068C9' : '#7A8AA3', 'stroke-width': 3 });
+    s += T(bx, 188, 'K1', K ? '#0068C9' : '#465672', 14) + T(bx - 30, 124, 'A1', '#465672', 11) + T(bx - 30, 256, 'A2', '#465672', 11);
     s += fio('M' + bx + ' 90V140', e && !aberta) + fio('M' + bx + ' 220V270', e && !aberta);
-    if (aberta) s += '<path d="M' + (bx - 14) + ' 154l28 52M' + (bx + 14) + ' 154l-28 52" stroke="#ff5d5d" stroke-width="4" stroke-linecap="round"/>' + T(bx, 242, 'aberta', '#ff8a8a', 10);
+    if (aberta) s += '<path d="M' + (bx - 14) + ' 154l28 52M' + (bx + 14) + ' 154l-28 52" stroke="#D92D23" stroke-width="4" stroke-linecap="round"/>' + T(bx, 242, 'aberta', '#D92D23', 10);
     /* armadura (núcleo) */
-    s += el('rect', { x: 262, y: K ? 186 : 176, width: 176, height: 8, rx: 3, fill: K ? '#00D4FF' : '#51607a', opacity: .9 });
+    s += el('rect', { x: 262, y: K ? 186 : 176, width: 176, height: 8, rx: 3, fill: K ? '#0068C9' : '#7A8AA3', opacity: .9 });
     /* comando: fonte e chave */
     s += fio('M500 90V50H610', e) + fio('M690 50H730V120', e) + fio('M730 200V360H500V270', e);
-    s += el('rect', { x: 690, y: 120, width: 80, height: 80, rx: 8, fill: '#13203F', stroke: '#2d4a7a', 'stroke-width': 2 }) + T(730, 154, 'COMANDO', '#9fb2d0', 10) + T(730, 184, '220 V', '#e6edf7', 14);
-    s += '<g data-act="sw" role="button" tabindex="0" aria-label="Chave que energiza a bobina"><circle cx="610" cy="50" r="6" fill="#9fb2d0"/><circle cx="690" cy="50" r="6" fill="#9fb2d0"/><path d="M610 50L' + (sw ? '690 50' : '680 22') + '" stroke="' + (sw ? '#ffd23f' : '#9fb2d0') + '" stroke-width="5" stroke-linecap="round"/><rect x="590" y="10" width="120" height="70" fill="transparent"/></g>';
-    s += T(650, 88, sw ? 'chave fechada' : 'chave aberta', sw ? '#7ef2be' : '#9fb2d0', 11);
-    if (c === 3 && med) { var Q = PONTOS[med]; s += el('circle', { cx: Q[2][0], cy: Q[2][1], r: 11, fill: '#ff4d4d', stroke: '#fff', 'stroke-width': 2 }) + el('circle', { cx: Q[3][0], cy: Q[3][1], r: 11, fill: '#111', stroke: '#fff', 'stroke-width': 2 }); }
+    s += el('rect', { x: 690, y: 120, width: 80, height: 80, rx: 8, fill: '#DCE6F2', stroke: '#0B1F45', 'stroke-width': 2 }) + T(730, 154, 'COMANDO', '#465672', 10) + T(730, 184, '220 V', '#0B1F45', 14);
+    s += '<g data-act="sw" role="button" tabindex="0" aria-label="Chave que energiza a bobina"><circle cx="610" cy="50" r="6" fill="#465672"/><circle cx="690" cy="50" r="6" fill="#465672"/><path d="M610 50L' + (sw ? '690 50' : '680 22') + '" stroke="' + (sw ? '#D07A00' : '#465672') + '" stroke-width="5" stroke-linecap="round"/><rect x="590" y="10" width="120" height="70" fill="transparent"/></g>';
+    s += T(650, 88, sw ? 'chave fechada' : 'chave aberta', sw ? '#15803D' : '#465672', 11);
+    if (c === 3 && med) { var Q = PONTOS[med]; s += el('circle', { cx: Q[2][0], cy: Q[2][1], r: 11, fill: '#E5342B', stroke: '#fff', 'stroke-width': 2 }) + el('circle', { cx: Q[3][0], cy: Q[3][1], r: 11, fill: '#111', stroke: '#fff', 'stroke-width': 2 }); }
     /* motor */
     s += motor(270, 318, 160, 80, cl);
-    s += T(620, 336, cl ? 'motor ligado' : 'motor parado', cl ? '#7ef2be' : '#9fb2d0', 13);
+    s += T(620, 336, cl ? 'motor ligado' : 'motor parado', cl ? '#15803D' : '#465672', 13);
     return s;
   }
   /* parte 2: comando com selo */
   function nabot(x, y, closed, label, cor, act, nf) {
     /* contato com botão/haste. closed = condução */
-    var s = '<circle cx="' + x + '" cy="' + y + '" r="5" fill="#9fb2d0"/><circle cx="' + (x + 70) + '" cy="' + y + '" r="5" fill="#9fb2d0"/>';
-    s += '<path d="M' + x + ' ' + y + 'L' + (closed ? (x + 70) + ' ' + y : (x + 62) + ' ' + (y - 24)) + '" stroke="' + (closed ? '#ffd23f' : '#9fb2d0') + '" stroke-width="5" stroke-linecap="round"/>';
-    if (nf) s += '<path d="M' + (x + 36) + ' ' + (y - 22) + 'v-18" stroke="#9fb2d0" stroke-width="3"/>';
-    s += T(x + 35, y + 30, label, cor || '#e6edf7', 12);
+    var s = '<circle cx="' + x + '" cy="' + y + '" r="5" fill="#465672"/><circle cx="' + (x + 70) + '" cy="' + y + '" r="5" fill="#465672"/>';
+    s += '<path d="M' + x + ' ' + y + 'L' + (closed ? (x + 70) + ' ' + y : (x + 62) + ' ' + (y - 24)) + '" stroke="' + (closed ? '#D07A00' : '#465672') + '" stroke-width="5" stroke-linecap="round"/>';
+    if (nf) s += '<path d="M' + (x + 36) + ' ' + (y - 22) + 'v-18" stroke="#465672" stroke-width="3"/>';
+    s += T(x + 35, y + 30, label, cor || '#0B1F45', 12);
     return s;
   }
   function drawSelo() {
     var s = '', E = bobinaLig(2), c0 = !s0p, ramo1 = c0 && s1p, ramo2 = c0 && selo && K;
-    s += T(40, 118, 'F', '#ff8a8a', 15) + T(760, 118, 'N', '#7ec8ff', 15);
+    s += T(40, 118, 'F', '#D92D23', 15) + T(760, 118, 'N', '#0068C9', 15);
     s += fio('M60 120H180', true) + fio('M250 120H330', c0) + fio('M330 120H360', c0) + fio('M430 120H520', ramo1 || ramo2) + fio('M520 120H562', E) + fio('M618 120H760', E);
     /* S0 NF */
-    s += '<g data-act="S0" role="button" tabindex="0" aria-label="Botão S0, desliga">' + nabot(180, 120, c0, 'S0 (NF) desliga', '#ffb4b0', 'S0', true) + (s0p ? '<path d="M215 78v14" stroke="#ff8a8a" stroke-width="6" stroke-linecap="round"/>' : '') + '<rect x="170" y="60" width="90" height="90" fill="transparent"/></g>';
+    s += '<g data-act="S0" role="button" tabindex="0" aria-label="Botão S0, desliga">' + nabot(180, 120, c0, 'S0 (NF) desliga', '#D92D23', 'S0', true) + (s0p ? '<path d="M215 78v14" stroke="#D92D23" stroke-width="6" stroke-linecap="round"/>' : '') + '<rect x="170" y="60" width="90" height="90" fill="transparent"/></g>';
     /* S1 NA */
-    s += '<g data-act="S1" role="button" tabindex="0" aria-label="Botão S1, liga">' + nabot(360, 120, s1p, 'S1 (NA) liga', '#7ef2be', 'S1', true) + '<rect x="350" y="60" width="90" height="90" fill="transparent"/></g>';
+    s += '<g data-act="S1" role="button" tabindex="0" aria-label="Botão S1, liga">' + nabot(360, 120, s1p, 'S1 (NA) liga', '#15803D', 'S1', true) + '<rect x="350" y="60" width="90" height="90" fill="transparent"/></g>';
     /* ramo do selo */
     if (selo) {
-      s += fio('M330 120V230H360', ramo2 || false) + fio('M430 230H520V120', ramo2) + nabot(360, 230, K, 'K1 13-14 (selo)', '#7ec8ff', '', false);
+      s += fio('M330 120V230H360', ramo2 || false) + fio('M430 230H520V120', ramo2) + nabot(360, 230, K, 'K1 13-14 (selo)', '#0068C9', '', false);
     } else {
-      s += '<path d="M330 120V230H360M430 230H520V120" stroke="#51607a" stroke-width="3" stroke-dasharray="5 6" fill="none"/>' + T(395, 214, 'selo removido', '#ff8a8a', 12);
+      s += '<path d="M330 120V230H360M430 230H520V120" stroke="#7A8AA3" stroke-width="3" stroke-dasharray="5 6" fill="none"/>' + T(395, 214, 'selo removido', '#D92D23', 12);
     }
     /* bobina */
-    s += el('circle', { cx: 590, cy: 120, r: 28, fill: K ? '#0e3a5c' : '#0a1226', stroke: K ? '#00D4FF' : '#51607a', 'stroke-width': 3 }) + T(590, 126, 'K1', K ? '#7ec8ff' : '#9fb2d0', 14) + T(590, 172, 'bobina', '#7e92b8', 11);
+    s += el('circle', { cx: 590, cy: 120, r: 28, fill: K ? '#CFE3F8' : '#FFFFFF', stroke: K ? '#0068C9' : '#7A8AA3', 'stroke-width': 3 }) + T(590, 126, 'K1', K ? '#0068C9' : '#465672', 14) + T(590, 172, 'bobina', '#56657F', 11);
     /* motor */
     s += motor(560, 270, 190, 100, potencia());
-    s += T(655, 400, K ? 'K1 puxada: motor ligado' : 'K1 solta: motor parado', K ? '#7ef2be' : '#9fb2d0', 12);
-    s += T(200, 330, s1p ? 'S1 pressionado' : s0p ? 'S0 pressionado' : 'ninguém apertando', '#7e92b8', 13);
+    s += T(655, 400, K ? 'K1 puxada: motor ligado' : 'K1 solta: motor parado', K ? '#15803D' : '#465672', 12);
+    s += T(200, 330, s1p ? 'S1 pressionado' : s0p ? 'S0 pressionado' : 'ninguém apertando', '#56657F', 13);
     return s;
   }
   var timer0 = null, timer1 = null;

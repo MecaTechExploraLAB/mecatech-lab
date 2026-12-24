@@ -14,31 +14,31 @@
   }
   function naPos() { return K || stuck; }
   function lamp(x, y, on, cor, rot) {
-    return (on ? el('circle', { cx: x, cy: y, r: 46, fill: cor, opacity: .22 }) : '') + el('circle', { cx: x, cy: y, r: 26, fill: on ? cor : '#0a1226', stroke: on ? cor : '#51607a', 'stroke-width': 3 }) + T(x, y + 60, rot, on ? cor : '#9fb2d0', 12);
+    return (on ? el('circle', { cx: x, cy: y, r: 46, fill: cor, opacity: .22 }) : '') + el('circle', { cx: x, cy: y, r: 26, fill: on ? cor : '#FFFFFF', stroke: on ? cor : '#7A8AA3', 'stroke-width': 3 }) + T(x, y + 60, rot, on ? cor : '#465672', 12);
   }
   function draw() {
     var s = '', pos = naPos(), corr = sw && defeito !== 'bobina';
     /* lado do comando: 24 V */
-    s += el('rect', { x: 20, y: 40, width: 120, height: 80, rx: 10, fill: '#13203F', stroke: '#2d4a7a', 'stroke-width': 2 }) + T(80, 74, 'SINAL', '#9fb2d0', 12) + T(80, 104, '24 V', '#e6edf7', 16);
-    s += fio('M140 60H190', corr) + '<g data-act="sw" role="button" tabindex="0" aria-label="Chave do sinal de 24 volts"><circle cx="190" cy="60" r="6" fill="#9fb2d0"/><circle cx="260" cy="60" r="6" fill="#9fb2d0"/><path d="M190 60L' + (sw ? '260 60' : '250 34') + '" stroke="' + (sw ? '#ffd23f' : '#9fb2d0') + '" stroke-width="5" stroke-linecap="round"/><rect x="170" y="20" width="110" height="70" fill="transparent"/></g>';
-    s += T(225, 108, sw ? 'sinal ligado' : 'sinal desligado', sw ? '#ffd23f' : '#9fb2d0', 11);
+    s += el('rect', { x: 20, y: 40, width: 120, height: 80, rx: 10, fill: '#DCE6F2', stroke: '#0B1F45', 'stroke-width': 2 }) + T(80, 74, 'SINAL', '#465672', 12) + T(80, 104, '24 V', '#0B1F45', 16);
+    s += fio('M140 60H190', corr) + '<g data-act="sw" role="button" tabindex="0" aria-label="Chave do sinal de 24 volts"><circle cx="190" cy="60" r="6" fill="#465672"/><circle cx="260" cy="60" r="6" fill="#465672"/><path d="M190 60L' + (sw ? '260 60' : '250 34') + '" stroke="' + (sw ? '#D07A00' : '#465672') + '" stroke-width="5" stroke-linecap="round"/><rect x="170" y="20" width="110" height="70" fill="transparent"/></g>';
+    s += T(225, 108, sw ? 'sinal ligado' : 'sinal desligado', sw ? '#D07A00' : '#465672', 11);
     s += fio('M260 60H345V160', corr) + fio('M345 250V350H80V100H140', corr);
     /* corpo do relé */
-    s += el('rect', { x: 290, y: 160, width: 250, height: 170, rx: 12, fill: '#1a2745', stroke: K ? '#00D4FF' : '#4a6fa8', 'stroke-width': 3 });
-    s += el('rect', { x: 320, y: 180, width: 50, height: 70, rx: 6, fill: K ? '#0e3a5c' : '#0a1226', stroke: defeito === 'bobina' ? '#ff5d5d' : K ? '#00D4FF' : '#51607a', 'stroke-width': 3 }) + T(345, 222, 'K', K ? '#7ec8ff' : '#9fb2d0', 14);
-    s += T(318, 172, 'A1', '#9fb2d0', 9) + T(318, 270, 'A2', '#9fb2d0', 9);
-    if (defeito === 'bobina') s += '<path d="M330 192l30 46M360 192l-30 46" stroke="#ff5d5d" stroke-width="4" stroke-linecap="round"/>' + T(345, 300, 'bobina aberta', '#ff8a8a', 10);
-    s += '<path d="M375 216H405" stroke="#51607a" stroke-width="3" stroke-dasharray="4 4"/>';
+    s += el('rect', { x: 290, y: 160, width: 250, height: 170, rx: 12, fill: '#C9D8EA', stroke: K ? '#0068C9' : '#0B1F45', 'stroke-width': 3 });
+    s += el('rect', { x: 320, y: 180, width: 50, height: 70, rx: 6, fill: K ? '#CFE3F8' : '#FFFFFF', stroke: defeito === 'bobina' ? '#D92D23' : K ? '#0068C9' : '#7A8AA3', 'stroke-width': 3 }) + T(345, 222, 'K', K ? '#0068C9' : '#465672', 14);
+    s += T(318, 172, 'A1', '#465672', 9) + T(318, 270, 'A2', '#465672', 9);
+    if (defeito === 'bobina') s += '<path d="M330 192l30 46M360 192l-30 46" stroke="#D92D23" stroke-width="4" stroke-linecap="round"/>' + T(345, 300, 'bobina aberta', '#D92D23', 10);
+    s += '<path d="M375 216H405" stroke="#7A8AA3" stroke-width="3" stroke-dasharray="4 4"/>';
     /* contatos: COM, NA (cima) e NF (baixo) */
-    s += fio('M420 230V110', true) + T(420, 98, 'F 127 V', '#ff8a8a', 11);
-    s += el('circle', { cx: 420, cy: 230, r: 6, fill: '#9fb2d0' }) + el('circle', { cx: 500, cy: 190, r: 6, fill: '#9fb2d0' }) + el('circle', { cx: 500, cy: 280, r: 6, fill: '#9fb2d0' });
-    s += '<path d="M420 230L' + (pos ? '500 190' : '500 280') + '" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/>';
-    s += T(455, 214, 'NA', '#9fb2d0', 10) + T(455, 316, 'NF', '#9fb2d0', 10) + T(398, 252, 'COM', '#9fb2d0', 9);
+    s += fio('M420 230V110', true) + T(420, 98, 'F 127 V', '#D92D23', 11);
+    s += el('circle', { cx: 420, cy: 230, r: 6, fill: '#465672' }) + el('circle', { cx: 500, cy: 190, r: 6, fill: '#465672' }) + el('circle', { cx: 500, cy: 280, r: 6, fill: '#465672' });
+    s += '<path d="M420 230L' + (pos ? '500 190' : '500 280') + '" stroke="#D07A00" stroke-width="5" stroke-linecap="round"/>';
+    s += T(455, 214, 'NA', '#465672', 10) + T(455, 316, 'NF', '#465672', 10) + T(398, 252, 'COM', '#465672', 9);
     /* cargas */
     s += fio('M500 190H574', pos) + fio('M626 190H740V235', pos) + fio('M500 280H574', !pos) + fio('M626 280H740V235', !pos);
-    s += lamp(600, 190, pos, '#7ef2be', 'Lâmpada A') + lamp(600, 280, !pos, '#ffb454', 'Lâmpada B');
-    s += T(740, 340, 'N', '#7ec8ff', 12) + fio('M740 235V320', true);
-    if (defeito === 'colado') s += T(440, 352, 'contato colado', '#ff8a8a', 10);
+    s += lamp(600, 190, pos, '#15803D', 'Lâmpada A') + lamp(600, 280, !pos, '#C26A00', 'Lâmpada B');
+    s += T(740, 340, 'N', '#0068C9', 12) + fio('M740 235V320', true);
+    if (defeito === 'colado') s += T(440, 352, 'contato colado', '#D92D23', 10);
     return s;
   }
   var m = {
