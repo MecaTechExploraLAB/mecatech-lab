@@ -52,6 +52,7 @@
 @media(max-width:860px){.hero2{grid-template-columns:1fr;padding-top:34px}.heroj{display:none}.section{padding-top:18px}
  .trilha{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.live i{animation:none}}
+.selos{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.selos span{background:#0F7A3D;color:#fff;font-weight:700;font-size:.92rem;border-radius:99px;padding:6px 14px}.comece{margin:0 0 18px}.trilha a{align-items:center}.trilha a>span:nth-child(2){flex:1;min-width:0}.trilha em{font-style:normal;font-weight:700;color:#fff;background:#0066CC;border-radius:10px;padding:9px 13px;font-size:.95rem;white-space:nowrap}
 </style>
 </head>
 <body data-page="inicio">
@@ -70,18 +71,20 @@
   <a class="heroj" href="laboratorios/plantao.html" aria-label="Jogar: a mesa que travava"><canvas id="heroj" width="1000" height="560"></canvas><span><b>A mesa travou no meio do giro</b><small>Toque e descubra por quê</small></span></a>
 </section>
 <section class="section container" id="laboratorios">
-  <h2 id="jogos" style="scroll-margin-top:84px">Jogos: a máquina parou</h2>
+  <h2 id="jogos" style="scroll-margin-top:84px">Jogos grátis: a máquina parou</h2>
   <p class="lead">O técnico é você. Ache o defeito antes que o prejuízo cresça.</p>
   <div class="casos"><a class="caso" href="laboratorios/plantao.html"><img src="imagens/caso-1.jpg" alt="" width="640" height="336" loading="lazy"><span><b>A mesa que travava</b><small>Trava no meio do giro. A equipe real levou 2 dias.</small></span><strong>Jogar</strong></a><a class="caso" href="laboratorios/plantao-2.html"><img src="imagens/caso-2.jpg" alt="" width="640" height="336" loading="lazy"><span><b>A garra que não fechava</b><small>Trocaram o sensor e a falha continuou.</small></span><strong>Jogar</strong></a><a class="caso" href="laboratorios/plantao-3.html"><img src="imagens/caso-3.jpg" alt="" width="640" height="336" loading="lazy"><span><b>A CNC que não achava o zero</b><small>O eixo X anda, chega no lugar e a luz não acende.</small></span><strong>Jogar</strong></a><a class="caso" href="laboratorios/plantao-5.html"><img src="imagens/caso-5.jpg" alt="" width="640" height="336" loading="lazy"><span><b>O cilindro que não avançava</b><small>Tem comando, tem 24 V e tem ar.</small></span><strong>Jogar</strong></a><a class="caso" href="laboratorios/plantao-4.html"><img src="imagens/caso-4.jpg" alt="" width="640" height="336" loading="lazy"><span><b>O zero depois do fuso</b><small>Nível difícil. Devolva o zero da CNC com 0,001 mm.</small></span><strong>Jogar</strong></a></div>
-  <h2 style="margin-top:44px">Escolha um laboratório</h2>
-  <p class="lead">Do mais fácil ao mais avançado.</p>
+  <h2 id="treinar" style="margin-top:44px;scroll-margin-top:84px">Treine de graça no simulador</h2>
+  <p class="lead">Monte, ligue e meça na tela. Se errar, nada queima.</p>
+  <p class="selos"><span>100% grátis</span><span>Sem criar conta</span><span>Direto no celular</span></p>
+  <p class="comece"><b>Nunca mexeu com isso?</b> Comece pelo 1. Os simuladores vão do mais fácil ao mais avançado.</p>
   <ol class="trilha">
-    <li><a href="laboratorios/circuitos.html"><span class="num">1</span><span><b>Circuitos</b><small>Acenda um LED e entenda a corrente</small></span></a></li>
-    <li><a href="laboratorios/multimetro.html"><span class="num">2</span><span><b>Multímetro</b><small>Meça tensão e teste continuidade</small></span></a></li>
-    <li><a href="laboratorios/comandos.html"><span class="num">3</span><span><b>Comandos elétricos</b><small>Disjuntor, contatora, relé e botoeira</small></span></a></li>
-    <li><a href="laboratorios/motor.html"><span class="num">4</span><span><b>Motor trifásico</b><small>Feche as bobinas e ligue em 220, 380 ou 440 V</small></span></a></li>
-    <li><a href="laboratorios/clp.html"><span class="num">5</span><span><b>CLP</b><small>Ligue entradas, saídas e sinaleiros</small></span></a></li>
-    <li><a href="laboratorios/robotica.html"><span class="num">6</span><span><b>Robô industrial 3D</b><small>Mova os 6 eixos e pegue a peça</small></span></a></li>
+    <li><a href="laboratorios/circuitos.html"><span class="num">1</span><span><b>Circuitos</b><small>Acenda um LED e entenda a corrente</small></span><em>Treinar</em></a></li>
+    <li><a href="laboratorios/multimetro.html"><span class="num">2</span><span><b>Multímetro</b><small>Meça tensão e teste continuidade</small></span><em>Treinar</em></a></li>
+    <li><a href="laboratorios/comandos.html"><span class="num">3</span><span><b>Comandos elétricos</b><small>Disjuntor, contatora, relé e botoeira</small></span><em>Treinar</em></a></li>
+    <li><a href="laboratorios/motor.html"><span class="num">4</span><span><b>Motor trifásico</b><small>Feche as bobinas e ligue em 220, 380 ou 440 V</small></span><em>Treinar</em></a></li>
+    <li><a href="laboratorios/clp.html"><span class="num">5</span><span><b>CLP</b><small>Ligue entradas, saídas e sinaleiros</small></span><em>Treinar</em></a></li>
+    <li><a href="laboratorios/robotica.html"><span class="num">6</span><span><b>Robô industrial 3D</b><small>Mova os 6 eixos e pegue a peça</small></span><em>Treinar</em></a></li>
   </ol>
   <div class="btn-row"><button class="btn sm" type="button" id="btn-corredor" hidden>Passeio 3D pelo corredor</button><button class="btn sm" type="button" id="btn-share">Compartilhar</button></div>
 </section>
