@@ -8,7 +8,7 @@
   (function () { var a = document.createElement('script'); a.src = new URL('sessao.js?v=5', document.currentScript.src).href; a.defer = true; function ok() { document.head.appendChild(a); } if (window.MT_CONFIG) ok(); else { var c = document.createElement('script'); c.src = new URL('config.js', document.currentScript.src).href; c.onload = ok; document.head.appendChild(c); } })();
   var PAGES = [
     ['inicio', 'index.html', 'Início'],
-    ['jogos', 'index.html#jogos', 'Jogos'],
+    ['jogos', 'index.html#jogos', 'Plantão'],
     ['multimetro', 'laboratorios/multimetro.html', 'Multímetro'],
     ['circuitos', 'laboratorios/circuitos.html', 'Circuitos'],
     ['comandos', 'laboratorios/comandos.html', 'Comandos'],
@@ -84,16 +84,12 @@
   window.mtChip();
 
   /* rodapé */
+  var css = el('style', {}, '.mt-ft{max-width:1180px;margin:0 auto;padding:0 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 28px}.mt-ft b{font-size:18px;color:#fff}.mt-ft nav{display:flex;flex-wrap:wrap;gap:2px 20px}.mt-ft nav a{color:#D9E4F5;text-decoration:none;font-size:15px;padding:8px 0}.mt-ft nav a:hover{color:#5CC3FF;text-decoration:underline}.mt-rd{display:flex;gap:10px}.mt-rd a{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;border:1px solid #33507F;color:#fff;background:#ffffff12}.mt-rd a:hover{background:#ffffff2b}.mt-rd svg{width:23px;height:23px}.mt-ft a:focus-visible{outline:3px solid #5CC3FF;outline-offset:2px}.mt-dir{max-width:1180px;margin:18px auto 0;padding:14px 16px 0;border-top:1px solid #33507F;color:#C9D6E8;font-size:14px;line-height:1.5}@media(max-width:560px){.mt-ft{gap:12px}.mt-ft>div:first-child{flex:1}.mt-ft nav{order:3;width:100%}}');
+  document.head.appendChild(css);
   var footer = el('footer', { 'class': 'mt-footer' });
-  var labs = PAGES.slice(1).map(function (p) { return '<a href="' + ROOT + p[1] + '">' + p[2] + '</a>'; }).join('');
-  footer.innerHTML =
-    '<div class="mt-foot">' +
-    '<div><strong>MecaTech LAB</strong><p>Laboratórios virtuais gratuitos de eletrônica e mecatrônica, do canal MecaTechExplora.</p></div>' +
-    '<div><h4>Laboratórios</h4><a href="' + ROOT + 'index.html">Início</a>' + labs + '</div>' +
-    '<div><h4>TCC e projetos</h4><a href="' + ROOT + 'produtos/index.html">Como funcionam os projetos</a>' +
-    '<a href="' + HOTMART + '" target="_blank" rel="noopener noreferrer">Loja ↗</a></div>' +
-    '<div><h4>Escolas e empresas</h4><a href="' + ROOT + 'professores.html">Para professores</a><a href="' + ROOT + 'privacidade.html">Privacidade</a></div>' +
-    '<div><h4>Siga o MecaTech</h4><a href="' + YOUTUBE + '" target="_blank" rel="noopener noreferrer">MecaTechExplora no YouTube ↗</a><a href="https://www.instagram.com/mecatechexplora" target="_blank" rel="noopener noreferrer">Instagram ↗</a><a href="https://www.tiktok.com/@mecatechexplora" target="_blank" rel="noopener noreferrer">TikTok ↗</a></div>' +
-    '</div><div class="mt-copy">© ' + new Date().getFullYear() + ' MecaTech LAB · MecaTechExplora. Os laboratórios são gratuitos.</div>';
+  var lk = [['index.html#laboratorios', 'Laboratórios'], ['index.html#jogos', 'Plantão'], ['kids.html', 'KIDS'], ['produtos/index.html', 'Projetos e TCC'], ['professores.html', 'Escolas e empresas'], ['privacidade.html', 'Privacidade']].map(function (l) { return '<a href="' + ROOT + l[0] + '">' + l[1] + '</a>'; }).join('') + '<a href="' + HOTMART + '" target="_blank" rel="noopener noreferrer">Loja</a>';
+  var rd = [[YOUTUBE, 'YouTube', '<rect x="2" y="5" width="20" height="14" rx="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9v6l5-3z" fill="currentColor"/>'], ['https://www.instagram.com/mecatechexplora', 'Instagram', '<rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16.8" cy="7.2" r="1.3" fill="currentColor"/>'], ['https://www.tiktok.com/@mecatechexplora', 'TikTok', '<path d="M14 4v11a4 4 0 1 1-4-4M14 4c.4 3 2.5 4.700 5 4.800" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>']].map(function (l) { return '<a href="' + l[0] + '" target="_blank" rel="noopener noreferrer" aria-label="' + l[1] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + l[2] + '</svg></a>'; }).join('');
+  footer.innerHTML = '<div class="mt-ft"><div><b>MecaTechExplora</b></div><nav aria-label="Rodapé">' + lk + '</nav><div class="mt-rd">' + rd + '</div></div>' +
+    '<div class="mt-dir">No ar desde 2025. © 2025-' + new Date().getFullYear() + ' MecaTechExplora. Todos os direitos reservados.</div>';
   document.body.appendChild(footer);
 })();
