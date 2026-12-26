@@ -20,7 +20,7 @@
 <meta name="twitter:title" content="MecaTech LAB | Plataforma de ensino em mecatrônica">
 <meta name="twitter:image" content="https://mecatechexploralab.github.io/mecatech-lab/imagens/og-lab.jpg">
 <link rel="stylesheet" href="css/identidade.css?v=14">
-<script src="js/global.js?v=13" defer></script>
+<script src="js/global.js?v=14" defer></script>
 <script src="js/config.js?v=13"></script>
 <script src="js/aprendizado.js?v=13"></script>
 <script src="js/boas-vindas.js?v=13" defer></script>
@@ -46,7 +46,7 @@
 @media(max-width:560px){.lb{grid-template-columns:1fr;gap:14px}.lb a{grid-template-columns:auto 1fr}.labs{padding:32px 0}}
 @media(max-width:860px){.topo{padding:30px 0 26px}.topo>.container{grid-template-columns:1fr;gap:24px}.eco{grid-template-columns:1fr;gap:10px}.eco a{min-height:0}.section{padding-top:18px}}
 @media (prefers-reduced-motion:reduce){.live i{animation:none}}
-.selos{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.selos span{background:#0F7A3D;color:#fff;font-weight:700;font-size:.92rem;border-radius:99px;padding:6px 14px}.comece{margin:0 0 18px}
+@media(max-width:860px){.lb{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:18px -16px 10px;padding:4px 16px 12px;gap:12px}.lb li{flex:0 0 min(82%,330px);scroll-snap-align:center}.lb a:hover{transform:none}}.comece{margin:0 0 18px}
 </style>
 </head>
 <body data-page="inicio">
@@ -64,8 +64,8 @@
   <nav class="eco" aria-label="O que tem na MecaTech">
     <a href="#laboratorios"><b>MecaTech <i style="color:#5DB4FF">LAB</i></b><small>Laboratórios virtuais para praticar</small></a>
     <a href="#jogos"><b>MecaTech <i style="color:#FFC53D">PLANTÃO</i></b><small>A máquina parou. Ache o defeito!</small></a>
-    <a href="https://www.youtube.com/@mecatechexplora" target="_blank" rel="noopener"><b>MecaTech <i style="color:#FF7A70">AULAS</i></b><small>Vídeos no canal MecaTechExplora</small></a>
-    <a href="#criancas"><img src="imagens/kids-branco.svg" alt="MecaTech KIDS" width="476" height="176"><small>Jogos grátis para a criançada</small></a>
+    <a href="https://www.youtube.com/@mecatechexplora" target="_blank" rel="noopener"><b>MecaTech <i style="color:#FF7A70">AULAS</i></b><small>Aulas explicativas de mecatrônica, eletrônica e Arduino</small></a>
+    <a href="#criancas"><img src="imagens/kids-branco.svg" alt="MecaTech KIDS" width="476" height="176"><small>Jogos, músicas e aulas para a criançada</small></a>
   </nav>
 </div></section>
 <section class="section container">
@@ -76,7 +76,6 @@
 <section class="labs" id="laboratorios"><div class="container">
   <h2 id="treinar">Laboratórios virtuais</h2>
   <p class="lead">Monte, ligue e meça na tela, como na bancada. Se errar, nada queima.</p>
-  <p class="selos"><span>100% grátis</span><span>Sem criar conta</span><span>Direto no celular</span></p>
   <ol class="lb"><li><a href="laboratorios/robotica.html"><img src="imagens/lab-robotica.jpg" alt="" width="640" height="336" loading="lazy"><span class="num es">★</span><span><b>Robô industrial 3D</b><small>Mova os 6 eixos e pegue a peça</small></span><em>Treinar</em></a></li><li><a href="laboratorios/circuitos.html"><img src="imagens/lab-circuitos.jpg" alt="" width="640" height="336" loading="lazy"><span class="num">1</span><span><b>Circuitos</b><small>Acenda um LED e entenda a corrente</small></span><em>Treinar</em></a></li><li><a href="laboratorios/multimetro.html"><img src="imagens/lab-multimetro.jpg" alt="" width="640" height="336" loading="lazy"><span class="num">2</span><span><b>Multímetro</b><small>Meça tensão e teste continuidade</small></span><em>Treinar</em></a></li><li><a href="laboratorios/comandos.html"><img src="imagens/lab-comandos.jpg" alt="" width="640" height="336" loading="lazy"><span class="num">3</span><span><b>Comandos elétricos</b><small>Disjuntor, contatora, relé e botoeira</small></span><em>Treinar</em></a></li><li><a href="laboratorios/motor.html"><img src="imagens/lab-motor.jpg" alt="" width="640" height="336" loading="lazy"><span class="num">4</span><span><b>Motor trifásico</b><small>Feche as bobinas e ligue em 220, 380 ou 440 V</small></span><em>Treinar</em></a></li><li><a href="laboratorios/clp.html"><img src="imagens/lab-clp.jpg" alt="" width="640" height="336" loading="lazy"><span class="num">5</span><span><b>CLP</b><small>Ligue entradas, saídas e sinaleiros</small></span><em>Treinar</em></a></li></ol>
   <p class="comece"><b>Nunca mexeu com isso?</b> Comece pelo 1, o de circuitos, e siga a ordem dos números.</p>
   <div class="btn-row"><button class="btn sm" type="button" id="btn-corredor" hidden>Passeio 3D pelo corredor</button><button class="btn sm" type="button" id="btn-share">Compartilhar</button></div>
