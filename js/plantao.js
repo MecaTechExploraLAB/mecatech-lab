@@ -15,12 +15,16 @@ document.body.innerHTML=`<section class="w" id="ini"><div class="top"><a href=".
  <div class="pl" id="pl"><div><small>Máquina parada</small><b id="hr">0 min</b></div><div><small>Prejuízo</small><b id="rs">R$ 0</b></div></div>
  <div class="pal" id="pal"><canvas id="c1" width="1000" height="900" aria-hidden="true"></canvas><div id="vivo" hidden></div></div>
  <h2>O que você já sabe</h2><p id="dica">Toque em uma parte da máquina para investigar. Cada ação gasta tempo.</p><ul id="notas" aria-live="polite"></ul>
- <div class="rod"><button class="bt" id="diag" type="button">Já sei qual é o defeito</button></div></main>
+ <div class="rod"><button class="tv" id="tv" type="button" hidden>Travou? Veja a explicação</button><button class="bt" id="diag" type="button">Já sei qual é o defeito</button></div></main>
 <section class="w" id="fim" hidden></section><div class="fundo" id="fundo" hidden><div class="folha" id="folha" role="dialog" aria-modal="true" tabindex="-1"></div></div>`;
 const c1=$('c1').getContext('2d'),c0=$('c0').getContext('2d');let liga=1;
 const pinta=t=>{c1.clearRect(0,0,1000,900);K.pinta(c1,t,calmo)};
 function capa(t){c0.clearRect(0,0,1000,560);K.capa(c0,t/1000);if(!$('ini').hidden&&!calmo)requestAnimationFrame(capa)}
 capa(2300);
+/* ---------- vídeo com a explicação (só nos casos que têm K.video) ---------- */
+const cardV=()=>K.video?`<div class="exv"><b>Assista à explicação</b><button type="button" class="exb" aria-label="Assistir ao vídeo com a explicação do defeito"><img src="../imagens/${K.capaV}" alt="" width="768" height="432"><i aria-hidden="true"></i></button></div>`:'';
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.exb');if(!b)return;evt('yt');const f=document.createElement('iframe');f.src=`https://www.youtube-nocookie.com/embed/${K.video}?autoplay=1&rel=0&playsinline=1`;f.title='Explicação do defeito';f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';b.replaceWith(f)});
+const travou=()=>{$('folha').dataset.solta='1';folha('<h2>Ver a resposta?</h2><p>O vídeo mostra qual é o defeito e como achar. Se quiser tentar mais um pouco, é só voltar.</p>'+cardV()+'<button class="fechar" type="button">Voltar para a máquina</button>');$('folha').querySelector('.fechar').onclick=fecha};
 /* ---------- som ---------- */
 let ac=null;const som=()=>{if(!liga)return null;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();return ac}catch(e){return null}};
 function tom(f,d,g=.12,tp='sine',f2){const a=som();if(!a)return;const o=a.createOscillator(),v=a.createGain(),t=a.currentTime;o.type=tp;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(a.destination);o.start();o.stop(t+d)}
@@ -52,12 +56,13 @@ function faz(a,id){const x=AC[a];fecha();ocup=true;feitas.add(a);$('pal').classL
  const fim=()=>{ocup=false;$('pal').classList.remove('roda');pinta(-1);if(PARTES[id].a.every(q=>feitas.has(q)))$('p-'+id).classList.add('visto');nota(x.n,x.e?'erro':x.p?'pista':'');x.p?bip():clique();delete $('folha').dataset.solta;
   folha(`<h2>${x.h}</h2>${x.l?`<div class="leit ${x.l[2]?'mau':''}">${x.l[0]}<small>${x.l[1]}</small></div>`:''}<p>${x.x}</p><button class="bt" type="button">Continuar</button>`);$('folha').querySelector('.bt').onclick=fecha};
  K.mao=x.mao;x.m2?mede(fim):x.r?rodar(x.v,x.ok,fim):espera(x.m,fim)}
+$('tv').onclick=()=>{if(!ocup){clique();travou()}};
 $('diag').onclick=()=>{if(ocup)return;clique();$('folha').dataset.solta='1';
  folha('<h2>Qual é o defeito?</h2><p>Se errar, você troca a peça à toa e perde tempo.</p>'+DG.map((d,i)=>`<button class="op" type="button" data-i="${i}" ${erros.has(i)?'disabled':''}><span>${d[0]}</span>${erros.has(i)?'<em>não era</em>':''}</button>`).join('')+'<button class="fechar" type="button">Investigar mais</button>');
  $('folha').querySelectorAll('.op').forEach(b=>b.onclick=()=>resp(+b.dataset.i));$('folha').querySelector('.fechar').onclick=fecha};
 function resp(i){const d=DG[i];fecha();ocup=true;$('pal').classList.add('roda');scrollTo({top:0});
  if(!d[1]){gasta(30,0,1400);return espera(30,()=>{ocup=false;$('pal').classList.remove('roda');vence()})}
- erros.add(i);gasta(d[1],d[2],2400);rodar(null,0,()=>{ocup=false;$('pal').classList.remove('roda');pinta(-1);nota('Trocou à toa: '+d[0].toLowerCase()+'.','erro');delete $('folha').dataset.solta;
+ erros.add(i);if(K.video&&erros.size>1)$('tv').hidden=false;gasta(d[1],d[2],2400);rodar(null,0,()=>{ocup=false;$('pal').classList.remove('roda');pinta(-1);nota('Trocou à toa: '+d[0].toLowerCase()+'.','erro');delete $('folha').dataset.solta;
   folha(`<h2>${K.denovo}</h2><div class="leit mau">+${hrs(d[1])}<small>e ${rs(d[2])} em peça</small></div><p>${d[3]}</p><button class="bt" type="button">Voltar para a máquina</button>`);$('folha').querySelector('.bt').onclick=fecha})}
 function vence(){evt('terminou');window.__mtLab=K.lab+' (fim)';[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tom(f,.3,.12),i*120));
  const prova=K.prova(feitas),[a,b,c]=K.metas,s=!prova?['Acertou no palpite','Achou, mas sem medir tudo. Na fábrica, palpite custa caro.']:min<=a?['Fera do plantão','Mediu no lugar certo, na hora certa.']:min<=b?['Técnico de confiança','Achou com prova na mão.']:min<=c?['Suou, mas achou','Trocou ou desmontou coisa demais antes de medir.']:['Virou a noite','Chegou lá. Na próxima, mede antes de desmontar.'];
@@ -66,7 +71,7 @@ function vence(){evt('terminou');window.__mtLab=K.lab+' (fim)';[523,659,784,1047
  $('jogo').hidden=true;$('fim').hidden=false;$('fim').innerHTML=`<div class="top"><a href="../index.html"><img src="../imagens/logo.svg" alt="">Plantão MecaTech</a></div>
  <div class="sel"><h1>${s[0]}</h1><div class="t">${hrs(min)}</div><p>${s[1]}</p></div>
  ${K.real?`<div class="cmp"><div><span><b>Você</b>${hrs(min)}</span><i style="width:${Math.min(100,min/K.real[0]*100)}%"></i></div><div><span><b>Equipe real</b>${K.real[1]}</span><i style="width:100%"></i></div></div>`:''}
- <a class="bt v" id="desa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(t+' '+LINK)}">Desafiar no WhatsApp</a><button class="bt c" id="dnv" type="button">Jogar de novo</button>
+ ${cardV()}<a class="bt v" id="desa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(t+' '+LINK)}">Desafiar no WhatsApp</a><button class="bt c" id="dnv" type="button">Jogar de novo</button>
  <a class="outro" href="${K.outro[0]}"><span><small>Próximo plantão</small><b>${K.outro[1]}</b></span><strong>Jogar</strong></a>
  <a class="bt c lab" href="../index.html">Conhecer o MecaTech LAB grátis</a>
  ${K.explica}
@@ -75,7 +80,7 @@ function vence(){evt('terminou');window.__mtLab=K.lab+' (fim)';[523,659,784,1047
  <nav class="redes" aria-label="MecaTech">${REDES}</nav>
  <p class="peq">${rec&&rec<min?'Seu melhor tempo: '+hrs(rec)+'. ':''}Seu prejuízo foi de ${rs(grana)}. Tempos, valores e medidas são exemplos. Simulação educativa: na máquina real, siga o bloqueio e as normas da sua fábrica. Caso adaptado de um defeito real.</p>`;scrollTo(0,0);
  $('dnv').onclick=comeca}
-function comeca(){evt('começou');min=grana=mMin=mGr=0;feitas=new Set;erros=new Set;ocup=false;window.__mtLab=K.lab;$('notas').innerHTML='';$('dica').hidden=false;$('ini').hidden=$('fim').hidden=true;$('jogo').hidden=false;document.querySelectorAll('.pin').forEach(p=>p.classList.remove('visto'));mostra();pinta(-1);scrollTo(0,0)}
+function comeca(){evt('começou');min=grana=mMin=mGr=0;feitas=new Set;erros=new Set;$('tv').hidden=true;ocup=false;window.__mtLab=K.lab;$('notas').innerHTML='';$('dica').hidden=false;$('ini').hidden=$('fim').hidden=true;$('jogo').hidden=false;document.querySelectorAll('.pin').forEach(p=>p.classList.remove('visto'));mostra();pinta(-1);scrollTo(0,0)}
 for(const id in PARTES){const p=PARTES[id],b=document.createElement('button');b.type='button';b.className='pin';b.id='p-'+id;b.style.left=p.x+'%';b.style.top=p.y+'%';b.innerHTML=`<span>${p.n}</span>`;b.onclick=()=>abre(id);$('pal').append(b)}
 $('vai').onclick=()=>{comeca();baque()};
 document.fonts&&document.fonts.ready.then(()=>{if(!$('jogo').hidden)pinta(-1)});

@@ -23,7 +23,7 @@ function cena(c,th,sh,fre,pisca){const k=kit(c),{rr,el,ln}=k;c.save();c.translat
  /* operador */
  const x=470;rr(x-38,690,76,96,20,Y,8);ln([[x-18,790],[x-18,836]],22,N);ln([[x+18,790],[x+18,836]],22,N);el(x,650,32,34,'#B9794F',8);c.beginPath();c.arc(x,642,40,Math.PI,0);c.closePath();c.fillStyle='#fff';c.fill();c.lineWidth=8;c.strokeStyle=N;c.stroke();ln([[x-46,642],[x+46,642]],9,N);ln([[x-30,712],[x-64,pisca?640:748]],17,N);ln([[x+30,712],[x+58,748]],17,N)}
 let TH=.4;
-window.CASO={pagina:'plantao.html',lab:'Jogo 1: mesa',chave:'plantao1',chamada:'Plantão, 2h47 da madrugada',titulo:'A máquina parou. O técnico é você.',
+window.CASO={video:'o0apsBUTERE',capaV:'exp-1.jpg',pagina:'plantao.html',lab:'Jogo 1: mesa',chave:'plantao1',chamada:'Plantão, 2h47 da madrugada',titulo:'A máquina parou. O técnico é você.',
  fala:'“A mesa travou de novo no meio do giro! Vem rápido, a produção está parada!”',desafio:'A equipe de verdade levou <b>2 dias</b> para achar esse defeito. Em quanto tempo você acha?',
  denovo:'Travou de novo',real:[2880,'2 dias'],provoca:'A equipe real levou 2 dias.',metas:[100,240,720],prova:f=>f.has('saida')&&f.has('fonte'),
  outro:['plantao-2.html','A garra que não fechava'],guia:['https://mecatechexploralab.github.io/loja/panes.html','Ver o guia com 30 panes'],
