@@ -145,15 +145,15 @@ const PV='-270 -520 540 700';
 // ===== fases =====
 // padroes: g=pula (do chao) a=abaixa; letra = componente. numeros = batidas ate o proximo
 const F=[
- {n:'A bancada',m:'canoa',r:.94,v:285,amigo:0,novos:['resistor','capacitor'],c:['#BFE6FF','#A9DBFA','#E0A56A','#B97A42'],
+ {n:'A bancada',m:'canoa',r:.94,v:215,amigo:0,novos:['resistor','capacitor'],c:['#BFE6FF','#A9DBFA','#E0A56A','#B97A42'],
   p:'r6 r6 c6 r5 c5 r4 c6 r4 r4 c6 c4 r4 r5 c4 r4 c4 r4 c'},
- {n:'O circuito',m:'piseiro',r:1,v:315,amigo:1,novos:['led','fio'],c:['#D6F5DD','#C2ECCB','#2F9E5B','#1E7A42'],
+ {n:'O circuito',m:'piseiro',r:1,v:230,amigo:1,novos:['led','fio'],c:['#D6F5DD','#C2ECCB','#2F9E5B','#1E7A42'],
   p:'l6 f6 l5 f5 r4 l4 f5 c4 f4 l4 r4 f4 f4 l4 c4 f4 l4 f4 r4 l4 f'},
- {n:'A fábrica',m:'canoa',r:1.05,v:350,amigo:2,novos:['engrenagem','motor'],c:['#FFE3B8','#FFD699','#8A97A8','#5B6780'],
+ {n:'A fábrica',m:'canoa',r:1.05,v:245,amigo:2,novos:['engrenagem','motor'],c:['#FFE3B8','#FFD699','#8A97A8','#5B6780'],
   p:'e5 m5 e4 e4 m4 r4 m4 e3 e4 f4 m4 e4 l3 c4 m4 e4 f3 e4 m4 e3 r4 m4 e3 e4 m'},
- {n:'Noite da energia',m:'piseiro',r:1.1,v:385,amigo:3,novos:['rele','ima'],c:['#1B2A5C','#26376F','#4A3F8F','#332A6B'],
+ {n:'Noite da energia',m:'piseiro',r:1.1,v:262,amigo:3,novos:['rele','ima'],c:['#1B2A5C','#26376F','#4A3F8F','#332A6B'],
   p:'t5 i5 t4 i4 t3 e4 i4 f3 t4 l3 i4 t3 t4 m3 i4 e3 t4 i3 t4 r3 c3 i4 t3 f3 e4 i3 t3 l4 i3 t'},
- {n:'Dentro do computador',m:'canoa',r:1.16,v:420,amigo:4,novos:['transistor','chip'],c:['#3B1E78','#4A2A92','#7C3AED','#4C1D95'],
+ {n:'Dentro do computador',m:'canoa',r:1.16,v:280,amigo:4,novos:['transistor','chip'],c:['#3B1E78','#4A2A92','#7C3AED','#4C1D95'],
   p:'s4 h4 s3 i4 h3 f3 s4 e3 m3 h4 s3 s3 i4 h3 t3 f3 e4 m3 s3 h3 i4 l3 s3 f3 h4 e3 i3 s3 m4 h3 t3 f3 s4 h3 i3 s'}
 ];
 const LET={r:'resistor',c:'capacitor',l:'led',f:'fio',e:'engrenagem',m:'motor',t:'rele',i:'ima',s:'transistor',h:'chip'};
@@ -164,7 +164,7 @@ const $=i=>document.getElementById(i),cv=$('cv'),X=cv.getContext('2d');
 let W_=0,H_=0,dpr=1,esc=1,VW=0,VH=0,GY=0;
 let PX=104;const PE=.215,OBK=.82;let ALT=228,AR=1.02,GR=8*ALT/AR/AR,V0=GR*AR/2;
 // pulo por fase: mais longo e flutuante no comeco
-const pulo=n=>{AR=[1.02,.98,.93,.89,.85][n];ALT=[228,226,222,218,214][n];GR=8*ALT/AR/AR;V0=GR*AR/2};
+const pulo=n=>{AR=[1.25,1.2,1.15,1.1,1.05][n];ALT=[236,234,230,226,222][n];GR=8*ALT/AR/AR;V0=GR*AR/2};
 function mede(){const r=cv.getBoundingClientRect();W_=r.width;H_=r.height;dpr=Math.min(2.5,devicePixelRatio||1);cv.width=W_*dpr;cv.height=H_*dpr;const pe=H_>W_*1.1;esc=Math.min(W_/570,H_/(pe?440:530));VW=W_/esc;VH=H_/esc;GY=pe?VH*.66:VH*.71;PX=pe?104:Math.min(270,VW*.25);}
 const SP={};
 function ras(id,s,x0,y0,w,h,k){return new Promise(ok=>{const im=new Image(),pw=Math.ceil(w*k),ph=Math.ceil(h*k);im.onload=()=>{const c=document.createElement('canvas');c.width=pw;c.height=ph;c.getContext('2d').drawImage(im,0,0,pw,ph);SP[id]={c,x0,y0,w,h};ok()};im.onerror=()=>{console.error('sprite',id);ok()};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${pw}" height="${ph}" viewBox="${x0} ${y0} ${w} ${h}">${s}</svg>`)})}
@@ -218,14 +218,14 @@ const sfx={pula:()=>bipe(320,760,.2,'triangle',.25),baixa:()=>bipe(520,240,.16,'
 let J=null,tela='ini',ult=0,erros={};
 let SV={a:0,e:[0,0,0,0,0]};try{const s=JSON.parse(localStorage.getItem('pino')||'null');if(s&&s.e)SV=s}catch(e){}
 const salva=()=>{try{localStorage.setItem('pino',JSON.stringify(SV))}catch(e){}};
-function monta(n){pulo(n);const f=F[n],bt=.4/f.r,L=[],C_=[],vistos={};let b=8;const tk=f.p.split(' ');
+function monta(n){pulo(n);const f=F[n],bt=.4/f.r,L=[],C_=[],vistos={};let b=8;const tk=f.p.split(' ').slice(0,[11,12,14,15,17][n]);
  tk.forEach((k,i)=>{const id=LET[k[0]],o=OB[id];L.push({id,o,tb:b*bt,novo:!vistos[id]&&f.novos.includes(id)});vistos[id]=1;
   // raios: arco sobre os de pular, fila baixa sob os de abaixar
   if(i%2==0||n>2)for(const d of[-1,0,1])C_.push({tb:b*bt+d*.17,y:o.ar?34:ALT*(1-(d*.17/(AR/2))**2)+44});
-  const g=+k[1]||0;if(g>=5)for(const d of[-.35,.35])C_.push({tb:(b+g/2)*bt+d*.5,y:34});
+  const g=k[1]?Math.max([8,8,7,7,6][n],+k[1]+3):0;if(g)for(const d of[-.4,0,.4])C_.push({tb:(b+g/2)*bt+d*.5,y:34});
   b+=g});
  const vi=L[Math.floor(L.length*.55)],vj=L[Math.floor(L.length*.55)+1];
- const fim=(b+7)*bt;const vidas=Math.min(5,3+(erros[n]||0));
+ const fim=(b+7)*bt;const vidas=5;
  J={n,f,bt,L,C:C_,cor:{tb:(vi.tb+vj.tb)/2,y:44},fim,t:0,y:0,vy:0,chao:true,baixa:false,seg:false,tB:0,buf:-9,inv:0,vidas,max:vidas,raios:0,tot:C_.length,part:[],est:'corre',ta:0,dic:{}, tr:0,seq:0,ur:-9};}
 function inicia(n){liga();monta(n);tela='jogo';mostra(null);$('hud').hidden=false;$('ctl').hidden=false;hud();cart('Fase '+(n+1),F[n].n);
  const vai=()=>{if(!J||J.n!=n||J.mus)return;J.mus=1;toca(F[n].m,F[n].r);J.t0=AC?AC.currentTime:0;J.t=0;fala('f'+(n+1))};J.t=-9;if(AC&&AC.pronto)Promise.race([AC.pronto,new Promise(r=>setTimeout(r,2500))]).then(vai);else vai()}
@@ -233,16 +233,16 @@ let ctT;function cart(a,b){$('cart').innerHTML=`<b>${a}</b><span>${b}</span>`;$(
 function hud(){let s='';for(let i=0;i<J.max;i++)s+=`<svg viewBox="-28 -28 56 52" class="${i<J.vidas?'':'off'}">${cora()}</svg>`;$('vid').innerHTML=s;$('vid').setAttribute('aria-label',J.vidas+' vidas');$('nr').textContent=J.raios}
 const viv=()=>tela=='jogo'&&J&&J.est=='corre'&&J.t>=0;
 function pula(){if(!viv())return;J.buf=J.t}
-function baixa(on){if(!viv())return;if(on){if(!J.seg&&J.chao)sfx.baixa();J.seg=true;J.tB=J.t+.65}else J.seg=false}
+function baixa(on){if(!viv())return;if(on){if(!J.seg&&J.chao)sfx.baixa();J.seg=true;J.tB=J.t+1.15}else J.seg=false}
 function passo(dt){const j=J;if(j.t<0)return;
  if(j.est=='corre'&&AC&&AC.state=='running'&&mus){const d=(AC.currentTime-j.t0)-j.t;if(Math.abs(d)<.3)dt+=d*.04;else j.t0=AC.currentTime-j.t}
  j.t+=dt;const v=j.f.v;
  if(j.est=='corre'){
-  if(j.t-j.buf<.24&&j.chao){j.vy=V0;j.chao=false;j.buf=-9;j.tB=0;sfx.pula();po(6)}
+  if(j.t-j.buf<.35&&j.chao){j.vy=V0;j.chao=false;j.buf=-9;j.tB=0;sfx.pula();po(6)}
   if(!j.chao){const g=GR*(j.seg?2.6:1);j.vy-=g*dt;j.y+=j.vy*dt;if(j.y<=0){j.y=0;j.vy=0;j.chao=true;po(4);if(j.seg)j.tB=j.t+.35}}
   j.baixa=j.chao&&(j.seg||j.t<j.tB);
   const ph=j.baixa?80:132;
-  for(const o of j.L){o.x=(o.tb-j.t)*v*(o.o.roda?1.18:1);if(o.novo&&!o.av&&o.tb-j.t<2.1){o.av=1;fala(o.id)}
+  for(const o of j.L){o.x=(o.tb-j.t)*v*(o.o.roda?1.06:1);if(o.novo&&!o.av&&o.tb-j.t<2.1){o.av=1;fala(o.id)}
    if(j.t>j.inv&&!o.ok&&Math.abs(o.x)<(o.o.ar?o.o.w/2-4:o.o.w*OBK/2-2)){const h=o.o.ar?(j.y+ph>108):(j.y<o.o.h*OBK*.6);if(h){o.ok=1;bate()}}}
   for(const c of j.C){if(c.p)continue;const x=(c.tb-j.t)*v;if(x<34&&x>-34&&c.y>j.y-14&&c.y<j.y+ph+26){c.p=1;j.raios++;j.seq=j.t-j.ur<.7?Math.min(12,j.seq+1):0;j.ur=j.t;sfx.raio(j.seq);$('nr').textContent=j.raios;for(let i=0;i<5;i++)j.part.push({x:x+PX,y:c.y,vx:(i-2)*60,vy:120+i%2*90,a:0,c:'#FFD43B',r:6})}}
   const c=j.cor;if(!c.p){const x=(c.tb-j.t)*v;if(Math.abs(x)<36&&j.y<70){c.p=1;if(j.vidas<j.max){j.vidas++;hud()}sfx.vida();fala('eba')}}
@@ -251,7 +251,7 @@ function passo(dt){const j=J;if(j.t<0)return;
  $('pr').style.transform=`scaleX(${Math.max(0,Math.min(1,j.t/j.fim))})`;
  for(const p of j.part){p.a+=dt;p.x+=p.vx*dt-(p.q?0:v*dt*.6);p.vy-=(p.q?120:500)*dt;p.y+=p.vy*dt}j.part=j.part.filter(p=>p.a<(p.q?4:.7)&&p.y>-60)}
 function po(n){for(let i=0;i<n;i++)J.part.push({x:PX-10,y:4,vx:-30-i*25,vy:60+i*14,a:0,c:'#fff',r:7})}
-function bate(){const j=J;j.vidas--;j.inv=j.t+1.7;j.ai=j.t;hud();sfx.ai();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+function bate(){const j=J;j.vidas--;j.inv=j.t+2.4;j.ai=j.t;hud();sfx.ai();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
  if(j.vidas<=0){j.est='caiu';para();erros[j.n]=(erros[j.n]||0)+1;fala('quase');setTimeout(()=>J==j&&tela=='jogo'&&perdeu(),1100)}else fala('ai')}
 
 function desenha(tt){X.setTransform(dpr*esc,0,0,dpr*esc,0,0);const j=J,n=j?j.n:0,f=F[n],t=j?j.est=='corre'?Math.max(0,j.t):j.ta||Math.max(0,j.t):0,dx=t*f.v,[c1,c2,g1,g2]=f.c;
@@ -268,7 +268,7 @@ function desenha(tt){X.setTransform(dpr*esc,0,0,dpr*esc,0,0);const j=J,n=j?j.n:0
   else{const lar=(VW-PX-90)/4;TURMA.forEach((q,i)=>spr('am'+i,xf-60+i*Math.max(72,lar*.95),GY-[52,74,40,64][i]-Math.abs(S(tt*7.8+i))*16,[.36,.28,.4,.21][i]))}}
  for(const c of j.C){if(c.p)continue;const x=PX+(c.tb-tv)*f.v;if(x>-40&&x<VW+40)spr('raio',x,GY-c.y-S(tt*5+c.tb*3)*4,.95,S(tt*4)*.12)}
  if(!j.cor.p){const x=PX+(j.cor.tb-tv)*f.v;if(x>-40&&x<VW+40)spr('cora',x,GY-j.cor.y-S(tt*5)*5,1.1)}
- for(const o of j.L){const x=PX+(o.tb-tv)*f.v*(o.o.roda?1.18:1);if(x<-120||x>VW+120)continue;
+ for(const o of j.L){const x=PX+(o.tb-tv)*f.v*(o.o.roda?1.06:1);if(x<-120||x>VW+120)continue;
   if(o.o.ar){spr(o.id+fr,x+S(tt*3+o.tb)*3,GY-104,1);if(GY-104>880){X.strokeStyle=TX;X.beginPath();X.moveTo(x,0);X.lineTo(x,GY-980);X.stroke()}}
   else if(o.o.roda){X.save();X.translate(x,GY-37*OBK);X.rotate(-(PX-x)/-37);X.scale(OBK,OBK);const s=SP[o.id+'0'];X.drawImage(s.c,s.x0,s.y0+37,s.w,s.h);X.restore();spr(o.id+'F',x,GY,OBK)}
   else{const q=Math.pow(1-((tv/j.bt)%1),3)*.06;spr(o.id+fr,x,GY-2,OBK,0,1+q,1-q)}
