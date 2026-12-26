@@ -27,7 +27,7 @@ function cena(c,o){const k=kit(c),{rr,el,ln}=k,p=o.p||0,tx=(s,x,y,f,z,a)=>{c.fon
 const FT=2.2;
 function pose(t,ok){if(ok){const p=t<.4?0:t<1?io((t-.4)/.6):t<1.7?1:1-io(cl((t-1.7)/.6)),on=t>=.35&&t<1.65;return{p,v:on,q:on&&!K0.mao,mao:on&&K0.mao}}
  const j=t-FT;return{p:0,q:t>.4,al:j>0,sh:j>0&&j<.35?Math.sin(j*90)*8*(1-j/.35):0}}
-const K0=window.CASO={pagina:'plantao-5.html',lab:'Jogo 5: cilindro',chave:'plantao5',chamada:'Plantão, 1h35 da madrugada',titulo:'O CLP manda. O cilindro não vai.',mao:0,
+const K0=window.CASO={video:'LSNz6lFk2BA',capaV:'exp-5.jpg',pagina:'plantao-5.html',lab:'Jogo 5: cilindro',chave:'plantao5',chamada:'Plantão, 1h35 da madrugada',titulo:'O CLP manda. O cilindro não vai.',mao:0,
  fala:'“O CLP manda avançar, a luz da válvula acende, tem ar na linha. E o cilindro nem se mexe!”',desafio:'Tem comando, tem 24 V e tem ar. <b>O que está faltando para o cilindro avançar?</b>',
  denovo:'O cilindro continua parado',real:null,provoca:'Tinha 24 V, tinha ar, e o cilindro não avançava.',metas:[65,140,400],prova:f=>f.has('ohm')||f.has('viz'),
  outro:['plantao-4.html','O zero depois do fuso (difícil)'],guia:['https://mecatechexploralab.github.io/loja/pneumatica.html','Ver o guia de pneumática'],

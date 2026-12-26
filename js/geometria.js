@@ -11,7 +11,7 @@ document.body.innerHTML=`<section class="w" id="ini"><div class="top"><a href=".
  <div class="fala">“O fuso esférico do X condenou, vamos trocar. Só não me perde as posições das peças!”</div><p><b>1.</b> Anote onde a mesa está. <b>2.</b> Troque o fuso. <b>3.</b> Faça a tela mostrar o mesmo número de antes.</p><button class="bt v" id="vai" type="button">Encarar a CNC</button><nav class="redes" aria-label="MecaTech">${REDES}</nav></section>
 <main class="w" id="jogo" hidden><div class="top"><a href="../index.html"><img src="../imagens/logo.svg" alt="">Plantão</a><button id="som" type="button" aria-pressed="true">Som ligado</button></div>
  <div class="pl" id="pl"><div><small>Seu tempo</small><b id="hr">0 min</b></div><div><small id="rl">Anotado</small><b id="an">?</b></div></div>
- <canvas id="c1" width="1000" height="620" aria-hidden="true"></canvas><div id="pn" aria-live="polite"></div></main>
+ <canvas id="c1" width="1000" height="620" aria-hidden="true"></canvas><div id="pn" aria-live="polite"></div><button class="tv" id="tv" type="button" hidden style="margin-top:14px">Travou? Veja a explicação</button></main>
 <section class="w" id="fim" hidden></section><div class="fundo" id="fundo" hidden><div class="folha" id="folha" role="dialog" aria-modal="true" tabindex="-1"></div></div>`;
 const f3=v=>v.toFixed(3).replace('.',',').replace('-','−'),sg=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(3).replace('.',','),r3=v=>Math.round(v*1000)/1000,hrs=m=>m<60?m+' min':Math.floor(m/60)+'h'+String(m%60).padStart(2,'0'),cl=x=>Math.max(0,Math.min(1,x)),io=x=>x*x*(3-2*x);
 /* ---------- desenho: d = distância da peça até o zero do relógio (mm) ---------- */
@@ -34,6 +34,9 @@ function cena(c,o){const k=kit(c),{rr,el,ln}=k,d=Math.max(-9,Math.min(1.15,o.d))
  /* tela do comando */
  rr(40,26,470,196,18,D,11);rr(62,48,426,152,8,'#0B1F45',6);tx('Posição do eixo',84,86,'700 25px','#C9D6E8','left');tx('X',84,168,'900 62px','#fff','left');tx(o.tela===null?'...':f3(o.tela),466,168,'900 70px',o.bom?'#8CF0B4':Y,'right');
  if(o.aviso){rr(550,26,410,84,16,R,9);tx(o.aviso,755,79,'900 32px','#fff')}}
+/* vídeo com a explicação */
+const cardV=()=>'<div class="exv"><b>Assista à explicação</b><button type="button" class="exb" aria-label="Assistir ao vídeo com a explicação"><img src="../imagens/exp-4.jpg" alt="" width="768" height="432"><i aria-hidden="true"></i></button></div>';
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.exb');if(!b)return;evt('yt');const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/p0w998nXPRc?autoplay=1&rel=0&playsinline=1';f.title='Explicação do defeito';f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';b.replaceWith(f)});
 const c1=$('c1').getContext('2d'),c0=$('c0').getContext('2d');
 function capa(n){const t=n/1000%6,q=t<3?-4+4*io(t/3):t<5?0:-4*io(t-5);cena(c0,{d:q,tela:253.47+q,velho:1});if(!$('ini').hidden&&!calmo)requestAnimationFrame(capa)}
 capa(3500);
@@ -48,9 +51,9 @@ const gasta=m=>{min+=m;$('hr').textContent=hrs(min);$('pl').classList.add('sobe'
 function folha(h,p,bt,fn,leit){$('folha').innerHTML=`<h2>${h}</h2>${leit||''}<p>${p}</p><button class="bt" type="button">${bt||'Continuar'}</button>`;$('fundo').hidden=false;$('folha').scrollTop=0;$('folha').focus({preventScroll:true});$('folha').querySelector('.bt').onclick=()=>{$('fundo').hidden=true;fn&&fn()}}
 /* pergunta: [texto, certo?, título, explicação, minutos] */
 function pergunta(k,t,ops,fn){$('pn').innerHTML=passo(k,t)+ops.map((o,i)=>[Math.random(),`<button class="op" type="button" data-i="${i}"><span>${o[0]}</span></button>`]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]).join('');
- $('pn').querySelectorAll('.op').forEach(b=>b.onclick=()=>{const o=ops[+b.dataset.i];if(o[4])gasta(o[4]);if(o[1]===1){bip();folha(o[2],o[3],'Continuar',fn)}else{if(o[1]===0){erros++;ruim()}else bip();b.disabled=true;folha(o[2],o[3],'Voltar')}})}
+ $('pn').querySelectorAll('.op').forEach(b=>b.onclick=()=>{const o=ops[+b.dataset.i];if(o[4])gasta(o[4]);if(o[1]===1){bip();folha(o[2],o[3],'Continuar',fn)}else{if(o[1]===0){erros++;ruim();if(erros>1)$('tv').hidden=false}else bip();b.disabled=true;folha(o[2],o[3],'Voltar')}})}
 function comeca(){evt('começou');$('jogo').classList.remove('p4');const V=[253.42,252.31,253.23,252.52][Math.floor(Math.random()*4)],D=[.647,-.583,.724,-.836,.569][Math.floor(Math.random()*5)],c0=[5.25,6.4,7.115][Math.floor(Math.random()*3)];
- S0={V,D,c0,s:Math.random()<.5?1:-1,c:c0,x:250,tela:250};min=erros=aj=0;$('hr').textContent='0 min';$('an').textContent='?';$('ini').hidden=$('fim').hidden=true;$('jogo').hidden=false;window.__mtLab=LAB;scrollTo(0,0);cena(c1,{d:-4,tela:250,velho:1});passo1()}
+ S0={V,D,c0,s:Math.random()<.5?1:-1,c:c0,x:250,tela:250};min=erros=aj=0;$('tv').hidden=true;$('hr').textContent='0 min';$('an').textContent='?';$('ini').hidden=$('fim').hidden=true;$('jogo').hidden=false;window.__mtLab=LAB;scrollTo(0,0);cena(c1,{d:-4,tela:250,velho:1});passo1()}
 function passo1(){pergunta(1,'O fuso novo chegou. O que você faz antes de soltar o velho?',[
  ['Solto logo, a máquina está parada',0,'Segura essa chave!','Sem um valor anotado, depois não dá para saber onde era o zero. Você teria que refazer o zero de todas as peças.',20],
  ['Anoto o valor que está na tela agora',0,'Valor sem lugar não serve','O número só vale se você conseguir voltar <b>exatamente</b> no mesmo lugar depois. Falta um ponto fixo.',5],
@@ -97,7 +100,7 @@ function vence(){evt('terminou');[523,659,784,1047].forEach((f,i)=>setTimeout(()
  const t=`Troquei o fuso de uma CNC e recuperei o zero com ${aj} ajuste${aj>1?'s':''}, em ${hrs(min)}. Nível difícil. Duvido você fazer em menos:`;
  $('jogo').hidden=true;$('fim').hidden=false;$('fim').innerHTML=`<div class="top"><a href="../index.html"><img src="../imagens/logo.svg" alt="">Plantão MecaTech</a></div>
  <div class="sel"><h1>${s[0]}</h1><div class="t">${hrs(min)}</div><p>${aj} ajuste${aj>1?'s':''} no parâmetro e ${erros} erro${erros===1?'':'s'}. ${s[1]}</p></div>
- <a class="bt v" id="desa" ${fora} href="https://wa.me/?text=${encodeURIComponent(t+' '+LINK)}">Desafiar no WhatsApp</a><button class="bt c" id="dnv" type="button">Jogar de novo com outros valores</button>
+ ${cardV()}<a class="bt v" id="desa" ${fora} href="https://wa.me/?text=${encodeURIComponent(t+' '+LINK)}">Desafiar no WhatsApp</a><button class="bt c" id="dnv" type="button">Jogar de novo com outros valores</button>
  <a class="outro" href="plantao.html"><span><small>Próximo plantão</small><b>A mesa que travava</b></span><strong>Jogar</strong></a>
  <a class="bt c lab" href="../index.html">Conhecer o MecaTech LAB grátis</a>
  <h2>O que é geometria da máquina?</h2><p>É cada parte estar na posição certa em relação às outras. O programa manda o X ir para um número, e a peça só sai certa se esse número cair sempre no mesmo lugar. Aqui você cuidou da posição do zero de um eixo.</p>
@@ -112,6 +115,7 @@ function vence(){evt('terminou');[523,659,784,1047].forEach((f,i)=>setTimeout(()
  <nav class="redes" aria-label="MecaTech">${REDES}</nav>
  <p class="peq">${rec&&rec<min?'Seu melhor tempo: '+hrs(rec)+'. ':''}Tempos e valores são exemplos. Simulação educativa: na máquina real, siga o bloqueio e as normas da sua fábrica. Situação adaptada da fábrica.</p>`;scrollTo(0,0);
  $('dnv').onclick=comeca}
+$('tv').onclick=()=>{clique();folha('Ver a resposta?','O vídeo mostra o caminho todo, do ponto anotado até o zero voltar. Se quiser tentar mais um pouco, é só voltar.','Voltar para a máquina',()=>{$('folha').innerHTML=''});$('folha').querySelector('p').insertAdjacentHTML('afterend',cardV())};
 $('vai').onclick=()=>{clique();comeca()};
 window.__geo=()=>S0;window.__cenaGeo=cena;
 })();

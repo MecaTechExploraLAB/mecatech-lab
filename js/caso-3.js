@@ -39,7 +39,7 @@ function cena(c,o){const k=kit(c),{rr,el,ln}=k,z=o.z,y=o.y,x=o.x,tx=(s,a,b,p,f,a
  c.restore()}
 const T1=.8,T2=1.6,T3=2.9;
 function pose(t){const z=io(cl(t/T1)),y=io(cl((t-T1)/T1)),x=io(cl((t-T2)/1.2)),j=t-T3;return{z,y,x,lz:z>=1,ly:y>=1,al:j>0,sh:j>0&&j<.35?Math.sin(j*90)*8*(1-j/.35):0}}
-window.CASO={pagina:'plantao-3.html',lab:'Jogo 3: CNC',chave:'plantao3',chamada:'Plantão, 5h20 da madrugada',titulo:'A CNC não acha o zero do X.',
+window.CASO={video:'fMzSnv1LMgE',capaV:'exp-3.jpg',pagina:'plantao-3.html',lab:'Jogo 3: CNC',chave:'plantao3',chamada:'Plantão, 5h20 da madrugada',titulo:'A CNC não acha o zero do X.',
  fala:'“Mando referenciar: acende o Z, acende o Y. O X anda, chega no lugar e a luz dele não acende!”',desafio:'Sem o zero dos três eixos, a máquina não usina. O eixo se mexe normalmente. <b>O que está faltando?</b>',
  denovo:'O X continua sem zero',real:null,provoca:'O eixo X da CNC andava, mas a máquina nunca achava o zero.',metas:[90,190,480],prova:f=>f.has('contato')||f.has('ponte'),
  outro:['plantao-5.html','O cilindro que não avançava'],guia:['https://mecatechexploralab.github.io/loja/sensores.html','Ver o guia de sensores'],

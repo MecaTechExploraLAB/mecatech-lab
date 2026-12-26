@@ -34,7 +34,7 @@ function pose(t,ok){const n=ok?4:2,i=Math.floor(t/CIC),q=(t%CIC)/CIC;
  if(ok)return{u:0,g:0,ok:1,pr:1};
  const f=t-n*CIC,u=io(cl(f/.3)),g=cl((f-.32)/.12),j=f-.95;return{u,g,sen:g>=1,ent:0,al:j>0,falha:j>0,sh:j>0&&j<.35?Math.sin(j*90)*9*(1-j/.35):0}}
 const TF=2*CIC+.95;
-window.CASO={pagina:'plantao-2.html',lab:'Jogo 2: garra',chave:'plantao2',chamada:'Plantão, 4h12 da madrugada',titulo:'O robô parou com a peça na garra.',
+window.CASO={video:'bpsgv9H9qOM',capaV:'exp-2.jpg',pagina:'plantao-2.html',lab:'Jogo 2: garra',chave:'plantao2',chamada:'Plantão, 4h12 da madrugada',titulo:'O robô parou com a peça na garra.',
  fala:'“Deu alarme na IHM: falha ao fechar a garra do robô. Mas eu estou vendo a garra fechada!”',desafio:'A equipe de verdade <b>trocou o sensor</b> e a falha continuou. Um defeito desses pode deixar o robô <b>horas parado</b>. Você acha sem trocar peça à toa?',
  denovo:'A falha voltou',real:null,provoca:'A equipe real trocou o sensor e a falha continuou.',metas:[60,150,420],prova:f=>f.has('balanca')||f.has('prov'),
  outro:['plantao-3.html','A CNC que não achava o zero'],guia:['https://mecatechexploralab.github.io/loja/sensores.html','Ver o guia de sensores'],
