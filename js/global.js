@@ -25,7 +25,7 @@
     return e;
   }
   function logo(size) {
-    var img = el('img', { alt: 'Logo MecaTech LAB', width: size, height: size });
+    var img = el('img', { alt: '', width: size, height: size });
     img.onerror = function () { img.onerror = null; img.src = ROOT + 'imagens/logo.svg'; };
     img.src = ROOT + 'imagens/logo.png'; /* se logo.png não existir, usa logo.svg */
     return img;
@@ -35,9 +35,9 @@
   /* cabeçalho */
   var header = el('header', { 'class': 'mt-header' });
   var bar = el('div', { 'class': 'mt-bar' });
-  var brand = el('a', { 'class': 'mt-brand', href: ROOT + 'index.html', 'aria-label': 'MecaTech LAB, página inicial' });
+  var brand = el('a', { 'class': 'mt-brand', href: ROOT + 'index.html', 'aria-label': 'MecaTechExplora, página inicial' });
   brand.appendChild(logo(42));
-  brand.appendChild(el('span', {}, 'MecaTech <b>LAB</b>'));
+  brand.appendChild(el('span', {}, 'MecaTech<b>Explora</b>'));
   var burger = el('button', { 'class': 'mt-burger', type: 'button', 'aria-label': 'Abrir menu', 'aria-expanded': 'false', 'aria-controls': 'mtNav' }, '<span></span>');
   var nav = el('nav', { 'class': 'mt-nav', id: 'mtNav', 'aria-label': 'Navegação principal' });
   PAGES.forEach(function (p) {
@@ -46,7 +46,8 @@
     nav.appendChild(a);
   });
   nav.appendChild(ext(el('a', { 'class': 'mt-ext', href: HOTMART }, 'Loja ↗')));
-  var yt = ext(el('a', { 'class': 'mt-yt', href: YOUTUBE, 'aria-label': 'Canal MecaTechExplora no YouTube (abre em nova aba)' }, '<span aria-hidden="true">▶</span><span class="mt-yt-t">YouTube</span>'));
+  var REDES = [[YOUTUBE, 'YouTube', '<rect x="2" y="5" width="20" height="14" rx="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9v6l5-3z" fill="currentColor"/>'], ['https://www.instagram.com/mecatechexplora', 'Instagram', '<rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16.8" cy="7.2" r="1.3" fill="currentColor"/>'], ['https://www.tiktok.com/@mecatechexplora', 'TikTok', '<path d="M14 4v11a4 4 0 1 1-4-4M14 4c.4 3 2.5 4.700 5 4.800" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>']];
+  var yt = el('div', { 'class': 'mt-rt' }, REDES.map(function (r) { return '<a class="' + r[1].toLowerCase() + '" href="' + r[0] + '" target="_blank" rel="noopener noreferrer" aria-label="MecaTechExplora no ' + r[1] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + r[2] + '</svg></a>'; }).join(''));
   var left = el('div', { 'class': 'mt-left' });
   left.appendChild(brand); left.appendChild(yt);
   /* menu do celular: um cartao por assunto. [endereco, nome, desenho, pagina] */
@@ -69,7 +70,7 @@
       ['professores.html', 'Escolas e empresas', '<path d="M2 9l10-5 10 5-10 5zM6 11.500V17q6 4 12 0v-5.500"/>', 'professores']]]];
   var pn = el('nav', { 'class': 'mt-pn', id: 'mtPn', 'aria-label': 'Menu' }, MENU.map(function (g, i) {
     return '<section class="g' + i + '" style="--c:' + g[1] + '"><h2>' + g[0] + '</h2><div>' + g[2].map(function (l) { var f = /^https/.test(l[0]); return '<a href="' + (f ? l[0] : ROOT + l[0]) + '"' + (f ? ' target="_blank" rel="noopener noreferrer"' : '') + (l[3] && l[3] === current ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true">' + l[2].replace(/(\d)\.500/g, '$1.5') + '</svg>' + l[1] + '</a>'; }).join('') + '</div></section>'; }).join(''));
-  document.head.appendChild(el('style', {}, '.mt-pn{display:none}@media(max-width:1060px){.mt-nav{display:none!important}.mt-pn.open{display:grid;gap:10px;position:absolute;left:0;right:0;top:100%;background:#DCE5F0;border-bottom:2px solid #0B1F45;padding:12px 12px 16px;max-height:calc(100svh - 70px);overflow-y:auto;box-shadow:0 18px 30px #0b1f4540}.mt-pn section{background:#fff;border:1px solid #B9C7D8;border-radius:14px;padding:10px 10px 12px}.mt-pn h2{margin:0 2px 8px;font-size:15px;line-height:1.2;color:var(--c)}.mt-pn section>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mt-pn .g2>div{grid-template-columns:repeat(2,minmax(0,1fr))}.mt-pn a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:70px;padding:8px 4px;border:1px solid #C3D0E0;border-radius:11px;background:#F4F8FC;color:#0B1F45;text-decoration:none;text-align:center;font-weight:700;font-size:14.5px;line-height:1.15}.mt-pn .g2 a{flex-direction:row;justify-content:flex-start;text-align:left;gap:9px;min-height:52px;padding:6px 10px}.mt-pn svg{width:26px;height:26px;flex:none;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mt-pn a:active{background:#DCEBFA}.mt-pn a[aria-current]{border:2px solid var(--c);background:#E6F1FB}.mt-pn a:focus-visible{outline:3px solid #1E9BFF;outline-offset:2px}}@media(max-width:350px){.mt-pn a{font-size:13px}}'));
+  document.head.appendChild(el('style', {}, '.mt-brand b{display:inline}.mt-rt{display:flex;gap:7px}.mt-rt a{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid #B9C7D8;background:#F4F8FC;color:#0B1F45}.mt-rt a.youtube{background:#D92D23;border-color:#D92D23;color:#fff}.mt-rt a:hover{background:#DCEBFA}.mt-rt a.youtube:hover{background:#B8231A}.mt-rt svg{width:20px;height:20px}@media(max-width:520px){.mt-left{flex:1;justify-content:space-between}.mt-brand{gap:8px;font-size:17px;line-height:1.02}.mt-brand b{display:block}.mt-rt a{width:40px;height:40px}}@media(max-width:350px){.mt-bar{padding-left:10px;padding-right:10px;gap:8px}.mt-brand{font-size:15px;gap:6px}.mt-brand img{width:36px;height:36px}.mt-rt{gap:5px}.mt-rt a{width:35px;height:35px}}.mt-pn{display:none}@media(max-width:1060px){.mt-nav{display:none!important}.mt-pn.open{display:grid;gap:10px;position:absolute;left:0;right:0;top:100%;background:#DCE5F0;border-bottom:2px solid #0B1F45;padding:12px 12px 16px;max-height:calc(100svh - 70px);overflow-y:auto;box-shadow:0 18px 30px #0b1f4540}.mt-pn section{background:#fff;border:1px solid #B9C7D8;border-radius:14px;padding:10px 10px 12px}.mt-pn h2{margin:0 2px 8px;font-size:15px;line-height:1.2;color:var(--c)}.mt-pn section>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mt-pn .g2>div{grid-template-columns:repeat(2,minmax(0,1fr))}.mt-pn a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:70px;padding:8px 4px;border:1px solid #C3D0E0;border-radius:11px;background:#F4F8FC;color:#0B1F45;text-decoration:none;text-align:center;font-weight:700;font-size:14.5px;line-height:1.15}.mt-pn .g2 a{flex-direction:row;justify-content:flex-start;text-align:left;gap:9px;min-height:52px;padding:6px 10px}.mt-pn svg{width:26px;height:26px;flex:none;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mt-pn a:active{background:#DCEBFA}.mt-pn a[aria-current]{border:2px solid var(--c);background:#E6F1FB}.mt-pn a:focus-visible{outline:3px solid #1E9BFF;outline-offset:2px}}@media(max-width:350px){.mt-pn a{font-size:13px}}'));
   burger.setAttribute('aria-controls', 'mtPn');
   bar.appendChild(left); bar.appendChild(burger); bar.appendChild(nav); header.appendChild(pn);
   header.appendChild(bar);
@@ -119,7 +120,7 @@ var css = el('style', {}, '.mt-ft,.mt-dir{max-width:1180px;margin:0 auto;padding
     ['professores.html', 'Escolas e empresas', '#5DB4FF', '<path d="M2 9l10-5 10 5-10 5zM6 11.5V17q6 4 12 0v-5.5"/>'],
     ['privacidade.html', 'Privacidade', '#C9D6E8', '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>']];
   var lk = ATALHOS.map(function (l) { var f = /^https/.test(l[0]); return '<a href="' + (f ? l[0] : ROOT + l[0]) + '"' + (f ? ' target="_blank" rel="noopener noreferrer"' : '') + ' style="--c:' + l[2] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + l[3] + '</svg>' + l[1] + '</a>'; }).join('');
-  var rd = [[YOUTUBE, 'YouTube', '<rect x="2" y="5" width="20" height="14" rx="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9v6l5-3z" fill="currentColor"/>'], ['https://www.instagram.com/mecatechexplora', 'Instagram', '<rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16.8" cy="7.2" r="1.3" fill="currentColor"/>'], ['https://www.tiktok.com/@mecatechexplora', 'TikTok', '<path d="M14 4v11a4 4 0 1 1-4-4M14 4c.4 3 2.5 4.700 5 4.800" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>']].map(function (l) { return '<a href="' + l[0] + '" target="_blank" rel="noopener noreferrer" aria-label="' + l[1] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + l[2] + '</svg></a>'; }).join('');
+  var rd = REDES.map(function (l) { return '<a href="' + l[0] + '" target="_blank" rel="noopener noreferrer" aria-label="' + l[1] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + l[2] + '</svg></a>'; }).join('');
   footer.innerHTML = '<div class="mt-ft"><div class="ln"><b>MecaTechExplora</b><div class="mt-rd">' + rd + '</div></div><nav aria-label="Rodapé">' + lk + '</nav></div>' +
     '<div class="mt-dir"><p>No ar desde 2025. © 2025-' + new Date().getFullYear() + ' MecaTechExplora. Todos os direitos reservados.</p></div>';
   document.body.appendChild(footer);
