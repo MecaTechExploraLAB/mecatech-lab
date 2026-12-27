@@ -1,0 +1,15 @@
+MECATECH PLAY: Missão Manutenção
+
+Abra index.html em qualquer navegador. Não precisa instalar nada nem de servidor.
+Para publicar no GitHub Pages, suba esta pasta inteira como "play".
+
+index.html   página
+style.css    visual
+arte.js      desenhos (Pino, máquinas, salas da fábrica, medalhas)
+missions.js  missões: história, dicas, explicação e a lógica de cada uma
+musica.js    trilha original, sem arquivo de áudio
+game.js      telas, XP, níveis, conquistas, som e progresso salvo
+assets/      logo e fontes livres (licença OFL)
+
+Trocar o Pino por uma imagem oficial: preencha PLAY.imagensPino no começo do arte.js.
+Criar missão nova: copie um item da lista no fim do missions.js e escreva a função montar.
