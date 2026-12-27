@@ -1,170 +1,74 @@
-/* MecaTech LAB: Comandos elétricos.
-   Estante de componentes + página de cada componente, com duas abas: Aula (lousa passo a passo) e Bancada (experimentos e desafios).
-   Cada módulo se registra com CMD.reg({...}) e fornece:
-   id, nome, titulo, sub, cenas[], CH[], cert, explica, aula:{passos:[{t,d,cena,acoes[]}]}, sig(), draw(cena), acoes(cena), status(cena),
-   act(a), reset(), enter(cena) e, se quiser, bind(stage, refresh), swallow(), vb(cena).
-   O desenho só é refeito em eventos (nunca em laço): isso mantém os toques confiáveis no celular. */
+/* MecaTech LAB: Comandos eletricos na casca nova. Este arquivo tem a estante, as pecas de desenho e a ponte com a bancada (bancada.js).
+   Cada componente vem de comandos-pecas.js: CMD.reg({ id, nome, ds, ic, novo(), des(s), vivo(s,dt), tick(s,dt), act:{}, passos:[], livre:{}, fim:{} }) */
 (function () {
   'use strict';
-  var $ = function (id) { return document.getElementById(id); }, F = function (s) { return MTA.fmt(s); };
-  /* ---------- peças de desenho (SVG) compartilhadas ---------- */
-  function el(t, a, x) { return '<' + t + ' ' + Object.keys(a || {}).map(function (k) { return k + '="' + a[k] + '"'; }).join(' ') + '>' + (x || '') + '</' + t + '>'; }
-  function T(x, y, s, c, a, an) { return el('text', { x: x, y: y, fill: c || '#0B1F45', 'font-size': Math.round((a || 16) * 1.3), 'font-family': 'Inter,system-ui,sans-serif', 'text-anchor': an || 'middle' }, s); }
-  function T2(x, y, s, c, a, an) { return el('text', { x: x, y: y, fill: c || '#0B1F45', 'font-size': Math.max(18, Math.round((a || 16) * 1.6)), 'font-family': 'Inter,system-ui,sans-serif', 'text-anchor': an || 'middle' }, s); }
-  function fio(d, on) { return el('path', { d: d, stroke: on ? '#D07A00' : '#465672', 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }) + (on ? el('path', { d: d, stroke: '#fff7cc', 'stroke-width': 3, fill: 'none', 'class': 'corrente', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }) : ''); }
-  var S = {
-    el: el, T: T, T2: T2, fio: fio,
-    grp: function (cap, h) { return '<div class="grp"><span class="cap">' + cap + '</span><div class="row">' + h + '</div></div>'; },
-    f1: function (v) { return (v < 0 ? '−' : '+') + Math.abs(v).toFixed(1).replace('.', ',') + ' V'; },
-    n1: function (v) { return v.toFixed(1).replace('.', ','); },
-    gsym: function (x, y, cor) { return '<g stroke="' + cor + '" stroke-width="3" fill="none" stroke-linecap="round"><path d="M' + x + ' ' + y + 'v18"/><path d="M' + (x - 18) + ' ' + (y + 18) + 'h36"/><path d="M' + (x - 11) + ' ' + (y + 26) + 'h22"/><path d="M' + (x - 5) + ' ' + (y + 34) + 'h10"/></g>'; },
-    led: function (x, y, on) { var c = on ? '#D07A00' : '#7A8AA3'; return (on ? el('circle', { cx: x, cy: y + 40, r: 46, fill: '#D07A00', opacity: .22 }) : '') + '<g stroke="' + c + '" stroke-width="3" fill="' + (on ? '#D07A00' : 'none') + '" stroke-linejoin="round"><path d="M' + (x - 22) + ' ' + (y + 14) + 'h44l-22 38z"/><path d="M' + (x - 22) + ' ' + (y + 56) + 'h44" fill="none"/></g>'; },
-    resistor: function (x, y) { return '<path d="M' + x + ' ' + y + 'h14l8-14 14 28 14-28 14 28 14-28 14 28 8-14h14" stroke="#465672" stroke-width="3" fill="none" stroke-linejoin="round"/>'; },
-    bateria: function (x, y) { return el('rect', { x: x - 34, y: y, width: 68, height: 150, rx: 8, fill: '#DCE6F2', stroke: '#0B1F45', 'stroke-width': 2 }) + T(x, y + 60, '9 V', '#0B1F45', 22) + T(x, y + 88, 'PILHA', '#56657F', 12) + T(x + 22, y + 22, '+', '#D92D23', 22) + T(x + 22, y + 138, '−', '#0068C9', 26); }
+  var INK = '#0B1F45', L = [], BY = {}, FT = 'font-family="Chakra,Arial,sans-serif" font-weight="700"';
+  var D = {
+    INK: INK,
+    t: function (x, y, s, sz, f, a) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + (a || 'middle') + '" font-size="' + (sz || 15) + '" fill="' + (f || INK) + '" ' + FT + '>' + s + '</text>'; },
+    r: function (x, y, w, h, rx, f, sw, ex) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + rx + '" fill="' + f + '"' + (sw === 0 ? '' : ' stroke="' + INK + '" stroke-width="' + (sw || 2.5) + '"') + (ex || '') + '/>'; },
+    c: function (x, y, r, f, sw, ex) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"' + (sw === 0 ? '' : ' stroke="' + INK + '" stroke-width="' + (sw || 2.5) + '"') + (ex || '') + '/>'; },
+    /* fio com contorno; aceso = corrente andando */
+    fio: function (d, cor, on) { return '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="' + d + '" fill="none" stroke="' + cor + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' + (on ? '<path class="cor" d="' + d + '" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3 15" stroke-linecap="round" opacity=".9"/>' : ''); },
+    b: function (x, y, lab, dx, dy, cor) { return D.r(x - 16, y - 16, 32, 32, 6, '#5B6878', 1.5) + '<circle cx="' + x + '" cy="' + y + '" r="12" fill="url(#gMetal)" stroke="#20262b" stroke-width="1.8"/><path d="M' + (x - 7) + ' ' + (y + 3) + 'l14 -6" stroke="#39424C" stroke-width="3" stroke-linecap="round"/>' + (lab ? D.t(x + (dx || 0), y + (dy === undefined ? -22 : dy), lab, 14, cor) : ''); },
+    lamp: function (x, y, r, cor, on, lab, dy) { return (on ? '<circle cx="' + x + '" cy="' + y + '" r="' + r * 1.75 + '" fill="' + cor + '" opacity=".3"/>' : '') + D.c(x, y, r, '#C9D3DF') + D.c(x, y, r * .76, on ? cor : '#5B6878') + '<ellipse cx="' + (x - r * .25) + '" cy="' + (y - r * .3) + '" rx="' + r * .22 + '" ry="' + r * .14 + '" fill="#fff" opacity=".6"/>' + (lab ? D.t(x, y + (dy || r + 20), lab, 15) : ''); },
+    /* contato na vertical: dois fixos e a ponte movel */
+    cont: function (x, y1, y2, fech, viva, cor) { var a = y1 + (y2 - y1) * .3, b = y1 + (y2 - y1) * .7, c = viva ? (cor || '#FF8A1F') : '#8593A6', p = 'stroke-linecap="round" fill="none"'; return '<path d="M' + x + ' ' + y1 + 'V' + a + 'M' + x + ' ' + b + 'V' + y2 + '" stroke="' + INK + '" stroke-width="9" ' + p + '/><path d="M' + x + ' ' + y1 + 'V' + a + '" stroke="' + (viva || cor ? cor || '#FF8A1F' : c) + '" stroke-width="5" ' + p + '/><path d="M' + x + ' ' + b + 'V' + y2 + '" stroke="' + (fech ? c : '#8593A6') + '" stroke-width="5" ' + p + '/><path d="M' + (x + (fech ? 0 : 13)) + ' ' + (a - 3) + 'V' + (b + 3) + '" stroke="' + INK + '" stroke-width="12" ' + p + '/><path d="M' + (x + (fech ? 0 : 13)) + ' ' + (a - 3) + 'V' + (b + 3) + '" stroke="' + (fech ? c : '#DCE4EC') + '" stroke-width="7" ' + p + '/>'; },
+    motor: function (x, y, R, cor) {
+      var s = '<path d="M' + (x - R * .85) + ' ' + (y + R * .7) + 'L' + (x - R) + ' ' + (y + R * 1.2) + 'H' + (x + R) + 'L' + (x + R * .85) + ' ' + (y + R * .7) + 'Z" fill="#3D5273" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"/>' + D.r(x - R * 1.12, y + R * 1.16, R * 2.24, 9, 3, '#2C3E5C') + D.r(x - 24, y - R - 14, 48, 22, 5, '#4E6489');
+      s += '<circle cx="' + x + '" cy="' + y + '" r="' + (R + 3) + '" fill="none" stroke="' + INK + '" stroke-width="7" stroke-dasharray="4 ' + ((2 * Math.PI * (R + 3)) / 28 - 4).toFixed(2) + '"/>' + D.c(x, y, R, cor || '#4E6489') + D.c(x, y, R * .83, '#13233F', 0) + '<g id="fan" data-x="' + x + '" data-y="' + y + '" transform="translate(' + x + ',' + y + ') rotate(' + ang + ')">';
+      for (var i = 0; i < 7; i++) s += '<path d="M0 0Q' + R * .34 + ' ' + -R * .28 + ' ' + R * .76 + ' ' + -R * .12 + 'Q' + R * .6 + ' ' + R * .2 + ' 0 0Z" fill="' + (i ? '#8FB4DE' : '#FF8A1F') + '" stroke="' + INK + '" stroke-width="1.3" transform="rotate(' + (i * 360 / 7).toFixed(1) + ')"/>';
+      s += '<circle r="' + R * .17 + '" fill="#D9E2EC" stroke="' + INK + '" stroke-width="2"/></g>'; [.4, .63].forEach(function (k) { s += '<circle cx="' + x + '" cy="' + y + '" r="' + R * k + '" fill="none" stroke="' + INK + '" stroke-width="2" opacity=".75"/>'; });
+      return s;
+    },
+    pilha: function (x, y) { return D.r(x, y, 104, 170, 10, 'url(#gBat)') + D.r(x, y, 104, 48, 10, '#3a4753') + D.t(x + 52, y + 112, '9V', 36, '#f9c823') + D.t(x + 52, y + 142, 'Alcalina', 12, '#9fb0bd'); },
+    /* tecla: botao de painel que aperta no desenho */
+    tecla: function (x, y, r, cor, ap, a, lab) { return '<g data-h="' + a + '" role="button" tabindex="0" aria-label="' + lab + '" style="cursor:pointer;touch-action:none">' + D.c(x, y, r + 7, '#C9D3DF') + D.c(x, y, ap ? r - 4 : r, cor) + '<ellipse cx="' + (x - r * .25) + '" cy="' + (y - r * .35) + '" rx="' + r * .3 + '" ry="' + r * .16 + '" fill="#fff" opacity=".45"/></g>'; },
+    /* mostrador digital */
+    vis: function (x, y, w, h, tit, id, v) { return D.r(x, y, w, h, 10, '#10231A') + D.t(x + w / 2, y + 18, tit, 13, '#8CF0B4') + '<text id="' + id + '" x="' + (x + w / 2) + '" y="' + (y + h - 13) + '" text-anchor="middle" font-size="24" fill="#8CF0B4" ' + FT + '>' + v + '</text>'; },
+    aro: function (x, y, r) { return BC.dica ? '<circle class="aro" cx="' + x + '" cy="' + y + '" r="' + r + '" fill="none" stroke="#FF8A1F" stroke-width="5" pointer-events="none"/>' : ''; }
   };
-  /* ---------- catálogo (estante) ---------- */
-  var IC = {
-    gnd: '<path d="M24 8v14M10 22h28M16 30h16M21 38h6"/>',
-    disjuntor: '<rect x="12" y="6" width="24" height="36" rx="4"/><rect x="19" y="22" width="10" height="12" rx="2"/><path d="M24 6V2M24 42v4"/>',
-    fusivel: '<rect x="8" y="17" width="32" height="14" rx="3"/><path d="M2 24h6M40 24h6M14 24h20"/>',
-    termico: '<rect x="8" y="8" width="32" height="32" rx="4"/><path d="M14 30q5-14 10 0t10 0"/><path d="M16 8V3M32 8V3"/>',
-    botoeira: '<rect x="12" y="26" width="24" height="14" rx="3"/><rect x="16" y="14" width="16" height="12" rx="6"/><path d="M24 14V8"/>',
-    seletora: '<circle cx="24" cy="26" r="14"/><path d="M24 26l7-9"/><path d="M8 8l4 4M40 8l-4 4M24 4v5"/>',
-    emergencia: '<circle cx="24" cy="20" r="13"/><rect x="14" y="34" width="20" height="8" rx="2"/><path d="M18 14l12 12M30 14L18 26"/>',
-    contatora: '<rect x="6" y="6" width="36" height="36" rx="4"/><rect x="26" y="14" width="10" height="20" rx="2"/><path d="M13 12v8M13 28v8M13 20l5 8"/>',
-    rele: '<rect x="8" y="12" width="32" height="24" rx="4"/><rect x="13" y="18" width="9" height="12" rx="1"/><path d="M28 18v12M28 24l6-5"/>',
-    temporizador: '<circle cx="24" cy="26" r="15"/><path d="M24 26V16M24 26l7 4M20 6h8"/>',
-    sinaleiro: '<circle cx="24" cy="24" r="14"/><path d="M14 14l20 20M34 14L14 34"/>'
-  };
-  var CAT = [
-    { g: 'Base', i: [['gnd', 'GND', 'O que fecha toda linha: retorno e referência.']] },
-    { g: 'Proteção', i: [['disjuntor', 'Disjuntor', 'Protege a fiação contra sobrecarga e curto.'], ['fusivel', 'Fusível', 'O elo que queima para proteger o circuito.'], ['termico', 'Relé térmico', 'Protege o motor contra sobrecarga.']] },
-    { g: 'Comando', i: [['botoeira', 'Botoeira', 'Liga e desliga: contatos NA e NF.'], ['seletora', 'Seletora e fim de curso', 'Escolhe o modo e avisa o limite do movimento.'], ['emergencia', 'Botão de emergência', 'Para tudo na hora.']] },
-    { g: 'Acionamento', i: [['contatora', 'Contatora', 'Chave comandada por bobina.'], ['rele', 'Relé de interface', 'Liga cargas pequenas e isola o comando.'], ['temporizador', 'Relé temporizador', 'Liga ou desliga depois de um tempo.']] },
-    { g: 'Sinalização', i: [['sinaleiro', 'Sinaleiro', 'Mostra o estado da máquina.']] }
-  ];
-  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
-  function estanteHTML() {
-    var h = '';
-    CAT.forEach(function (g) {
-      h += '<h2 class="gt">' + g.g + '</h2><div class="grade">';
-      g.i.forEach(function (x) {
-        var m = BY[x[0]], ic = '<span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' + (IC[x[0]] || '') + '</svg></span>';
-        var tx = '<span class="nm">' + esc(x[1]) + '</span><span class="ds">' + esc(x[2]) + '</span>';
-        if (m) h += '<a class="comp" href="#' + x[0] + '">' + ic + tx + '<span class="bd on">' + (tudoFeito(m) ? 'Concluído ✓' : 'Disponível') + '</span></a>';
-        else h += '<div class="comp soon" aria-disabled="true">' + ic + tx + '<span class="bd">Em breve</span></div>';
-      });
-      h += '</div>';
+  var ang = 0, s = null, P = null, ant = '', mudo = false, ac = null, pronto = false, solta = {}, svg;
+  function clique(f) { if (mudo) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = 'square'; o.frequency.value = f || 170; g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.0001, t + .06); o.connect(g); g.connect(ac.destination); o.start(); o.stop(t + .07); } catch (e) {} }
+  function pinta() { if (!pronto) return; var h = P.des(s, D); if (h !== ant) { ant = h; document.getElementById('sc').innerHTML = h; } if (P.vivo) P.vivo(s); BC.olha(s, true); }
+  function A(a, v) { if (P.act[a]) { P.act[a](s, v); clique(v === false ? 130 : 0); } pinta(); }
+  /* botao de segurar: garante um tempinho apertado para dar para ver */
+  function H(a, v) { clearTimeout(solta[a]); if (v) A(a, true); else solta[a] = setTimeout(function () { A(a, false); }, 650); }
+  function lista(f) { return function () { return (f ? f(s) : []).filter(Boolean).map(function (b) { var q = b[2] || {}; return [b[0], q.seg ? function (v) { H(b[1], v); } : function () { A(b[1], q.v); }, q]; }); }; }
+  var perg = false, errou = 0;
+  function pergunta(q) {
+    if (!q.perg || (q.quando && !q.quando(s))) return null;
+    if (!perg) { perg = true; setTimeout(function () { BC.botoes(q.perg.map(function (o) { return [o[0], function () { if (o[1]) BC.certo(); else { errou = Date.now() + 5000; pinta(); setTimeout(pinta, 5100); } }]; })); }, 0); }
+    return errou > Date.now() ? [q.err, 'surpreso', 'ruim'] : q.titulo ? [q.titulo, 'normal'] : null;
+  }
+  function feitos() { try { return JSON.parse(localStorage.getItem('mt_cmd') || '{}'); } catch (e) { return {}; } }
+  function abre(p) {
+    P = p; svg = document.getElementById('stage'); svg.setAttribute('viewBox', p.vb || '0 0 456 440'); svg.setAttribute('aria-label', 'Bancada: ' + p.nome); s = p.novo();
+    document.title = p.nome + ' | Comandos elétricos | MecaTech LAB';
+    var volta = location.pathname, prox = L[(L.indexOf(p) + 1) % L.length], ult = L.indexOf(p) === L.length - 1;
+    BC.monta({
+      nome: p.nome, volta: ['Peças', volta],
+      passos: p.passos.map(function (q, i) { return { fala: q.fala, dica: q.dica, ok: q.ok, humor: q.humor, mostra: i === 0, botoes: lista(q.b), pronto: function () { return q.pronto(s); }, diz: function () { return pergunta(q) || (q.diz && q.diz(s)); }, arma: function () { errou = 0; perg = false; for (var k in solta) clearTimeout(solta[k]); s = p.novo(); q.arma && q.arma(s); ant = ''; pinta(); } }; }),
+      muda: function () { pronto = true; ant = ''; pinta(); }, som: function (m) { mudo = m; },
+      livre: function () { s = p.novo(); s.livre = 1; p.livre.arma && p.livre.arma(s); ant = ''; pinta(); }, livreFala: p.livre.fala, livreBotoes: lista(p.livre.b), livreDiz: function () { return p.livre.diz && p.livre.diz(s); },
+      fim: { fala: p.fim.fala, titulo: 'O que levar daqui', itens: p.fim.itens, cert: { titulo: 'Comandos Elétricos: ' + p.nome, texto: p.fim.cert }, prox: ult ? { nome: 'Motor trifásico', url: 'laboratorios/motor.html' } : { nome: prox.nome, url: 'laboratorios/comandos.html#' + prox.id } }
     });
-    h += '<div class="comp livre soon" aria-disabled="true"><span class="nm">Bancada livre</span><span class="ds">Escolha vários componentes, ligue os fios e monte o circuito completo: partida direta, selo, intertravamento.</span><span class="bd">Em breve</span></div>';
-    return h;
+    var fimEl = document.querySelector('.bc-fim'); new MutationObserver(function () { if (!fimEl.hidden) { try { var f = feitos(); f[p.id] = 1; localStorage.setItem('mt_cmd', JSON.stringify(f)); } catch (e) {} } }).observe(fimEl, { attributes: true });
+    svg.addEventListener('click', function (e) { var g = e.target.closest('[data-a]'); if (g) A(g.dataset.a, g.dataset.v); });
+    svg.addEventListener('pointerdown', function (e) { var g = e.target.closest('[data-h]'); if (!g) return; e.preventDefault(); var a = g.dataset.h; H(a, true); function f() { H(a, false); ['pointerup', 'pointercancel'].forEach(function (t) { window.removeEventListener(t, f); }); } ['pointerup', 'pointercancel'].forEach(function (t) { window.addEventListener(t, f); }); });
+    svg.addEventListener('keydown', function (e) { if (e.key !== 'Enter' && e.key !== ' ') return; var g = e.target.closest('[data-a],[data-h]'); if (!g) return; e.preventDefault(); if (g.dataset.a) A(g.dataset.a, g.dataset.v); else { H(g.dataset.h, true); H(g.dataset.h, false); } });
+    var last = performance.now(), v = 0;
+    (function q(t) { var dt = Math.min(.05, Math.max(0, (t - last) / 1000)); last = t; if (P.tick && P.tick(s, dt)) pinta(); else if (P.vivo) P.vivo(s); var al = P.gira ? P.gira(s) : 0; v += (al - v) * Math.min(1, dt * 2.5); if (Math.abs(v) > .01) { ang = (ang + v * 700 * dt) % 360; var f = document.getElementById('fan'); if (f) f.setAttribute('transform', 'translate(' + f.dataset.x + ',' + f.dataset.y + ') rotate(' + ang.toFixed(1) + ')'); } requestAnimationFrame(q); })(last);
   }
-  /* ---------- módulos ---------- */
-  var MODS = [], BY = {}, M = null, sig = '', chSig = '', coachTxt = '', started = false, ai = 0;
-  function refreshFor(m) { return function () { if (M === m) atualizar(); }; }
-  function setT(e, v) { if (e.textContent !== v) e.textContent = v; }
-  function coach() { }
-  function tudoFeito(m) { return m._p.done.every(Boolean); }
-  function draw() {
-    var s = M.id + '|' + M.cena + '|' + M.sig();
-    if (s === sig) return; sig = s;
-    var vb = M.vb ? M.vb(M.cena) : '0 0 800 440', sg = $('stage'); if (sg.getAttribute('viewBox') !== vb) sg.setAttribute('viewBox', vb);
-    sg.innerHTML = M.draw(M.cena);
-    $('acoes').innerHTML = M.acoes(M.cena);
-    document.querySelectorAll('#cenas button').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.cena === M.cena)); });
-    if (M.after) M.after();
+  function estante() {
+    var c = document.querySelector('.bc-corpo'), f = feitos(), sv = function (p) { return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
+    var bar = document.createElement('header'); bar.className = 'bc-bar'; bar.innerHTML = '<a class="bt vol" href="../index.html#laboratorios" aria-label="Voltar ao LAB">' + sv('<path d="M14 5l-7 7 7 7"/>') + 'LAB</a><div class="nm"><h1>Comandos elétricos</h1></div><span style="width:46px"></span>'; document.body.insertBefore(bar, document.body.firstChild);
+    c.innerHTML = '<div class="bc-fala"><div class="cara">' + PINO.tecnico('feliz') + '</div><p>Escolha uma peça. Eu mostro <b>como funciona</b> e <b>que defeito ela dá</b>. Começando? Siga a ordem.</p></div><nav class="pecas" aria-label="Peças">' + L.map(function (p, i) { return '<a href="#' + p.id + '"><svg viewBox="0 0 48 48" aria-hidden="true">' + p.ic + '</svg><span><b>' + (i + 1) + '. ' + p.nome + '</b><small>' + p.ds + '</small></span>' + (f[p.id] ? '<i aria-label="Concluído">✓</i>' : '') + '</a>'; }).join('') + '</nav>';
+    c.after(BC.rodape());
   }
-  function atualizar() { if (!M) return; draw(); if (M._modo === 'aula') return; setT($('status'), M.status(M.cena)); challenge(); }
-  function chips() {
-    var p = M._p, sg = M.id + '|' + p.free + '|' + p.ch + '|' + p.done.join(''); if (sg === chSig) return; chSig = sg;
-    var b = $('cChips'); b.innerHTML = ''; b.style.display = p.free ? 'none' : '';
-    M.CH.forEach(function (x, i) {
-      var e = document.createElement('button'); e.type = 'button'; e.className = 'btn' + (p.done[i] ? ' ok' : ''); e.textContent = i + 1;
-      e.setAttribute('aria-label', 'Desafio ' + (i + 1)); if (i === p.ch) e.setAttribute('aria-current', 'true');
-      e.onclick = function () { pick(i); }; b.appendChild(e);
-    });
-  }
-  function challenge() {
-    var p = M._p, c = M.CH[p.ch], n = M.CH.length;
-    if (!p.free && !p.done[p.ch] && c.ok()) p.done[p.ch] = 1;
-    setT($('cBadge'), p.free ? 'Modo livre' : 'Desafio ' + (p.ch + 1) + '/' + n + (p.done[p.ch] ? ' ✓' : ''));
-    var cn = 'badge' + (p.free || p.done[p.ch] ? ' ok' : ''); if ($('cBadge').className !== cn) $('cBadge').className = cn;
-    setT($('cText'), p.free ? M.livre : c.t + ' ' + c.d);
-    $('cNext').style.display = p.free ? 'none' : ''; $('cHint').style.display = p.free ? 'none' : '';
-    $('cFree').setAttribute('aria-pressed', String(p.free)); $('cDes').setAttribute('aria-pressed', String(!p.free));
-    setT($('hint'), c.h); chips();
-    if (!p.free && p.done[p.ch] && !p.ann[p.ch]) { p.ann[p.ch] = 1; coach(F('Muito bem, {n}! Desafio ' + (p.ch + 1) + ' concluído.')); }
-    var todos = tudoFeito(M); $('cCert').style.display = todos ? '' : 'none';
-    if (todos && !p.cert && !p.free) { p.cert = true; (function (mm) { setTimeout(function () { cert(mm); }, 600); })(M); }
-  }
-  function cert(m) { m = m || M; MTA.certificado({ titulo: m.cert.titulo, texto: m.cert.texto }); }
-  function irCena(n) { M.cena = n; if (M.enter) M.enter(n); atualizar(); }
-  function pick(i) { var p = M._p; p.ch = i; $('hint').style.display = 'none'; M.cena = M.CH[i].cena; if (M.enter) M.enter(M.cena); coach(F('{n}, próxima etapa: ' + M.CH[i].t)); atualizar(); }
-  /* ---------- aula (lousa) ---------- */
-  function aplica(p) { if (p.cena && p.cena !== M.cena) { M.cena = p.cena; if (M.enter) M.enter(p.cena); } (p.acoes || []).forEach(function (a) { M.act(a); }); }
-  function lousa() {
-    var P = M.aula.passos, p = P[ai], last = ai === P.length - 1, d = '';
-    for (var k = 0; k < P.length; k++) d += '<i' + (k === ai ? ' class="on"' : k < ai ? ' class="ok"' : '') + '></i>';
-    $('lousa').innerHTML = '<div class="lh"><span>' + esc(M.nome) + '</span><span class="pts" aria-label="Passo ' + (ai + 1) + ' de ' + P.length + '">' + d + '</span></div><h2 class="lt">' + esc(p.t) + '</h2><p class="lf">' + p.d + '</p>';
-    $('aulaPrev').disabled = ai === 0; $('aulaNext').style.display = last ? 'none' : ''; $('aulaFim').style.display = last ? '' : 'none';
-  }
-  function aulaIr(i, inc) {
-    var P = M.aula.passos; i = Math.max(0, Math.min(P.length - 1, i));
-    if (!inc) { M.reset(); M.cena = 1; if (M.enter) M.enter(1); for (var k = 0; k <= i; k++) aplica(P[k]); } else aplica(P[i]);
-    ai = i; sig = ''; lousa(); atualizar();
-  }
-  function setModo(modo) {
-    M._modo = modo; $('vComp').className = modo; sig = ''; chSig = '';
-    document.querySelectorAll('#abas button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.modo === modo)); });
-    M.reset(); M.cena = 1; if (M.enter) M.enter(1);
-    var cs = $('cenas'); cs.innerHTML = '';
-    M.cenas.forEach(function (nm, i) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm'; b.setAttribute('data-cena', i + 1); b.setAttribute('aria-pressed', String(i === 0)); b.textContent = nm; cs.appendChild(b); });
-    $('hint').style.display = 'none';
-    if (modo === 'aula') { aulaIr(0, false); }
-    else { coach(F(M.coach || '{n}, siga os desafios abaixo ou use o modo livre.')); atualizar(); }
-  }
-  /* ---------- telas ---------- */
-  function mostrarEstante() {
-    M = null; window.__mtLab = undefined;
-    $('vComp').hidden = true; $('vEstante').hidden = false; $('estante').innerHTML = estanteHTML();
-    document.title = 'Comandos elétricos: disjuntor, GND e contatora | MecaTech LAB';
-  }
-  function abrir(id) {
-    M = BY[id]; $('vEstante').hidden = true; $('vComp').hidden = false;
-    $('mTitulo').textContent = M.h1 || M.nome;
-    document.title = M.titulo + ' | Comandos elétricos | MecaTech LAB';
-    $('explT').textContent = M.explicaT || ('Entenda: ' + M.nome); $('explB').innerHTML = M.explica;
-    window.__mtLab = 'Comandos: ' + M.nome;
-    setModo('aula'); window.scrollTo(0, 0);
-  }
-  function route() { var id = location.hash.slice(1); if (BY[id]) abrir(id); else mostrarEstante(); }
   window.CMD = {
-    s: S, get cur() { return M; },
-    reg: function (m) { m.cena = m.cena || 1; m._p = { ch: 0, free: false, done: m.CH.map(function () { return 0; }), ann: m.CH.map(function () { return 0; }), cert: false }; MODS.push(m); BY[m.id] = m; },
-    start: function () {
-      if (started) return; started = true;
-      var stage = $('stage');
-      MODS.forEach(function (m) { if (m.bind) m.bind(stage, refreshFor(m)); });
-      $('abas').addEventListener('click', function (e) { var b = e.target.closest('button[data-modo]'); if (b && M && M._modo !== b.dataset.modo) setModo(b.dataset.modo); });
-      $('aulaPrev').onclick = function () { aulaIr(ai - 1, false); };
-      $('aulaNext').onclick = function () { aulaIr(ai + 1, true); };
-      $('aulaFim').onclick = function () { setModo('bancada'); window.scrollTo(0, 0); };
-      $('cenas').onclick = function (e) { var b = e.target.closest('button'); if (b && M) irCena(+b.dataset.cena); };
-      $('rst').onclick = function () { M.reset(); sig = ''; atualizar(); coach(F('{n}, laboratório reiniciado.')); };
-      $('cHint').onclick = function () { var h = $('hint'); h.style.display = h.style.display === 'block' ? 'none' : 'block'; };
-      $('cNext').onclick = function () { pick((M._p.ch + 1) % M.CH.length); };
-      var modo = function (v) { var p = M._p; if (p.free === v) return; p.free = v; $('hint').style.display = 'none'; atualizar(); coach(v ? F('{n}, modo livre ativado. Experimente à vontade.') : F('{n}, de volta aos desafios.')); };
-      $('cFree').onclick = function () { modo(true); }; $('cDes').onclick = function () { modo(false); }; $('cCert').onclick = function () { cert(); };
-      document.addEventListener('click', function (e) {
-        if (!M || M._modo !== 'bancada') return;
-        var t = e.target.closest && e.target.closest('[data-act]');
-        if (!t || !(stage.contains(t) || $('acoes').contains(t))) return;
-        if (M.swallow && M.swallow()) return;
-        M.act(t.getAttribute('data-act')); atualizar();
-      });
-      stage.addEventListener('keydown', function (e) { if (!M || M._modo !== 'bancada') return; if (e.key !== 'Enter' && e.key !== ' ') return; var t = e.target.closest('[data-act]'); if (t) { e.preventDefault(); M.act(t.getAttribute('data-act')); atualizar(); } });
-      window.addEventListener('hashchange', route);
-      route();
-    }
+    reg: function (p) { L.push(p); BY[p.id] = p; },
+    start: function () { var id = location.hash.slice(1); window.addEventListener('hashchange', function () { location.reload(); }); if (BY[id]) abre(BY[id]); else estante(); },
+    get s() { return s; }
   };
 })();

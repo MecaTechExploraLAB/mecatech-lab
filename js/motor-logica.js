@@ -65,7 +65,7 @@
     u.lista.forEach(function (U) {
       if (U.length < 2) return; var g = {};
       U.forEach(function (n) { (g[rid[n]] = g[rid[n]] || []).push(n); });
-      var ks = Object.keys(g); if (ks.length > 1) sobram.push('Estão juntos sem deveriam: ' + ks.map(function (k) { return '(' + lista(g[k]) + ')'; }).join(' com ') + '.');
+      var ks = Object.keys(g); if (ks.length > 1) sobram.push('Estão juntos e não deveriam: ' + ks.map(function (k) { return '(' + lista(g[k]) + ')'; }).join(' com ') + '.');
     });
     return { dist: melhor.dist, perm: melhor.perm, faltam: faltam, sobram: sobram };
   }

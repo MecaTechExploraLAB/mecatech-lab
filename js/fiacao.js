@@ -7,7 +7,7 @@
   function el(t, a, p) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
   function Fiacao(svg, opt) {
     var me = this; me.svg = svg; me.layer = opt.layer; me.onChange = opt.onChange || function () {};
-    me.terms = []; me.pos = {}; me.wires = []; me.sel = null; me.drag = null; me.bloqueado = false; me.max = opt.max || 40; me.raio = opt.raio || 26;
+    me.terms = []; me.pos = {}; me.wires = []; me.sel = null; me.drag = null; me.bloqueado = false; me.max = opt.max || 40; me.raio = opt.raio || 26; me.caminho = opt.caminho; me.cor = opt.cor; me.fino = opt.fino || 5;
     me.gf = el('g', {}, me.layer); me.rb = el('line', { stroke: '#1E9BFF', 'stroke-width': 4, 'stroke-dasharray': '6 5', 'stroke-linecap': 'round', opacity: 0 }, me.layer);
     me.gr = el('g', {}, me.layer); me.rings = {}; me.marcas = {};
     svg.style.touchAction = 'pan-y';
@@ -60,9 +60,9 @@
     var me = this; me.gf.textContent = '';
     me.wires.forEach(function (w, i) {
       var a = me.pos[w[0]], b = me.pos[w[1]]; if (!a || !b) return;
-      var k = 36 + 0.22 * Math.hypot(a.x - b.x, a.y - b.y) + (i % 4) * 9, d = 'M' + a.x + ' ' + a.y + 'C' + a.x + ' ' + (a.y + k) + ' ' + b.x + ' ' + (b.y + k) + ' ' + b.x + ' ' + b.y;
-      el('path', { d: d, fill: 'none', stroke: '#0B1F45', 'stroke-width': 9, 'stroke-linecap': 'round' }, me.gf);
-      el('path', { d: d, fill: 'none', stroke: CORES[i % CORES.length], 'stroke-width': 5, 'stroke-linecap': 'round' }, me.gf);
+      var k = 36 + 0.22 * Math.hypot(a.x - b.x, a.y - b.y) + (i % 4) * 9, d = me.caminho ? me.caminho(a, b, i, w) : 'M' + a.x + ' ' + a.y + 'C' + a.x + ' ' + (a.y + k) + ' ' + b.x + ' ' + (b.y + k) + ' ' + b.x + ' ' + b.y;
+      el('path', { d: d, fill: 'none', stroke: '#0B1F45', 'stroke-width': me.fino + 4, 'stroke-linecap': 'round' }, me.gf);
+      el('path', { d: d, fill: 'none', stroke: me.cor ? me.cor(w, i) : CORES[i % CORES.length], 'stroke-width': me.fino, 'stroke-linecap': 'round' }, me.gf);
       el('path', { d: d, fill: 'none', stroke: 'transparent', 'stroke-width': 20, 'stroke-linecap': 'round', 'data-w': i, style: 'cursor:pointer' }, me.gf);
     });
     me.terms.forEach(function (t) {
