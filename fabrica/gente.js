@@ -6,6 +6,8 @@ function col(x,y,z,w,h,d,v){W.cols.push({a:x-w/2,b:x+w/2,c:y-h/2,d:y+h/2,e:z-d/2
 W.col=col;
 /* logo da marca: uma imagem só, usada em tudo */
 var lgm=null;W.logo=function(t){if(!lgm){var c=document.createElement('canvas');c.width=c.height=512;var g=c.getContext('2d');if(W.logoImg)g.drawImage(W.logoImg,0,0,512,512);var x=new T.CanvasTexture(c);x.anisotropy=8;lgm=new T.MeshBasicMaterial({map:x,transparent:true})}return new T.Mesh(new T.PlaneGeometry(t,t),lgm)};
+/* assinatura: logo + MecaTech, fundo transparente (cl=1: letra branca) */
+var mrm={};W.marca=function(w,cl){cl=cl?1:0;if(!mrm[cl]){var c=document.createElement('canvas');c.width=1024;c.height=256;var g=c.getContext('2d');if(W.logoImg)g.drawImage(W.logoImg,8,18,220,220);g.font='700 164px Chakra,Barlow,sans-serif';g.textBaseline='middle';g.fillStyle=cl?'#fff':'#0B1F45';g.fillText('Meca',258,136);g.fillStyle=cl?'#FFC83D':'#0068C9';g.fillText('Tech',258+g.measureText('Meca').width,136);var x=new T.CanvasTexture(c);x.anisotropy=8;mrm[cl]=new T.MeshBasicMaterial({map:x,transparent:true})}return new T.Mesh(new T.PlaneGeometry(w,w/4),mrm[cl])};
 /* bandeira com o logo dos dois lados */
 W.bandeira=function(cor){var g=new T.Group(),p=new T.Group();g.add(M.novo().add('c',[.08,.11,5.4,10],NV,0,2.7,0).add('s',[.2],AM,0,5.5,0).add('b',[1.7,.09,.09],NV,.8,5.1,0).fim());p.add(M.novo().add('b',[1.45,2.3,.06],cor,0,-1.2,0).fim());[1,-1].forEach(function(s){var l=W.logo(1.14);l.position.set(0,-1.1,s*.075);if(s<0)l.rotation.y=Math.PI;p.add(l)});p.position.set(.86,5.05,0);g.add(p);g.userData.pano=p;return g};
 W.pino=function(){

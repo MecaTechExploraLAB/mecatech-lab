@@ -12,7 +12,7 @@ function robo(cena,x,z){var G=new T.Group();G.position.set(x,0,z);cena.add(G);G.
  H.add(M.novo().add('c',[.13,.13,.3],CZ,0,-.24,0).add('b',[1.2,.16,.34],NV,0,-.46,0).fim());var d=[-1,1].map(function(s){var g=M.novo().add('b',[.12,.44,.26],CZ,0,-.2,0).add('b',[.06,.12,.28],PR,-s*.06,-.36,0,{e:.01}).fim();g.position.set(s*.52,-.54,0);H.add(g);return g});
  var R={f:PI/2,r:1.4,h:2.5,g:0};R.pose=function(){G.rotation.y=R.f;var h=R.h+.94-1.65,q=Math.min(a+b-.02,Math.hypot(R.r,h)),t1=Math.atan2(h,R.r)+Math.acos((a*a+q*q-b*b)/(2*a*q)),t2=Math.atan2(h-a*Math.sin(t1),R.r-a*Math.cos(t1));A.rotation.z=t1;B.rotation.z=t2-t1;H.rotation.z=-t2;var o=R.g?.455:.62;d[0].position.x=-o;d[1].position.x=o};return R}
 W.monta2=function(k){var c=k.c,cx=k.cx,poe=k.poe,cena=k.cena,placa=k.placa,i;
- k.piso(10.6,6.2,0xDDEBFF,X,-5.8,.046);poe(placa('CÉLULA 2',' centro + robô','#E8730C',7,1,0,1),X,5.9,-12.35);
+ k.piso(10.6,6.2,0xDDEBFF,X,-5.8,.046);poe(placa('CÉLULA 2',' centro + robô','#E8730C',7,1),X,5.9,-12.35);
  k.esteira(SA-.5,37);k.caixa(X+9.9,ZE+2.5,VM,'REFUGO','#C6281C');
  /* medição da saída */
  cx(1.1,.2,1.7,NV,X+8.4,2.3,ZE);[-.75,.75].forEach(function(z){c.add('b',[.2,1.2,.16],NV,X+8.4,1.7,ZE+z)});c.add('c',[.2,.26,.4],PR,X+8.4,2.05,ZE);var lm=poe(new T.Mesh(new T.SphereGeometry(.18,14,10),k.luz(CE)),X+8.4,2.55,ZE);
@@ -51,7 +51,7 @@ W.monta2=function(k){var c=k.c,cx=k.cx,poe=k.poe,cena=k.cena,placa=k.placa,i;
  /* ---- painel ---- */
  var PX=X+3.5,PZ=-2.05;cx(1.9,2.5,.45,BR,PX,1.35,PZ);c.add('b',[1.6,.95,.05],PR,PX,2.0,PZ+.24,{e:.015});var tc=document.createElement('canvas');tc.width=512;tc.height=300;var g=tc.getContext('2d'),tt=new T.CanvasTexture(tc);poe(new T.Mesh(new T.PlaneGeometry(1.52,.89),new T.MeshBasicMaterial({map:tt})),PX,2.0,PZ+.272);
  var bP=poe(M.novo().add('c',[.13,.13,.1,20],AM,0,0,0,{x:PI/2}).fim(),PX-.6,1.2,PZ+.28),bG=poe(M.novo().add('c',[.13,.13,.1,20],VD,0,0,0,{x:PI/2}).fim(),PX-.18,1.2,PZ+.28);
- c.add('c',[.27,.27,.05,24],AM,PX+.5,1.12,PZ+.25,{x:PI/2}).add('b',[.2,.2,.08],CZ,PX+.5,.7,PZ+.28).add('c',[.045,.045,.1,12],PR,PX+.5,.72,PZ+.3,{x:PI/2,e:0});var ck=poe(M.novo().add('b',[.12,.46,.12],VM,0,0,0).fim(),PX+.5,1.12,PZ+.34);k.rot('PARAR',PX-.6,.98,PZ+.24);k.rot('PARTIR',PX-.18,.98,PZ+.24);k.rot('GERAL',PX+.5,1.5,PZ+.24);var c1=k.cad();poe(c1,PX+.5,.7,PZ+.4);
+ c.add('c',[.27,.27,.05,24],AM,PX+.5,1.12,PZ+.25,{x:PI/2}).add('b',[.2,.2,.08],CZ,PX+.5,.7,PZ+.28).add('c',[.045,.045,.1,12],PR,PX+.5,.72,PZ+.3,{x:PI/2,e:0});var ck=poe(M.novo().add('b',[.12,.46,.12],VM,0,0,0).fim(),PX+.5,1.12,PZ+.34);poe(W.marca(.92),PX-.34,.62,PZ+.236);k.rot('PARAR',PX-.6,.98,PZ+.24);k.rot('PARTIR',PX-.18,.98,PZ+.24);k.rot('GERAL',PX+.5,1.5,PZ+.24);var c1=k.cad();poe(c1,PX+.5,.7,PZ+.4);
  /* Nina, da célula 2 */
  W.gente.nina=W.pessoa(AZ,AM);W.gente.nina.position.set(X-1.9,.05,1.2);cena.add(W.gente.nina);k.col(X-1.9,.9,1.2,.6,1.8,.5,false);
  /* ---- pontos do dedo e câmeras ---- */
