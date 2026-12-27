@@ -31,3 +31,5 @@ body:not([data-f=fluidos]) #bG,.foco[data-f=ilha] #cin,.foco[data-f=fluidos] #ci
 .foco #mc{left:0;right:0;bottom:calc(98px + var(--b))}
 .foco[data-f=cafe] #mc{bottom:calc(24px + var(--b))}
 @media (orientation:landscape) and (max-height:480px){#mc{bottom:calc(14px + var(--b))}.foco #mc{left:auto;right:calc(16px + var(--d));bottom:calc(16px + var(--b))}}
+/* pano só no óleo do chão; sopro é com a pistola */
+body:not([data-f=fluidos]) #cin [data-t=pano]{display:none}

@@ -6,7 +6,7 @@ function liga(c){if(ac||!c)return;ac=c;geral=ac.createGain();geral.gain.value=0;
  ru=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);var d=ru.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  ['1','2'].forEach(function(n){cam('servo'+n,[['sawtooth',95,.10],['triangle',380,.16]],0,900);cam('esteira'+n,[['triangle',58,.2]],['bandpass',260,1.2,.35],700)});
  cam('torno',[['sawtooth',118,.12],['square',236,.04]],['bandpass',2300,1.4,.5],3200);cam('broca',[['sawtooth',210,.10],['square',630,.03]],['bandpass',3400,3,.45],4200);
- cam('agua',[],['bandpass',1500,.6,.5],5200);cam('motor',[['sawtooth',46,.3],['square',92,.08]],0,420);cam('ar',[],['highpass',4200,.7,.5],12000);cam('galpao',[['sine',50,.22],['sine',100.6,.08]],['lowpass',320,.5,.35],500);
+ cam('agua',[],['bandpass',1500,.6,.5],5200);cam('motor',[['sawtooth',46,.3],['square',92,.08]],0,420);cam('ar',[],['highpass',4200,.7,.5],12000);cam('pist',[],['highpass',2600,.6,.6],11000);cam('galpao',[['sine',50,.22],['sine',100.6,.08]],['lowpass',320,.5,.35],500);
  /* sirene: dois tons que sobem e descem */
  var s=cam('sirene',[['square',700,.13],['triangle',1050,.12]],0,2600),l=ac.createOscillator(),g=ac.createGain(),g2=ac.createGain();l.type='triangle';l.frequency.value=.85;g.gain.value=190;g2.gain.value=285;l.connect(g);l.connect(g2);g.connect(s.o[0].frequency);g2.connect(s.o[1].frequency);l.start()}
 /* camada contínua: osciladores + ruído filtrado -> passa-baixa -> volume -> lado */
@@ -34,7 +34,7 @@ function quadro(dt,on,pos,cam3,A,B,perto2,E){if(!ac)return;qd+=dt;if(qd<.045)ret
  vol('galpao',.3);vol('servo1',Math.min(1,A.giro*.5)*.8,0,-6,5.5,0,.75+Math.min(1.2,A.giro*.45));vol('servo2',Math.min(1,B.giro*.5)*.8,24,-6,5.5,0,.75+Math.min(1.2,B.giro*.45));
  vol('esteira1',l1?.5:0,Math.max(-14,Math.min(10,pos.x)),-6,4.5);vol('esteira2',l2?.5:0,Math.max(12,Math.min(35,pos.x)),-6,4.5);
  vol('torno',A.usina?.62:0,0,-8.5,6,0,A.usina?1+.12*Math.sin(ac.currentTime*2.2):1);vol('broca',B.usina?.25+.5*B.usina:0,24,-8.5,6,0,1.15-.3*(B.usina||0));
- vol('ar',A.vaza>=0&&A.bar>.6?.38*Math.min(1,A.bar/4):0,-7.6,-2,5);
+ vol('pist',A.sopro?.5:0);vol('ar',A.vaza>=0&&A.bar>.6?.38*Math.min(1,A.bar/4):0,-7.6,-2,5);
  vol('agua',E&&E.agua?.5*E.agua:0,39.7,-5,5);vol('motor',E&&E.saiu?.9:0,60,-6,12,.25,1.5);
  var a=[[A,0],[B,24],[E||{},39.7]].filter(function(q){return q[0].cor===0}).sort(function(x,y){return Math.abs(pos.x-x[1])-Math.abs(pos.x-y[1])}),sx=a.length?a[0][1]:0;vol('sirene',a.length?(perto2?.6:1.5):0,sx,-9,10,.4)}
 return{liga:liga,toca:toca,quadro:quadro,cala:function(){if(geral){geral.gain.cancelScheduledValues(0);geral.gain.value=0}},saida:function(){return med},camadas:L}})();

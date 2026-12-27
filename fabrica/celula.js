@@ -114,7 +114,7 @@ W.monta=function(cena){
  W.camGarra=function(){var g=pf.getWorldPosition(new T.Vector3());return{cam:[g.x+1.7,g.y+.35,g.z+1.7],ve:[g.x-.05,g.y-.05,g.z]}};
  W.gira=function(n,a,i){(n==='pfgarra'?pf:n==='pfguia'?pg:n==='junta'?jn[i]:vl).rotation[n==='junta'?'x':'z']+=a};
  /* ---- célula 2 usa as mesmas peças de montar ---- */
- var kit={cena:cena,c:c,cx:cx,poe:poe,piso:piso,esteira:esteira,caixa:caixa,cerca:cerca,cad:cad,rot:rot,placa:placa,luz:luz,col:col};W.monta2(kit);W.monta3(kit);cena.add(c.fim());
+ var kit={cena:cena,c:c,cx:cx,poe:poe,piso:piso,esteira:esteira,caixa:caixa,cerca:cerca,cad:cad,rot:rot,placa:placa,luz:luz,col:col};W.monta2(kit);W.monta3(kit);W.montaAr(kit);cena.add(c.fim());
  /* ---- sequência do robô ---- */
  var ALT=1.02,wp={casa:{f:PI/2,r:1.4,h:2.5},ent:{f:PI,r:3.2,h:YE},saida:{f:0,r:3.2,h:YE},torno:{f:PI/2,r:2.55,h:1.24}},naMao=null,noTorno=null,Q=[],mv=null,abre=1,corte=0;
  function vai(w,alto,t){return{t:t||.75,de:null,p:{f:wp[w].f,r:wp[w].r,h:wp[w].h+(alto?ALT:0)}}}
