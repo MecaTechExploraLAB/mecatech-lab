@@ -53,7 +53,7 @@
   /* menu do celular: um cartao por assunto. [endereco, nome, desenho, pagina] */
   var MENU = [
     ['O que você quer fazer?', '#0B1F45', [
-      ['lab.html', 'LAB', '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8"/>', 'lab', '--b:#0D3A82;--t:#8CCBFF'],
+      ['lab.html', 'LAB', '<rect x="2.500" y="4" width="19" height="13" rx="2.500"/><path d="M5.500 11h3l2-4 3 7 2-3h3M8 21h8M12 17v4"/>', 'lab', '--b:#0D3A82;--t:#8CCBFF'],
       ['plantao.html', 'PLANTÃO', '<path d="M6 17v-5a6 6 0 0 1 12 0v5M4 20h16M12 3V1.500M4.500 6L3 5M19.500 6L21 5"/>', 'pl', '--b:#121A2E;--t:#FFC53D'],
       ['aulas.html', 'AULAS', '<rect x="2.500" y="6" width="19" height="13" rx="3"/><path d="M10 10v5l4.500-2.500zM8 2.500l4 3.500 4-3.500"/>', 'au', '--b:#FF7A70;--t:#0B1F45'],
       ['play.html', 'PLAY', '<rect x="2.500" y="7" width="19" height="11" rx="5"/><path d="M8 10.500v4M6 12.500h4M15.500 11.500h.1M18 13.500h.1"/>', 'py', '--b:#8FD3FF;--t:#0B1F45'],
@@ -115,7 +115,7 @@ var css = el('style', {}, '.mt-ft,.mt-dir{max-width:1180px;margin:0 auto;padding
   document.head.appendChild(css);
   var footer = el('footer', { 'class': 'mt-footer' });
   var ATALHOS = [
-    ['lab.html', 'Laboratórios', '#5DB4FF', '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8"/>'],
+    ['lab.html', 'Laboratórios', '#5DB4FF', '<rect x="2.5" y="4" width="19" height="13" rx="2.5"/><path d="M5.5 11h3l2-4 3 7 2-3h3M8 21h8M12 17v4"/>'],
     ['plantao.html', 'Plantão', '#FFD23F', '<path d="M6 17v-5a6 6 0 0 1 12 0v5M4 20h16M12 3V1.5M4.5 6L3 5M19.5 6L21 5"/>'],
     ['aulas.html', 'Aulas', '#FF9A92', '<rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M10 10v5l4.5-2.5zM8 2.5l4 3.5 4-3.5"/>'],
     ['play.html', 'PLAY', '#FF9B40', '<rect x="2.5" y="7" width="19" height="11" rx="5"/><path d="M8 10.5v4M6 12.5h4M15.5 11.5h.1M18 13.5h.1"/>'],
