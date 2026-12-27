@@ -15,15 +15,16 @@
     { tipo: 'lab', n: 'CLP', sala: 'clp', url: 'laboratorios/clp.html', cor: 0x4cd964, lado: 1, z: -16 },
     { tipo: 'lab', n: 'Motor trifásico', sala: 'motor', url: 'laboratorios/motor.html', cor: 0xb388ff, lado: -1, z: -24 },
     { tipo: 'tv', n: 'YouTube', cor: 0xff2d2d, lado: 1, z: -24, rotulo: 'Assistir no YouTube' },
-    { tipo: 'loja', n: 'Projetos para TCC', sala: 'tcc', cor: 0xffc400, lado: -1, z: -31, rotulo: 'Ver projetos para TCC' }
-  ];
+    { tipo: 'loja', n: 'Projetos para TCC', sala: 'tcc', cor: 0xffc400, lado: -1, z: -31, rotulo: 'Ver projetos para TCC' },
+    { tipo: 'lab', n: 'Comandos elétricos', sala: 'comandos', url: 'laboratorios/comandos.html', cor: 0x5cc3ff, lado: 1, z: -31 }
+  ], NS = ITENS.filter(function (i) { return i.tipo === 'lab'; }).length;
   var W = 3, H = 4, FIM = -34, aberto = null;
   var reduz = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function temWebGL() { try { var c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl'))); } catch (e) { return false; } }
   function carregar(cb, erro) {
     if (window.THREE) return cb();
-    var s = document.createElement('script'); s.src = BASE + 'vendor/three.min.js'; s.onload = cb; s.onerror = erro; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = BASE + 'vendor/three.min.js'; s.onload = function () { if (window.PINO) return cb(); var q = document.createElement('script'); q.src = BASE + 'pino.js?v=1'; q.onload = q.onerror = cb; document.head.appendChild(q); }; s.onerror = erro; document.head.appendChild(s);
   }
   function sairDaConta() {
     try { if (window.MTSessao) window.MTSessao.fim(); sessionStorage.removeItem('mt_seg_lab'); } catch (e) {}
@@ -96,6 +97,11 @@
       bx(corpo, 0.3, 0.2, 0.3, 0x444a58, 0, 0.4, 0);
       var eixo = new T.Group(); eixo.position.set(0.65, 0, 0); corpo.add(eixo); cil(eixo, 0.06, 0.5, 0xb6bcc8, 0.05, 0, 0, 0, Math.PI / 2); bx(eixo, 0.1, 0.02, 0.02, 0xd33, 0.2, 0.065, 0);
       vivos.push(function (t) { eixo.rotation.x = t * 14; corpo.position.y = 0.8 + Math.sin(t * 70) * 0.0025; });
+    } else if (d.sala === 'comandos') {
+      bx(R, 1.9, 1.9, 0.2, 0xdfe6ef, 0, 1.35, -3.3); bx(R, 1.6, 0.06, 0.06, 0x8593a6, 0, 1.75, -3.17); bx(R, 1.9, 0.4, 0.5, 0x3a4560, 0, 0.2, -3.2);
+      var arm = []; for (var z1 = 0; z1 < 3; z1++) { bx(R, 0.42, 0.5, 0.22, 0x2a3b57, -0.55 + z1 * 0.55, 1.75, -3.08); arm.push(bx(R, 0.2, 0.2, 0.08, 0xff8a1f, -0.55 + z1 * 0.55, 1.75, -2.94)); [0xe5342b, 0xf5b700, 0x3b82f6].forEach(function (c, n) { bx(R, 0.03, 0.45, 0.03, c, -0.67 + z1 * 0.55 + n * 0.12, 1.28, -3.1); }); }
+      var vd = new T.MeshBasicMaterial({ color: 0x1b3a26 }), vm = new T.MeshBasicMaterial({ color: 0xe5342b }); [vd, vm].forEach(function (m, n) { var c = new T.Mesh(new T.CylinderGeometry(0.1, 0.1, 0.08, 18), m); c.rotation.x = Math.PI / 2; c.position.set(-0.25 + n * 0.5, 0.85, -3.15); R.add(c); });
+      vivos.push(function (t) { var on1 = Math.floor(t / 1.4) % 2; arm.forEach(function (a) { a.position.z = on1 ? -2.98 : -2.93; }); vd.color.setHex(on1 ? 0x3dff6a : 0x1b3a26); vm.color.setHex(on1 ? 0x4a1512 : 0xe5342b); });
     } else if (d.sala === 'tcc') {
       bx(R, 1.8, 0.8, 0.9, 0x2a2418, 0, 0.4, -2.0);
       bx(R, 0.95, 0.04, 0.62, 0x0b7a82, 0.1, 0.82, -2.0); bx(R, 0.32, 0.05, 0.12, 0x111111, 0.15, 0.86, -2.0);
@@ -167,7 +173,7 @@
     el.innerHTML = '<canvas id="cor-cv" aria-label="Corredor 3D"></canvas>' +
       '<div id="cor-top"><div class="cor-id"><i></i><span class="cor-nm"></span></div>' +
       '<div class="cor-dir"><button id="cor-som" type="button" class="cor-bt cor-ic" aria-label="Ligar o som" aria-pressed="false">🔇</button><button id="cor-lista" type="button" class="cor-bt"><span class="cor-l1">Ver lista de laboratórios</span><span class="cor-l2">☰ Lista</span></button></div></div>' +
-      '<div id="cor-missao" title="Missão: conhecer as 5 salas">★ <b>0</b>/5 salas</div><div id="cor-guia" hidden><svg class="cor-av" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="avg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a4a7a"/><stop offset="1" stop-color="#0b1633"/></linearGradient><linearGradient id="avv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00d4ff"/><stop offset="1" stop-color="#7a5cff"/></linearGradient></defs><line x1="32" y1="3" x2="32" y2="12" stroke="#7fe9ff" stroke-width="2"/><circle class="av-led" cx="32" cy="4" r="3.2" fill="#00d4ff"/><rect x="5" y="26" width="6" height="16" rx="3" fill="#0e2a52" stroke="#00d4ff" stroke-width="1.5"/><rect x="53" y="26" width="6" height="16" rx="3" fill="#0e2a52" stroke="#00d4ff" stroke-width="1.5"/><path d="M14 14h36a6 6 0 0 1 6 6v26a10 10 0 0 1-10 10H18A10 10 0 0 1 8 46V20a6 6 0 0 1 6-6z" fill="url(#avg)" stroke="#00d4ff" stroke-width="2"/><rect x="14" y="23" width="36" height="17" rx="8.5" fill="#050b1c" stroke="url(#avv)" stroke-width="1.6"/><ellipse class="av-olho" cx="25" cy="31.5" rx="4.2" ry="4.6" fill="#00e5ff"/><ellipse class="av-olho" cx="39" cy="31.5" rx="4.2" ry="4.6" fill="#00e5ff"/><g class="av-boca" fill="#00d4ff"><rect x="21" y="46" width="3" height="5" rx="1.5"/><rect x="26" y="44" width="3" height="9" rx="1.5"/><rect x="31" y="45" width="3" height="7" rx="1.5"/><rect x="36" y="44" width="3" height="9" rx="1.5"/><rect x="41" y="46" width="3" height="5" rx="1.5"/></g><path d="M16 17h14" stroke="#ffffff55" stroke-width="2" stroke-linecap="round"/></svg><div><b>MECA</b><span></span></div></div>' +
+      '<div id="cor-missao" title="Missão: conhecer as ' + NS + ' salas">★ <b>0</b>/' + NS + ' salas</div><div id="cor-guia" hidden>' + (window.PINO ? PINO.tecnico('feliz').replace('<svg', '<svg class="cor-av"') : '') + '<div><b>Pino</b><span></span></div></div>' +
       '<div id="cor-ajuda"><p><b>Andar:</b> setas ou W A S D</p><p><b>Olhar:</b> arraste o mouse</p><p><b>Entrar:</b> tecla E ou o botão que aparece perto da porta</p></div>' +
       '<div id="cor-dica"></div>' +
       '<div id="cor-pad" aria-hidden="true"><i></i></div>' +
@@ -347,11 +353,12 @@
     }
     guia.onclick = function () { prox(); };
     var DICAS = {
-      robotica: 'Robótica industrial: opere um robô de 6 eixos pelo Teach Pendant, como numa fábrica.',
+      robotica: 'Robótica industrial: mova os 6 eixos, pegue a peça e trate um alarme.',
       multimetro: 'Multímetro: meça tensão e teste continuidade sem queimar nada.',
       circuitos: 'Circuitos: ligue pilha, resistor e LED e veja a corrente passar.',
-      clp: 'CLP: ligue entradas, saídas e sinaleiros numa bancada virtual.',
-      motor: 'Motor trifásico: feche as 12 pontas para 220 ou 380 V.',
+      clp: 'CLP: ligue botão e lâmpada e ache o fio solto.',
+      motor: 'Motor trifásico: ligue, inverta o giro e descubra a falta de fase.',
+      comandos: 'Comandos elétricos: contatora, disjuntor, relé e os defeitos que eles dão.',
       tv: 'Este é o nosso canal no YouTube, o MecaTechExplora.',
       tcc: 'Aqui ficam projetos prontos de Arduino, com lista de componentes, para o seu TCC.',
       saida: 'Esta é a saída. Ela volta ao início, para outra pessoa entrar.'
@@ -361,21 +368,21 @@
     /* missão: conhecer as 5 salas (chegar perto de cada porta) */
     var selos; try { selos = JSON.parse(sessionStorage.getItem('mt_selos') || '[]'); } catch (e) { selos = []; }
     var miss = el.querySelector('#cor-missao'), dwell = 0;
-    function pintaMissao() { miss.querySelector('b').textContent = selos.length; miss.classList.toggle('ok', selos.length >= 5); }
+    function pintaMissao() { miss.querySelector('b').textContent = selos.length; miss.classList.toggle('ok', selos.length >= NS); }
     function salvaSelos() { try { sessionStorage.setItem('mt_selos', JSON.stringify(selos)); } catch (e) {} }
     function ganhaSelo(d) {
       selos.push(d.sala); salvaSelos(); pintaMissao(); tocar('acorde');
-      if (selos.length >= 5) { try { localStorage.setItem('mt_selo_ok', '1'); if (window.mtChip) window.mtChip(); } catch (e) {} }
-      if (selos.length >= 5) {
-        dizer('Parabéns! Você conheceu as 5 salas e ganhou o Selo de Explorador.', 5000, true);
+      if (selos.length >= NS) { try { localStorage.setItem('mt_selo_ok', '1'); if (window.mtChip) window.mtChip(); } catch (e) {} }
+      if (selos.length >= NS) {
+        dizer('Parabéns! Você conheceu todas as salas e ganhou o Selo de Explorador.', 5000, true);
         var jaDeu = false; try { jaDeu = sessionStorage.getItem('mt_selo_cert') === '1'; sessionStorage.setItem('mt_selo_cert', '1'); } catch (e) {}
-        if (!jaDeu) setTimeout(function () { if (aberto && window.MTA) window.MTA.certificado({ titulo: 'Selo de Explorador', texto: 'Percorreu o corredor do MecaTech LAB e conheceu os 5 laboratórios virtuais.' }); }, 3000);
-      } else fila.push(['Sala conhecida: ' + d.n + '! ' + selos.length + ' de 5.', 1800, true]); if (!falando) prox();
+        if (!jaDeu) setTimeout(function () { if (aberto && window.MTA) window.MTA.certificado({ titulo: 'Selo de Explorador', texto: 'Percorreu o corredor do MecaTech LAB e conheceu os laboratórios virtuais.' }); }, 3000);
+      } else fila.push(['Sala conhecida: ' + d.n + '! ' + selos.length + ' de ' + NS + '.', 1800, true]); if (!falando) prox();
     }
     pintaMissao();
     var conv = /[?&]conv=1/.test(location.search);
-    dizer((conv ? 'Que bom que você veio pelo convite, ' : 'Oi, ') + (nome || 'visitante') + '! Eu sou o MECA, o seu guia. Ande pelo corredor e chegue perto das portas.', 3500, true);
-    if (selos.length > 0 && selos.length < 5) dizer('Você já conheceu ' + selos.length + ' de 5 salas. Faltam ' + (5 - selos.length) + '.', 3000, true);
+    dizer((conv ? 'Que bom que você veio pelo convite, ' : 'Oi, ') + (nome || 'visitante') + '! Eu sou o Pino, técnico aqui. Ande pelo corredor e chegue perto das portas.', 3500, true);
+    if (selos.length > 0 && selos.length < NS) dizer('Você já conheceu ' + selos.length + ' de ' + NS + ' salas. Faltam ' + (NS - selos.length) + '.', 3000, true);
 
     /* jogador */
     var P = { x: 0, z: -1.2, yaw: 0, pit: 0 };
