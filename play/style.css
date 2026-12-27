@@ -33,8 +33,8 @@ a{color:#005CB3}
 .marca small img{width:34px;height:34px;border-radius:8px}
 .marca b{font:700 clamp(92px,29vw,148px)/.86 Chakra;letter-spacing:-.05em;color:var(--lar);text-shadow:3px 0 0 var(--n),-3px 0 0 var(--n),0 -3px 0 var(--n),2px 2px 0 var(--n),-2px 2px 0 var(--n),2px -2px 0 var(--n),-2px -2px 0 var(--n),2px 8px 0 var(--n),-2px 8px 0 var(--n),0 8px 0 var(--n);margin-top:8px}
 .sub{font:600 21px/1.2 Chakra;margin-top:14px}
-.ini .meio{position:relative;flex:1;display:grid;place-items:end center;min-height:240px}
-.ini .meio .pino{position:relative;height:min(46svh,400px);width:auto}
+.ini .meio{position:relative;flex:1;display:grid;place-items:end center;min-height:205px}
+.ini .meio .pino{position:relative;height:min(38svh,400px);width:auto}
 .ini .pe{position:relative;background:#fff;border-top:5px solid var(--n);padding:18px 16px max(18px,env(safe-area-inset-bottom))}
 .ini .pe>div{max-width:420px;margin:0 auto;display:grid;gap:12px;text-align:center}
 .ini .pe p{color:var(--mut);font-size:16px}
@@ -189,3 +189,14 @@ input[type=range]::-moz-range-thumb{width:40px;height:40px;border-radius:12px;ba
 
 .placa.esc{background:#123059;color:#fff}.res .ests svg{filter:drop-shadow(0 2px 0 #0B1F45)}
 .conta b{white-space:nowrap}
+
+/* voltar ao LAB e redes (mesmo padrao do KIDS) */
+.barra{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:max(12px,env(safe-area-inset-top)) 14px 0}
+.volta{min-height:46px;padding:6px 16px 6px 10px;font-size:16px;background:#fff;gap:4px;border-radius:99px}.barra .ico{background:#fff;border-radius:50%}
+.ini .topo{padding-top:8px}
+.redes{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px}.redes .b{border-radius:99px}.redes .ico{width:50px;min-height:50px;flex:none}.redes svg{width:26px;height:26px}.redes .lab{background:#4FB3FF;min-height:50px;font-size:17px}
+
+.redes .ico{padding:0}
+.rod{text-align:center;padding:10px 0 4px;margin-top:6px;display:grid;gap:10px}.rod p{font:700 17px/1.2 Chakra,sans-serif}
+@media(max-height:620px){.ini .pe p{display:none}.ini .topo{padding-top:2px}.marca small{font-size:18px}.marca b{font-size:72px}}
+@media(max-height:720px){.ini .meio .pino{height:33svh}.ini .meio{min-height:190px}.ini .pe{padding-top:12px;padding-bottom:max(10px,env(safe-area-inset-bottom))}.ini .pe>div{gap:9px}}

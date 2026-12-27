@@ -56,10 +56,19 @@
   function menu(at) { return '<nav class="menu" aria-label="Menu">' + [["painel", "Painel", "painel"], ["fabrica", "Fábrica", "fabrica"], ["ranking", "Ranking", "rank"], ["evolucao", "Evolução", "evol"]].map(function (x) { return '<a href="#' + x[0] + '"' + (x[0] === at ? ' aria-current="page"' : '') + '>' + A.ico[x[2]] + x[1] + '</a>'; }).join("") + '</nav>'; }
   function cab(t, s) { return '<header class="cab"><img src="assets/logo.svg" width="42" height="42" alt=""><div class="nm"><b>' + t + '</b><small>' + s + '</small></div>' + iconeSom() + '</header>'; }
 
+  /* mesmo padrao do LAB e do KIDS: voltar e redes */
+  var LAB = "https://mecatechexploralab.github.io/mecatech-lab/";
+  var REDES = [
+    ['YouTube', 'https://www.youtube.com/@mecatechexplora', '#FF6A6A', '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4.500" fill="#fff"/><path d="M10 8.500v7l6-3.500z" fill="#14213D"/></svg>'],
+    ['TikTok', 'https://www.tiktok.com/@mecatechexplora', '#fff', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4v11a4 4 0 1 1-4-4M14 4c.4 3 2.500 4.700 5 4.800" fill="none" stroke="#14213D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'],
+    ['Instagram', 'https://www.instagram.com/mecatechexplora/', '#FF9AC8', '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="17" height="17" rx="5" fill="none" stroke="#14213D" stroke-width="2.600"/><circle cx="12" cy="12" r="4" fill="none" stroke="#14213D" stroke-width="2.600"/><circle cx="16.800" cy="7.200" r="1.400" fill="#14213D"/></svg>']];
+  function redes(voltar) { return '<div class="redes">' + (voltar ? '<a class="b lab" href="' + LAB + '">Voltar ao LAB</a>' : '') + REDES.map(function (r) { return '<a class="b ico" style="background:' + r[2] + '" href="' + r[1] + '" target="_blank" rel="noopener" aria-label="' + r[0] + ' do MecaTechExplora">' + r[3] + '</a>'; }).join("") + '</div>'; }
+  function rodape() { return '<footer class="rod"><p>Siga o MecaTechExplora</p>' + redes(true) + '</footer>'; }
+
   function inicio() {
     var ja = atual() !== 0;
     var cheio = atual() < 0, hz = A.horizonte(M.filter(function (_, k) { return feita(k); }).length);
-    tela('<div class="ini"><div class="topo"><h1 class="marca" aria-label="MECATECH PLAY"><small><img src="assets/logo.svg" alt="" width="34" height="34">MECATECH</small><b>PLAY</b></h1><p class="sub">Missão Manutenção</p></div><div class="meio">' + hz + PLAY.pino(cheio ? "feliz" : "normal", "corpo") + '</div><div class="pe"><div><button class="b lar cheio" data-vai="' + (G.hist ? "painel" : "historia") + '">' + (ja ? "Continuar" : "Pegar no serviço") + '</button><p>' + (cheio ? "A fábrica está de pé. Dá para buscar 3 estrelas em tudo." : ja ? "A fábrica ainda precisa de você." : "A fábrica apagou. Só sobraram você e o Pino.") + '</p></div></div></div>');
+    tela('<div class="ini"><div class="barra"><a class="b volta" href="' + LAB + '"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M14 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>Voltar ao LAB</a>' + iconeSom() + '</div><div class="topo"><h1 class="marca" aria-label="MECATECH PLAY"><small><img src="assets/logo.svg" alt="" width="34" height="34">MECATECH</small><b>PLAY</b></h1><p class="sub">Missão Manutenção</p></div><div class="meio">' + hz + PLAY.pino(cheio ? "feliz" : "normal", "corpo") + '</div><div class="pe"><div><button class="b lar cheio" data-vai="' + (G.hist ? "painel" : "historia") + '">' + (ja ? "Continuar" : "Pegar no serviço") + '</button><p>' + (cheio ? "A fábrica está de pé. Dá para buscar 3 estrelas em tudo." : ja ? "A fábrica ainda precisa de você." : "A fábrica apagou. Só sobraram você e o Pino.") + '</p>' + redes(false) + '</div></div></div>'); ligaSom();
   }
 
   var HIST = [
@@ -82,7 +91,7 @@
     var i = atual(), m = i < 0 ? null : M[i], n = nivel(xp());
     tela(cab("Seu painel", fab.nome) + '<main class="larg tela"><section class="cracha"><div>' + PLAY.pino(i < 0 ? "feliz" : "normal") + '</div><div><small>Nível ' + (n + 1) + ' de 5</small><h2>' + NIVEIS[n][0] + '</h2>' + xpBarra() + '</div></section>' +
       (m ? '<section class="cham"><div class="sala off">' + sala(m, i) + '</div><div class="c"><h3>' + m.titulo + '</h3><p>' + m.historia + '</p><button class="b lar cheio" data-vai="missao-' + m.id + '">Atender chamado</button></div></section>' :
-        '<section class="cham"><div class="sala">' + sala(M[4], 4) + '</div><div class="c"><h3>Fábrica de pé</h3><p>Todos os chamados resolvidos. Refaça as missões para chegar a 3 estrelas: os defeitos do motor e do painel mudam de lugar.</p><button class="b lar cheio" data-vai="fabrica">Escolher missão</button></div></section>') + '</main>' + menu("painel")); ligaSom();
+        '<section class="cham"><div class="sala">' + sala(M[4], 4) + '</div><div class="c"><h3>Fábrica de pé</h3><p>Todos os chamados resolvidos. Refaça as missões para chegar a 3 estrelas: os defeitos do motor e do painel mudam de lugar.</p><button class="b lar cheio" data-vai="fabrica">Escolher missão</button></div></section>') + '' + rodape() + '</main>' + menu("painel")); ligaSom();
   }
 
   function fabrica() {
@@ -91,7 +100,7 @@
     tela(cab("Fábrica", qtd === M.length ? "Todas as salas acesas" : qtd + " de " + M.length + " salas acesas") + '<main class="larg tela" style="gap:0"><div class="telhado"><svg viewBox="0 0 600 54" preserveAspectRatio="none"><path d="M0 54V34l90-24v24l90-24v24l90-24v24h90V4h34v30h60V14h34v20h112v20z" fill="#071226"/></svg></div><div class="predio">' + ord.map(function (i) {
       var m = M[i], f = feita(i), l = livre(i), d = f ? G.m[m.id] : null;
       return '<button class="sala ' + (m.sala === "linha" ? "g " : "") + (f ? "feita" : l ? "agora off" : "off") + '" data-i="' + i + '" aria-label="Missão ' + (i + 1) + ', ' + m.titulo + (l ? "" : ", bloqueada") + '">' + sala(m, i, (f ? '<span class="est">' + ests(estrelas(d.pts)) + '</span>' : l ? '<span class="selo">CHAMADO</span>' : '') + '<span class="rot"><i>' + (l ? i + 1 : '<svg viewBox="0 0 24 24" width="17" fill="none" stroke="currentColor" stroke-width="3"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>') + '</i>' + m.curto + '</span>') + '</button>';
-    }).join("") + '</div></main>' + menu("fabrica")); ligaSom();
+    }).join("") + '</div>' + rodape() + '</main>' + menu("fabrica")); ligaSom();
     app.querySelectorAll(".predio .sala").forEach(function (b) { b.onclick = function () { var i = +b.dataset.i; if (livre(i)) { som("bip"); vai("missao-" + M[i].id); } else { som("ruim"); aviso("Sala trancada. Resolva antes: " + M[i - 1].titulo); } }; });
     var alvo = app.querySelector('.sala[data-i="' + (acende !== null ? acende : a < 0 ? 4 : a) + '"]'); if (alvo) alvo.scrollIntoView({ block: "nearest" });
     if (acende !== null && alvo) { var el = alvo; el.animate && el.animate([{ filter: "brightness(.25)" }, { filter: "brightness(1.6)", offset: .15 }, { filter: "brightness(.3)", offset: .25 }, { filter: "brightness(1.7)", offset: .45 }, { filter: "none" }], { duration: 1100 }); setTimeout(function () { som("luz"); }, 100); acende = null; if (ac) setTimeout(function () { musica(); PLAY.musica.salas(qtd); }, 700); }
@@ -105,7 +114,7 @@
   function sobePlacar() { if (!G.rk) return Promise.resolve(); G.rk.falta = 1; salva(); var r = G.rk; return PLAY.ranking.envia(r.id, r.nome, xp(), tempo()).then(function () { if (G.rk === r) { r.falta = 0; salva(); } }); }
   function ranking() {
     var x = xp();
-    tela(cab("Ranking", "Fábrica MecaTech") + '<main class="larg tela"><section id="eu"></section><section id="lst" aria-live="polite"><p class="carrega">Buscando o placar...</p></section></main>' + menu("ranking")); ligaSom();
+    tela(cab("Ranking", "Fábrica MecaTech") + '<main class="larg tela"><section id="eu"></section><section id="lst" aria-live="polite"><p class="carrega">Buscando o placar...</p></section>' + rodape() + '</main>' + menu("ranking")); ligaSom();
     var eu = document.getElementById("eu"), lst = document.getElementById("lst");
     function meu(pos) {
       if (G.rk) {
@@ -142,7 +151,7 @@
   function evolucao() {
     var x = xp(), n = nivel(x), f = M.filter(function (_, i) { return feita(i); }).length, c = Object.keys(CONQ).filter(function (k) { return G.c[k]; }).length;
     tela(cab("Evolução", NIVEIS[n][0]) + '<main class="larg tela"><div class="nums"><div><b>' + x + '</b><small>XP</small></div><div><b>' + f + '/' + M.length + '</b><small>missões</small></div><div><b>' + c + '/' + Object.keys(CONQ).length + '</b><small>conquistas</small></div></div>' +
-      '<section class="placa"><ol class="trilha">' + NIVEIS.map(function (k, i) { return '<li class="' + (i < n ? "ja" : i === n ? "ja at" : "") + '"><i>' + (i + 1) + '</i><b>' + k[0] + '</b><span>' + k[1] + ' XP</span></li>'; }).join("") + '</ol></section><section><h2 style="font-size:23px;margin-bottom:10px">Conquistas</h2><div class="conq">' + Object.keys(CONQ).map(function (k) { var q = CONQ[k]; return '<div class="' + (G.c[k] ? "on" : "") + '">' + A.medalha[q[2]] + '<b>' + q[0] + '</b><small>' + q[1] + '</small></div>'; }).join("") + '</div></section><button class="b" id="zera">Apagar meu progresso</button></main>' + menu("evolucao")); ligaSom();
+      '<section class="placa"><ol class="trilha">' + NIVEIS.map(function (k, i) { return '<li class="' + (i < n ? "ja" : i === n ? "ja at" : "") + '"><i>' + (i + 1) + '</i><b>' + k[0] + '</b><span>' + k[1] + ' XP</span></li>'; }).join("") + '</ol></section><section><h2 style="font-size:23px;margin-bottom:10px">Conquistas</h2><div class="conq">' + Object.keys(CONQ).map(function (k) { var q = CONQ[k]; return '<div class="' + (G.c[k] ? "on" : "") + '">' + A.medalha[q[2]] + '<b>' + q[0] + '</b><small>' + q[1] + '</small></div>'; }).join("") + '</div></section><button class="b" id="zera">Apagar meu progresso</button>' + rodape() + '</main>' + menu("evolucao")); ligaSom();
     var z = document.getElementById("zera"), conf = false; z.onclick = function () { if (!conf) { conf = true; z.textContent = "Toque de novo para apagar tudo"; z.classList.add("al"); setTimeout(function () { conf = false; z.textContent = "Apagar meu progresso"; z.classList.remove("al"); }, 4000); return; } if (G.rk) PLAY.ranking.sai(G.rk.id).catch(function () {}); G = { m: {}, c: {}, som: G.som, mus: G.mus, hist: false, rk: null }; salva(); vai("inicio"); };
   }
 
