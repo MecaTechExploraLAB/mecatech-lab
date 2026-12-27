@@ -10,29 +10,59 @@
 <script src="js/global.js?v=16" defer></script>
 <script src="js/contato.js?v=12" defer></script>
 <style>.section.container{padding-left:16px;padding-right:16px}.txt{max-width:46em}.txt h2{font-size:22px;margin:30px 0 8px}.txt p,.txt li{color:var(--mt-mut);font-size:16px;line-height:1.65}.txt li{margin:4px 0}.txt strong{color:var(--mt-text)}.nota{padding:14px 16px;border:1px solid var(--mt-metal2);border-radius:12px;background:var(--mt-surf);font-size:14px;color:var(--mt-mut);margin-top:28px}.passo{counter-increment:p}.passo h3::before{content:counter(p) ". ";color:var(--mt-blue)}.plano{counter-reset:p}</style>
+<style>
+.pf{display:grid;gap:14px}.pf h2{margin:0}
+.nv{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.nv a,.lbp a{display:flex;flex-direction:column;background:#fff;border:2px solid #0B1F45;border-radius:14px;overflow:hidden;color:#0B1F45;text-decoration:none;transition:transform .15s}
+.nv a:hover,.lbp a:hover{transform:translateY(-3px)}.nv img,.lbp img{width:100%;height:auto;display:block;border-bottom:2px solid #0B1F45}
+.nv span,.lbp span{padding:14px 16px 16px;display:grid;gap:5px;flex:1;align-content:start}.nv b,.lbp b{font-size:19px;line-height:1.2}.nv small,.lbp small{font-size:15.5px;line-height:1.4;color:#465672}
+.nv em{font-style:normal;font-weight:700;font-size:14px;justify-self:start;border-radius:8px;padding:3px 10px;background:#0B1F45;color:#fff}
+.lbp{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.lbp i{font-style:normal;font-size:14.5px;font-weight:700;color:#00529E}
+.tempo{list-style:none;margin:0;padding:0;display:grid;gap:10px}.tempo li{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:center;background:#fff;border:2px solid #0B1F45;border-radius:12px;padding:12px 14px}.tempo strong{background:#FF8A1F;color:#0B1F45;border-radius:9px;text-align:center;padding:9px 4px;font-size:17px;line-height:1.1}.tempo b{display:block;font-size:17px}.tempo span span{font-size:15.5px;color:#465672;line-height:1.4}
+.sim{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.sim div{background:#fff;border:1px solid #B9C7D8;border-radius:12px;padding:14px 16px}.sim b{display:block;font-size:17px;margin-bottom:3px}.sim p{margin:0;font-size:15.5px;line-height:1.45;color:#465672}
+.semana{width:100%;border-collapse:collapse;background:#fff;border:2px solid #0B1F45;border-radius:12px;overflow:hidden}.semana th,.semana td{text-align:left;padding:11px 14px;border-bottom:1px solid #D5DEEA;font-size:15.5px;line-height:1.35;vertical-align:top}.semana th{background:#0B1F45;color:#fff}.semana tr:last-child td{border-bottom:0}.semana td:first-child{font-weight:700;white-space:nowrap}
+</style>
 </head>
 <body data-page="professores">
 <main>
-<section class="hero container"><h1>Para professores, escolas e empresas</h1><p>Laboratórios virtuais de eletrônica e mecatrônica que rodam no navegador, no celular ou no computador, sem instalar nada e sem custo. Use como apoio às aulas práticas.</p>
-<div class="btn-row"><a class="btn btn-primary" href="#" data-contato="escola ou empresa">Quero isso na minha escola/empresa</a><a class="btn" href="index.html#laboratorios">Ver os laboratórios</a></div></section>
-<section class="section container"><h2>Por que usar em aula</h2>
-<div class="grid">
-<div class="card"><h3>Sem custo e sem instalação</h3><p>Funciona no navegador, inclusive em celulares. Bom para escolas com poucos computadores.</p></div>
-<div class="card"><h3>Prática sem risco</h3><p>O aluno mede, liga e erra sem queimar componente nem se expor a tensão real.</p></div>
-<div class="card"><h3>Certificado e missão</h3><p>Os desafios geram certificado, e o corredor 3D tem uma missão (Selo de Explorador) que motiva a turma a conhecer todos os laboratórios.</p></div>
-<div class="card"><h3>Dados dos alunos protegidos</h3><p>O site pede só o nome (pode ser só o primeiro) e ninguém é obrigado a se identificar. Veja a <a href="privacidade.html" style="color:var(--mt-blue)">política de privacidade</a>.</p></div>
+<section class="hero container"><h1>Para professores, escolas e empresas</h1><p>Prática de mecatrônica no celular do aluno: sem instalar, sem conta e sem custo. Ele liga, erra, queima no simulador e aprende por quê.</p>
+<div class="btn-row"><a class="btn btn-primary" href="#" data-contato="escola ou empresa">Quero isso na minha escola/empresa</a><a class="btn" href="#roteiro">Ver aula pronta de 30 minutos</a></div></section>
+<section class="section container pf"><h2>Escolha pela turma</h2>
+<div class="nv">
+<a href="kids.html"><img src="imagens/kids-turma.jpg" alt="" width="640" height="336" loading="lazy"><span><em>2 a 9 anos</em><b>MecaTech KIDS</b><small>Jogos com voz e música: letras, memória, circuito e primeiros comandos de robô.</small></span></a>
+<a href="play/"><img src="imagens/play-card.jpg" alt="" width="720" height="378" loading="lazy"><span><em>Adolescentes</em><b>MecaTech PLAY</b><small>Uma fábrica parada para consertar em 5 missões: medição, sensores, circuito e lógica de robô. Tem ranking.</small></span></a>
+<a href="index.html#laboratorios"><img src="imagens/lab-comandos.jpg?v=2" alt="" width="640" height="336" loading="lazy"><span><em>Técnico e aprendizagem</em><b>MecaTech LAB</b><small>Bancadas virtuais de elétrica, comandos, motor, CLP e robô, com certificado.</small></span></a>
+<a href="index.html#jogos"><img src="imagens/caso-1.jpg" alt="" width="640" height="336" loading="lazy"><span><em>Técnico e equipe de manutenção</em><b>MecaTech PLANTÃO</b><small>A máquina parou e o prejuízo corre. Treina o raciocínio de diagnóstico, com vídeo explicando.</small></span></a>
 </div></section>
-<section class="section container txt"><h2>O que cada laboratório ensina</h2>
-<ul><li><strong>Circuitos:</strong> pilha, resistor e LED, corrente e tensão (iniciantes).</li><li><strong>Comandos elétricos:</strong> estante de componentes, cada um com <em>Aula</em> (lousa passo a passo) e <em>Bancada</em> (experimentos e desafios): GND, disjuntor, contatora com selo e medição no multímetro, botoeira (NA e NF), relé de interface, relé térmico, chave seletora e fim de curso. Novos componentes entram aos poucos.</li><li><strong>Multímetro:</strong> medir tensão contínua e testar continuidade com segurança.</li><li><strong>CLP:</strong> entradas, saídas, botões e sinaleiros, com diagnóstico.</li><li><strong>Motor trifásico:</strong> fechamento das 12 pontas para 220, 380 ou 440 V.</li><li><strong>Robótica industrial:</strong> robô de 6 eixos com Teach Pendant, garra, pontos gravados e alarme de colisão.</li></ul>
-</section>
-<section class="section container txt plano"><h2>Roteiro de aula de 30 minutos</h2>
-<div class="passo"><h3>Abertura (5 min)</h3><p>Explique o objetivo do dia e peça que cada aluno abra o site no celular ou computador e conheça o corredor 3D.</p></div>
-<div class="passo"><h3>Demonstração (5 min)</h3><p>Projete o laboratório escolhido (por exemplo, o multímetro ou a aula do disjuntor em Comandos elétricos) e mostre uma medição, o disparo de uma proteção ou um comando do robô.</p></div>
-<div class="passo"><h3>Prática guiada (15 min)</h3><p>Em duplas, os alunos cumprem os desafios do laboratório. Em Comandos elétricos, sugira a sequência: botoeira, contatora (com o selo), relé térmico e disjuntor, que é a partida clássica de motor. Circule pela sala tirando dúvidas.</p></div>
-<div class="passo"><h3>Fechamento (5 min)</h3><p>Cada dupla conta o que aprendeu. Quem terminar os desafios mostra o certificado na tela.</p></div>
-<p class="nota">Dica: peça à turma para visitar as 5 salas do corredor 3D antes da aula prática. Quem concluir ganha o Selo de Explorador.</p>
-</section>
-<section class="section container"><div class="feature"><div><h2>Quer usar com a sua turma ou equipe?</h2><p>Para versões personalizadas, relatórios para o professor, treinamento de funcionários e outros formatos, fale conosco.</p></div>
+<section class="section container pf"><h2>O que o aluno faz em cada laboratório</h2>
+<p class="lead" style="margin:0">Uma instrução por vez, dica quando pedir e, no fim, bancada livre para repetir.</p>
+<div class="lbp"><a href="laboratorios/circuitos.html"><img src="imagens/lab-circuitos.jpg?v=2" alt="" width="640" height="336" loading="lazy"><span><b>Circuitos</b><small>Fecha um circuito, usa resistor e acha um LED invertido.</small><i>5 passos</i></span></a><a href="laboratorios/multimetro.html"><img src="imagens/lab-multimetro.jpg?v=2" alt="" width="640" height="336" loading="lazy"><span><b>Multímetro</b><small>Mede tensão, testa continuidade e encontra um fio partido.</small><i>5 passos</i></span></a><a href="laboratorios/comandos.html"><img src="imagens/lab-comandos.jpg?v=2" alt="" width="640" height="336" loading="lazy"><span><b>Comandos elétricos</b><small>GND, botoeira, contatora com selo, relé térmico, disjuntor, relé e seletora, com defeitos para diagnosticar.</small><i>7 peças, de 3 a 5 passos cada</i></span></a><a href="laboratorios/motor.html"><img src="imagens/lab-motor.jpg?v=2" alt="" width="640" height="336" loading="lazy"><span><b>Motor trifásico</b><small>Liga em 380 V e 440 V, inverte o giro e reconhece falta de fase.</small><i>5 passos</i></span></a><a href="laboratorios/clp.html"><img src="imagens/lab-clp.jpg?v=2" alt="" width="640" height="336" loading="lazy"><span><b>CLP</b><small>Liga entrada e saída, entende o contato NF e atende um chamado.</small><i>5 passos</i></span></a><a href="laboratorios/robotica.html"><img src="imagens/lab-robotica.jpg?v=2" alt="" width="640" height="336" loading="lazy"><span><b>Robô industrial 3D</b><small>Move os eixos, pega a peça, roda um programa e trata um alarme.</small><i>6 passos</i></span></a></div></section>
+<section class="section container pf" id="roteiro" style="scroll-margin-top:84px"><h2>Aula pronta de 30 minutos</h2>
+<ol class="tempo">
+<li><strong>5 min</strong><span><b>Provoque</b><span>Projete um caso do Plantão e pergunte: por onde vocês começariam?</span></span></li>
+<li><strong>5 min</strong><span><b>Mostre</b><span>Faça o primeiro passo do laboratório no projetor. Erre de propósito.</span></span></li>
+<li><strong>15 min</strong><span><b>Deixe fazer</b><span>Em duplas, no celular. Um opera, o outro explica. Trocam a cada passo.</span></span></li>
+<li><strong>5 min</strong><span><b>Feche</b><span>Cada dupla conta um defeito que achou. Quem terminou mostra o certificado.</span></span></li>
+</ol></section>
+<section class="section container pf"><h2>Sequência sugerida</h2>
+<div style="overflow-x:auto"><table class="semana"><thead><tr><th>Aula</th><th>Laboratório</th><th>Pergunta para fechar</th></tr></thead><tbody>
+<tr><td>1</td><td>Circuitos</td><td>Por que o LED precisa de resistor?</td></tr>
+<tr><td>2</td><td>Multímetro</td><td>O que quer dizer OL no visor?</td></tr>
+<tr><td>3</td><td>Comandos: GND, botoeira e contatora</td><td>Por que o botão de parar é NF?</td></tr>
+<tr><td>4</td><td>Comandos: relé térmico e disjuntor</td><td>Qual protege o fio e qual protege o motor?</td></tr>
+<tr><td>5</td><td>Motor trifásico</td><td>O motor zumbe e não parte. O que falta?</td></tr>
+<tr><td>6</td><td>CLP</td><td>Entrada apagada: por onde você começa?</td></tr>
+<tr><td>7</td><td>Robô industrial</td><td>O que fazer antes de rearmar um alarme?</td></tr>
+<tr><td>8</td><td>Plantão: a máquina parou</td><td>Qual teste economizou mais tempo?</td></tr>
+</tbody></table></div></section>
+<section class="section container pf"><h2>Bom saber</h2>
+<div class="sim">
+<div><b>Roda no celular simples</b><p>Abre no navegador. O robô em 3D é o que mais exige do aparelho.</p></div>
+<div><b>Certificado na hora</b><p>Ao terminar, o aluno põe o nome e compartilha. Serve como registro de participação, não é diploma.</p></div>
+<div><b>Dados protegidos</b><p>Ninguém é obrigado a se identificar. Pode usar só o primeiro nome. Veja a <a href="privacidade.html" style="color:#00529E">política de privacidade</a>.</p></div>
+<div><b>Não substitui a bancada</b><p>Prepara para ela. Na prática real valem as normas de segurança e um profissional habilitado.</p></div>
+</div></section>
+<section class="section container"><div class="feature"><div><h2>Tem uma empresa?</h2><p>Use para integrar novos funcionários e treinar diagnóstico. Para versão personalizada, com a sua máquina e relatório da equipe, fale com a gente.</p></div>
 <div class="btn-row" style="margin:0"><a class="btn btn-primary" href="#" data-contato="escola ou empresa">Falar com o MecaTechExplora</a></div></div></section>
 </main>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f125d56c27d24f99a3ac41567d6e7537"}'></script><!-- End Cloudflare Web Analytics -->
