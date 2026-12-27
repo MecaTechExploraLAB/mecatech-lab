@@ -60,8 +60,8 @@
       ['laboratorios/clp.html', 'CLP', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9v.1M11 9v.1M15 9v.1M3 13h18M7 16v.1M11 16v.1"/>', 'clp'],
       ['laboratorios/robotica.html', 'Robô 3D', '<path d="M4 21h8M8 21v-6l-2-5 8-5 4 5M18 10v3M16 15v-2h4v2"/><circle cx="6" cy="10" r="1.500"/><circle cx="14" cy="5" r="1.500"/>', 'robotica']]],
     ['Desafios e jogos', '#C2410C', [
-      ['index.html#jogos', 'Plantão', '<path d="M6 17v-5a6 6 0 0 1 12 0v5M4 20h16M12 3V1.500M4.500 6L3 5M19.500 6L21 5"/>', 'jogos'],
-      ['play/', 'PLAY', '<rect x="2.500" y="7" width="19" height="11" rx="5"/><path d="M8 10.500v4M6 12.500h4M15.500 11.500h.1M18 13.500h.1"/>', 'play'],
+      ['plantao.html', 'Plantão', '<path d="M6 17v-5a6 6 0 0 1 12 0v5M4 20h16M12 3V1.500M4.500 6L3 5M19.500 6L21 5"/>', 'jogos'],
+      ['play.html', 'PLAY', '<rect x="2.500" y="7" width="19" height="11" rx="5"/><path d="M8 10.500v4M6 12.500h4M15.500 11.500h.1M18 13.500h.1"/>', 'play'],
       ['kids.html', 'KIDS', '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13v1M15 13v1M9.500 17h5M12 3.500h.1"/>', 'kids']]],
     ['Mais', '#465672', [
       ['index.html', 'Início', '<path d="M3 11l9-8 9 8M6 9v11h12V9M10 20v-6h4v6"/>', 'inicio'],
@@ -111,9 +111,9 @@ var css = el('style', {}, '.mt-ft,.mt-dir{max-width:1180px;margin:0 auto;padding
   document.head.appendChild(css);
   var footer = el('footer', { 'class': 'mt-footer' });
   var ATALHOS = [
-    ['index.html#laboratorios', 'Laboratórios', '#5DB4FF', '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8"/>'],
-    ['index.html#jogos', 'Plantão', '#FFD23F', '<path d="M6 17v-5a6 6 0 0 1 12 0v5M4 20h16M12 3V1.5M4.5 6L3 5M19.5 6L21 5"/>'],
-    ['play/', 'PLAY', '#FF9B40', '<rect x="2.5" y="7" width="19" height="11" rx="5"/><path d="M8 10.5v4M6 12.5h4M15.5 11.5h.1M18 13.5h.1"/>'],
+    ['lab.html', 'Laboratórios', '#5DB4FF', '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8"/>'],
+    ['plantao.html', 'Plantão', '#FFD23F', '<path d="M6 17v-5a6 6 0 0 1 12 0v5M4 20h16M12 3V1.5M4.5 6L3 5M19.5 6L21 5"/>'],
+    ['play.html', 'PLAY', '#FF9B40', '<rect x="2.5" y="7" width="19" height="11" rx="5"/><path d="M8 10.5v4M6 12.5h4M15.5 11.5h.1M18 13.5h.1"/>'],
     ['kids.html', 'KIDS', '#FF9AC8', '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13v1M15 13v1M9.5 17h5M12 3.5h.1"/>'],
     ['produtos/index.html', 'Projetos e TCC', '#8CF0B4', '<path d="M6 3h9l4 4v14H6zM14.5 3v5H19M9.5 13h6M9.5 17h6"/>'],
     ['https://mecatechexploralab.github.io/loja/', 'Loja', '#FFD23F', '<path d="M5 8h14l-1 13H6zM9 8V6.5a3 3 0 0 1 6 0V8"/>'],
