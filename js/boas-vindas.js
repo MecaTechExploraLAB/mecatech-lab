@@ -8,7 +8,7 @@
   ligarCorredor(); /* o passeio 3D é opcional e fica disponível para todos */
   function ligarCorredor() {
     var b = document.getElementById('btn-corredor'); if (!b) return;
-    b.hidden = false; b.onclick = function () { var d = MTA.dados() || {}; if (window.MTCorredor) window.MTCorredor.abrir({ nome: d.nome }); };
+    b.hidden = false; b.onclick = function () { location.href = 'praca/'; };
   }
   /* modo administrador (neste aparelho): não registra nada na planilha. ?adm=off desliga. */
   var ADM = '**rudson';
