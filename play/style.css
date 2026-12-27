@@ -17,8 +17,8 @@ a{color:#005CB3}
 .larg{width:100%;max-width:640px;margin:0 auto;padding:0 16px}
 
 /* botoes */
-.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 22px;border:3px solid var(--n);border-radius:14px;background:var(--f3);color:var(--cl);font:700 18px/1.1 Chakra,sans-serif;text-decoration:none;box-shadow:0 5px 0 var(--n);transition:transform .08s,box-shadow .08s}
-.b:active{transform:translateY(4px);box-shadow:0 1px 0 var(--n)}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 22px;border:3px solid var(--n);border-radius:14px;background:var(--f3);color:var(--cl);font:700 19px/1.1 Barlow,sans-serif;text-decoration:none;transition:transform .08s,filter .15s}
+.b:active{transform:translateY(2px)}
 .b.lar{background:var(--lar);color:var(--n)}.b.am{background:var(--am);color:var(--n)}.b.ok{background:var(--ok);color:var(--n)}.b.al{background:var(--al);color:var(--n)}
 .b.cheio{width:100%}.b:disabled{opacity:.45;cursor:default}
 .b.ico{min-width:48px;min-height:48px;padding:0;font-size:20px}
@@ -126,7 +126,7 @@ a{color:#005CB3}
 .prog li i{font-style:normal;color:var(--mut);min-width:17px;font-size:14px}.prog li svg{width:24px;height:24px;flex:none}
 .prog li.sel{outline:3px solid var(--am)}.prog li.roda{background:var(--lar);color:var(--n)}.prog li.roda i{color:var(--n)}.prog li.falha{background:var(--al);color:var(--n)}.prog li.leva{opacity:.4}
 .prog .vazio{grid-column:1/-1;background:none;color:var(--mut);cursor:default;justify-content:center;font:500 16px Barlow;color:#C9D6E8!important}
-.blocos{display:flex;flex-wrap:wrap;gap:7px}.blocos button{min-height:46px;display:flex;align-items:center;gap:6px;border:3px solid var(--n);border-radius:11px;background:var(--f2);font:700 15px/1.05 Chakra;padding:5px 10px}
+.blocos{display:flex;flex-wrap:wrap;gap:7px}.blocos button{min-height:46px;display:flex;align-items:center;gap:6px;border:3px solid var(--n);border-radius:14px;background:var(--f2);font:700 16px/1.05 Barlow;padding:5px 10px}
 .blocos svg{width:22px;height:22px}
 .rotu{font:700 15px/1 Chakra;color:var(--mut)}
 /* checklist de teste */
@@ -192,7 +192,7 @@ input[type=range]::-moz-range-thumb{width:40px;height:40px;border-radius:12px;ba
 
 /* voltar ao LAB e redes (mesmo padrao do KIDS) */
 .barra{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:max(12px,env(safe-area-inset-top)) 14px 0}
-.volta{min-height:46px;padding:6px 16px 6px 10px;font-size:16px;background:#fff;gap:4px;border-radius:99px}.barra .ico{background:#fff;border-radius:50%}
+.volta{min-height:46px;padding:6px 16px 6px 10px;font-size:16px;background:#fff;gap:4px;border-radius:14px}.barra .ico{background:#fff;border-radius:50%}
 .ini .topo{padding-top:8px}
 .redes{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px}.redes .b{border-radius:99px}.redes .ico{width:50px;min-height:50px;flex:none}.redes svg{width:26px;height:26px}.redes .lab{background:#4FB3FF;min-height:50px;font-size:17px}
 
