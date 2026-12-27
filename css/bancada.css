@@ -7,7 +7,7 @@ html{background:var(--ceu)}
 body.bc{background:var(--ceu);color:var(--n);font:500 17px/1.4 Barlow,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
 .bc h1,.bc h2,.bc .tt{font-family:Chakra,sans-serif;letter-spacing:0;line-height:1.1;margin:0}.bc p{margin:0}
 .bt{font:700 17px/1.1 Chakra,sans-serif;color:var(--n);cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:8px 20px;border:2px solid var(--n);border-radius:10px;background:#fff;text-decoration:none;text-align:center;transition:background .15s}
-.bt:hover{background:#E6F1FB}.bt.lar{background:var(--lar)}.bt.lar:hover{background:#FFA04A}.bt.am{background:#fff}.bt:active{transform:translateY(1px)}
+.bt.lar{background:var(--lar)}@media(hover:hover){.bt:hover{background:#E6F1FB}.bt.lar:hover{background:#FFA04A}}.bt.am{background:#fff}.bt:active{transform:translateY(1px)}
 .bc [hidden]{display:none!important}
 .bc :focus-visible{outline:3px solid #0068C9;outline-offset:3px}
 /* barra */
@@ -24,6 +24,19 @@ body.bc{background:var(--ceu);color:var(--n);font:500 17px/1.4 Barlow,system-ui,
 .bc-palco{border-top:2px solid var(--n);border-bottom:2px solid var(--n);background:#EEF5FC}
 .bc-palco svg{display:block;width:100%;height:auto;max-height:calc(100svh - 245px);margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
 .bc-act{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:14px 12px 10px;min-height:78px}.bc-act .bt{flex:1 1 130px;max-width:300px}
+.bc-act .bt.p{flex:1 1 96px;min-height:44px;font-size:15px;padding:6px 10px}.bc-act .bt.larga{flex-basis:100%;max-width:616px}.bc-act .bt[aria-pressed=true]{background:#DCEBFA;border-color:#0068C9;color:#00529E}.bc-act .bt:disabled{opacity:.45;cursor:default}.bc-act .bt{user-select:none;-webkit-user-select:none}
+.bc-palco{touch-action:pan-y}#stage[aria-label^=Bancada]{touch-action:pan-y}
+.cor{animation:cor .7s linear infinite}@keyframes cor{to{stroke-dashoffset:-18}}
+.bc-act .bt.mini{flex:1 1 15%;min-width:48px;min-height:46px;padding:4px;font-size:16px}
+.bc-act .bt.tri{flex:1 1 28%;min-width:0;padding:6px}
+/* palco 3D do robo */
+.tres{position:relative;height:calc(100svh - 318px);min-height:270px;max-height:620px;background:#E3EBF4}.tres #cv,.tres #cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}.tres #vMsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#465672}
+.tres .tela{position:absolute;left:10px;top:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}.tres .tela span{background:#10231A;color:#8CF0B4;border:2px solid var(--n);border-radius:8px;padding:4px 10px;font:700 15px/1.25 Chakra,sans-serif;font-variant-numeric:tabular-nums}.tres .tela .off{color:#FFD23F}.tres .tela .al{background:#B3201F;color:#fff}
+/* robo livre: o 3D fica parado no alto e os botoes rolam */
+body.bc.fixo{overflow-x:clip}.fixo .bc-palco{position:sticky;top:0;z-index:5}.fixo .tres{height:44svh;min-height:230px}
+/* estante de comandos */
+.pecas{display:grid;gap:10px;padding:14px 12px 28px;border-top:2px solid var(--n)}.pecas a{display:flex;align-items:center;gap:14px;background:#fff;border:2px solid var(--n);border-radius:12px;padding:10px 14px 10px 10px;color:var(--n);text-decoration:none;min-height:76px}.pecas svg{width:56px;height:56px;flex:none;padding:7px;border-radius:9px;background:var(--n);fill:none;stroke:#CBE6FC;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.pecas span{flex:1}.pecas b{display:block;font:700 18px/1.15 Chakra,sans-serif}.pecas small{font-size:15.5px;color:#465672;line-height:1.3;display:block;margin-top:2px}.pecas i{font-style:normal;font-weight:700;width:30px;height:30px;border-radius:50%;background:var(--ok);border:2px solid var(--n);display:grid;place-items:center}
+@media(hover:hover){.pecas a:hover{background:#E6F1FB}}@media(min-width:700px){.pecas{grid-template-columns:1fr 1fr}}
 /* fim e teoria */
 .bc-fim{background:#fff;border:2px solid var(--n);border-radius:14px;margin:4px 14px 14px;padding:18px;display:grid;gap:12px}.bc-fim h2{font-size:25px}.bc-fim ul{margin:0;padding:0;list-style:none;display:grid;gap:9px}.bc-fim li{padding-left:28px;position:relative}.bc-fim li::before{content:"";position:absolute;left:2px;top:5px;width:12px;height:12px;border-radius:4px;background:var(--lar);border:2px solid var(--n)}
 .bc-fim .lin{display:flex;flex-wrap:wrap;gap:10px}.bc-fim .lin .bt{flex:1 1 180px}
