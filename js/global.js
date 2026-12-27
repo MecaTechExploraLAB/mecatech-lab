@@ -117,6 +117,7 @@ var css = el('style', {}, '.mt-ft,.mt-dir{max-width:1180px;margin:0 auto;padding
   var ATALHOS = [
     ['lab.html', 'Laboratórios', '#5DB4FF', '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8"/>'],
     ['plantao.html', 'Plantão', '#FFD23F', '<path d="M6 17v-5a6 6 0 0 1 12 0v5M4 20h16M12 3V1.5M4.5 6L3 5M19.5 6L21 5"/>'],
+    ['aulas.html', 'Aulas', '#FF9A92', '<rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M10 10v5l4.5-2.5zM8 2.5l4 3.5 4-3.5"/>'],
     ['play.html', 'PLAY', '#FF9B40', '<rect x="2.5" y="7" width="19" height="11" rx="5"/><path d="M8 10.5v4M6 12.5h4M15.5 11.5h.1M18 13.5h.1"/>'],
     ['kids.html', 'KIDS', '#FF9AC8', '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13v1M15 13v1M9.5 17h5M12 3.5h.1"/>'],
     ['praca/', 'Mundo 3D', '#3FD9C6', '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>'],
