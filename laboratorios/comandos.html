@@ -3,112 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Comandos elétricos: disjuntor, GND e contatora | MecaTech LAB</title>
-<meta name="description" content="Laboratório virtual gratuito de comandos elétricos: teste disjuntor, GND e contatora, force defeitos e aprenda na prática. Direto no celular.">
+<title>Comandos elétricos: simulador grátis de contatora, disjuntor e relé | MecaTech LAB</title>
+<meta name="description" content="Simulador grátis de comandos elétricos: contatora com selo, botoeira, relé térmico, disjuntor, relé, seletora e GND. Teste, provoque defeitos e aprenda no celular.">
 <link rel="icon" href="../imagens/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/identidade.css?v=12">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap">
-<script src="../js/global.js?v=16" defer></script>
-<style>
-.lab-main{width:100%;max-width:1000px;margin:0 auto;padding:16px 14px 24px}
-.lab-main h1{font-size:clamp(22px,4vw,32px);margin:0 0 4px}
-.lab-main h2.mt{font-size:clamp(20px,3.4vw,26px);margin:14px 0 4px}
-.sub{color:var(--mt-mut);margin:0 0 8px}
-.ctl{display:flex;gap:8px;align-items:center;margin:8px 0}.ctl #cenas{flex:1;flex-wrap:nowrap}.ctl #cenas .btn{flex:1;padding:6px 6px;font-size:14px}.ctl #rst{white-space:nowrap}
-.seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg .btn[aria-pressed="true"],#acoes .btn[aria-pressed="true"]{background:#DCEBFA;border-color:var(--mt-blue);color:var(--mt-blue)}
-#abas .btn[aria-pressed="true"]{box-shadow:inset 0 -3px 0 var(--mt-blue)}
-#abas{margin:10px 0 6px}#abas .btn{min-height:44px;min-width:110px}
-.voltar{display:inline-block;margin:0 0 6px;font-weight:700;text-decoration:none}
-.gt{font-size:18px;margin:22px 0 8px;color:var(--mt-mut);letter-spacing:.08em;text-transform:uppercase}
-.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:12px}
-.comp{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:14px;background:linear-gradient(180deg,var(--mt-elev),var(--mt-surf));border:1px solid var(--mt-metal);color:var(--mt-text);text-decoration:none;min-height:150px}
-a.comp:hover{border-color:var(--mt-blue);transform:translateY(-2px)}
-.comp .ic{color:var(--mt-blue);height:44px}.comp .nm{font-weight:700;font-size:18px;line-height:1.2}.comp .ds{color:var(--mt-mut);font-size:14px;flex:1}
-.comp.soon{opacity:.5}.comp.soon .ic{color:var(--mt-mut)}
-.comp .bd{align-self:flex-start;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--mt-metal);border:1px solid var(--mt-metal2)}
-.comp .bd.on{background:#DCEBFA;border-color:var(--mt-blue);color:var(--mt-blue)}
-.comp.livre{margin-top:18px;min-height:0;border-style:dashed}
-#vComp.aula .so-b,#vComp.bancada .so-a{display:none!important}
-#vComp.aula #stage{pointer-events:none}
-#lousa{background:#fff;border:3px solid #0B1F45;border-radius:12px;padding:14px 18px 16px;margin:8px 0 10px;color:#0B1F45}
-#lousa .lh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#465672}
-#lousa .pts{display:flex;gap:5px}#lousa .pts i{width:9px;height:9px;border-radius:50%;border:1.5px solid #8FA0B8}
-#lousa .pts i.ok{background:#8FA0B8}#lousa .pts i.on{background:#0068C9;border-color:#0068C9}
-#lousa .lt{font:800 clamp(24px,6vw,34px)/1.12 Inter,system-ui,sans-serif;margin:8px 0 8px;color:#0068C9;letter-spacing:.01em;animation:escreve .9s steps(24,end) both}
-#lousa .lf{margin:0;font-size:17px;line-height:1.5;color:#0B1F45}#lousa .lf b{color:#0068C9}
-@keyframes escreve{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
-#aulaCtl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}#aulaCtl .btn{min-height:46px}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-#stage{display:block;width:100%;height:auto;border:2px solid var(--mt-text);border-radius:16px;background:#FFFFFF}
-#stage [data-act]{cursor:pointer}
-#gsym{touch-action:none;cursor:grab}
-#acoes{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;align-items:center}
-#status{background:var(--mt-surf);border:1px solid var(--mt-metal);border-left:3px solid var(--mt-blue);border-radius:12px;padding:10px 14px;margin:12px 0 0;min-height:3em}
-.miss{margin-top:16px;background:var(--mt-surf);border:2px solid var(--mt-text);border-radius:16px;padding:14px}
-.miss h2{font-size:20px;margin:0}
-.miss-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-#cChips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-#cChips button{min-width:44px;min-height:40px;padding:4px 10px}
-#cChips button[aria-current="true"]{border-color:var(--mt-blue);color:var(--mt-blue)}#cChips button.ok{background:#DCF3E4;border-color:#15803D;color:#15803D}
-#cBox{margin:0 0 8px}#cBox .badge{margin-right:8px}
-.badge.ok{background:#DCF3E4;border-color:#15803D;color:#15803D}
-#hint{display:none;background:#EAF0F8;border:1px dashed var(--mt-metal2);border-radius:10px;padding:8px 12px;color:var(--mt-mut);font-size:14px;margin:0 0 8px}
-.mact{display:flex;gap:8px;flex-wrap:wrap}.mact .btn{min-height:40px;padding:6px 14px;font-size:14px}
-details{background:var(--mt-surf);border:1px solid var(--mt-metal);border-radius:12px;padding:10px 14px;color:var(--mt-mut);font-size:14px;margin-top:12px}
-summary{cursor:pointer;color:var(--mt-text);font-weight:700}details p{margin:8px 0 0}details b{color:var(--mt-text)}
-.trilha{margin-top:18px}
-#acoes .btn-primary{flex:1 1 100%}
-.grp{flex:1 1 100%;display:flex;flex-direction:column;gap:6px;margin-top:4px}
-.grp .cap{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mt-mut)}
-.grp .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.mmd{font:700 22px/1 Inter,system-ui,sans-serif;color:#15803D;background:#FFFFFF;border:1px solid var(--mt-metal2);border-radius:8px;padding:8px 14px;min-width:96px;text-align:center;margin-left:auto}
-@keyframes fl{to{stroke-dashoffset:-24}}
-.corrente{stroke-dasharray:6 6;animation:fl .8s linear infinite}
-@keyframes gr{to{transform:rotate(360deg)}}
-.gira{animation:gr 1.4s linear infinite}
-@media (prefers-reduced-motion:reduce){.corrente,.gira,#lousa .lt{animation:none}}
-</style>
+<link rel="stylesheet" href="../css/bancada.css?v=2">
 </head>
-<body data-page="comandos">
-<main class="lab-main">
-<section id="vEstante">
-<h1>Comandos elétricos</h1>
-<p class="sub">Escolha um componente. Cada um tem uma aula na lousa e uma bancada para você testar, forçar defeitos e vencer desafios. Tudo simulado, de graça, no celular ou no computador.</p>
-<div id="estante"></div>
-<p class="sub trilha">Começando agora? Veja primeiro o <a href="circuitos.html">laboratório de circuitos</a> e o <a href="multimetro.html">multímetro</a>. Depois, aplique tudo no <a href="clp.html">CLP</a> e no <a href="motor.html">motor trifásico</a>.</p>
-</section>
-<section id="vComp" class="aula" hidden>
-<a class="voltar" id="voltar" href="#">← Todos os componentes</a>
-<h1 id="mTitulo"></h1>
-<div class="seg" id="abas" role="group" aria-label="Aula ou bancada"><button class="btn" type="button" data-modo="aula" aria-pressed="true">Aula</button><button class="btn" type="button" data-modo="bancada" aria-pressed="false">Bancada</button></div>
-<div id="lousa" class="so-a" role="status" aria-live="polite"></div>
-<div class="ctl so-b"><span class="seg" id="cenas" role="group" aria-label="Escolha o experimento"></span>
-  <button class="btn sm" id="rst" type="button">Reiniciar</button></div>
-<svg id="stage" viewBox="0 0 800 440" role="group" aria-label="Bancada virtual do componente"></svg>
-<div id="aulaCtl" class="so-a"><button class="btn" id="aulaPrev" type="button">◀ Anterior</button><button class="btn btn-primary" id="aulaNext" type="button">Próximo ▶</button><button class="btn btn-primary" id="aulaFim" type="button" style="display:none">Ir para a bancada</button></div>
-<div id="acoes" class="so-b"></div>
-<p id="status" class="so-b" role="status" aria-live="polite"></p>
-<section class="miss so-b" aria-label="Desafios">
-  <div class="miss-h"><div><h2>Desafios</h2><small class="nota">Concluindo os 3, você ganha o certificado.</small></div>
-    <div class="seg" role="group" aria-label="Modo de treinamento"><button class="btn" id="cDes" aria-pressed="true" type="button">Desafios</button><button class="btn" id="cFree" aria-pressed="false" type="button">Modo livre</button></div></div>
-  <div id="cChips"></div>
-  <p id="cBox"><span class="badge" id="cBadge">Desafio 1/3</span><span id="cText"></span></p>
-  <p id="hint"></p>
-  <div class="mact"><button class="btn" id="cHint" type="button">Dica</button><button class="btn btn-primary" id="cNext" type="button">Próximo desafio</button><button class="btn" id="cCert" type="button" style="display:none">Ver meu certificado</button></div>
-</section>
-<details class="so-b"><summary id="explT">Entenda</summary><div id="explB"></div></details>
-</section>
-</main>
+<body class="bc" data-page="comandos">
+<main class="bc-corpo"><div class="bc-palco">
+<svg id="stage" viewBox="0 0 456 440" role="application" aria-label="Bancada de comandos elétricos">
+<defs>
+<linearGradient id="gBench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7FBFF"/><stop offset="1" stop-color="#D3E6F7"/></linearGradient>
+<pattern id="gGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#0B1F4514"/></pattern>
+<linearGradient id="gBl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6F8FA"/><stop offset="1" stop-color="#CBD5DF"/></linearGradient>
+<linearGradient id="gClp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A5563"/><stop offset="1" stop-color="#2A323D"/></linearGradient>
+<radialGradient id="gMetal" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#8b939b"/></radialGradient>
+<linearGradient id="gBat" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2d3b47"/><stop offset="1" stop-color="#151c23"/></linearGradient>
+<radialGradient id="gGlow"><stop offset="0" stop-color="#ff5a4d" stop-opacity=".95"/><stop offset="1" stop-color="#ff5a4d" stop-opacity="0"/></radialGradient>
+</defs>
+<rect x="-600" width="1656" height="440" fill="url(#gBench)"/><rect x="-600" width="1656" height="440" fill="url(#gGrid)"/>
+<g id="sc"></g>
+</svg>
+</div></main>
+<script src="../js/config.js"></script>
+<script src="../js/sessao.js?v=6" defer></script>
 <script src="../js/aprendizado.js?v=12"></script>
-<script src="../js/comandos.js?v=12"></script>
-<script src="../js/cmd-disjuntor.js?v=12"></script>
-<script src="../js/cmd-gnd.js?v=12"></script>
-<script src="../js/cmd-contatora.js?v=12"></script>
-<script src="../js/cmd-botoeira.js?v=12"></script>
-<script src="../js/cmd-rele.js?v=12"></script>
-<script src="../js/cmd-termico.js?v=12"></script>
-<script src="../js/cmd-seletora.js?v=12"></script>
+<script src="../js/pino.js?v=1"></script>
+<script src="../js/bancada.js?v=2"></script>
+<script src="../js/comandos.js?v=13"></script>
+<script src="../js/comandos-pecas.js?v=1"></script>
 <script>CMD.start();</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f125d56c27d24f99a3ac41567d6e7537"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

@@ -3,301 +3,110 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Laboratório de robótica industrial | MecaTech LAB</title>
+<title>Robô industrial 3D: simulador grátis de 6 eixos | MecaTech LAB</title>
+<meta name="description" content="Opere um robô industrial de 6 eixos em 3D: mova os eixos, pegue a peça com a garra, rode um programa e trate um alarme de colisão. Grátis, no celular.">
 <link rel="icon" href="../imagens/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/identidade.css?v=12">
-<script src="../js/global.js?v=16" defer></script>
-<style>
-.lab-main{width:100%;max-width:1180px;margin:0 auto;padding:16px 14px 28px}
-.lab-main h1{font-size:clamp(22px,4vw,32px);margin:0 0 4px}
-.sub{color:var(--mt-mut);margin:0 0 12px}
-.aviso{background:#FFF4CF;border:1px solid #D99A00;color:#4F3A00;border-radius:12px;padding:9px 14px;font-size:13px;margin-bottom:12px}
-.robo-grid{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:14px;align-items:start}
-.view{position:relative;border:2px solid var(--mt-text);border-radius:16px;overflow:hidden;background:#E3EBF4;height:min(72vh,660px);min-height:420px}
-#cv{position:absolute;inset:0}#cv canvas{display:block;width:100%;height:100%;touch-action:none}
-.hud{position:absolute;top:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;z-index:2}
-.hud .btn{min-height:32px;padding:4px 10px;font-size:12px;background:#ffffffe6}
-.hud .btn[aria-pressed="true"]{border-color:var(--mt-blue);color:var(--mt-blue)}
-.tip3d{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--mt-mut);z-index:2;pointer-events:none}
-#vMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--mt-mut);z-index:1}
-#alarm{display:none;position:absolute;left:8px;right:8px;top:48px;z-index:4;background:#b3201f;border:2px solid #ff8a8a;color:#fff;border-radius:12px;padding:10px 14px;font-weight:700;text-align:center;animation:pisca .7s steps(2) infinite}
-#alarm.on{display:block}#alarm small{display:block;font-weight:500;margin-top:2px}
-@keyframes pisca{50%{background:#6e1212}}
-.pend{background:linear-gradient(180deg,#F6F9FC,#D5DEEA);border:3px solid var(--mt-text);border-radius:22px;padding:14px;box-shadow:0 10px 26px #0b1f4530}
-.pend-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700;letter-spacing:.06em;font-size:14px}
-.led{width:12px;height:12px;border-radius:50%;background:#8FA0B8;display:inline-block;margin-right:8px;box-shadow:0 0 0 2px #0006}
-.led.on{background:#2ee59d;box-shadow:0 0 10px #2ee59d}.led.stop{background:#ff4d4d;box-shadow:0 0 10px #ff4d4d}
-.seg{display:flex;gap:6px}.seg .btn{min-height:36px;padding:4px 12px;font-size:13px}
-.seg .btn[aria-pressed="true"]{background:var(--mt-blue);border-color:var(--mt-blue);color:#FFFFFF}
-.scr{background:#031019;border:2px solid #0b2b3d;border-radius:10px;padding:10px;color:#7fe9ff;font-size:13px;font-variant-numeric:tabular-nums}
-.scr-t{display:flex;justify-content:space-between;color:#4fb7cf;font-size:12px;letter-spacing:.08em}
-#sSt{margin:6px 0 8px;font-weight:700;min-height:1.3em;color:#7fe9ff}#sSt.warn{color:#ffb020}#sSt.err{color:#ff6b6b}#sSt.ok{color:#59f0a8}
-.g6{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 8px}.g6 span{color:#4fb7cf}.g6 b{color:#e8fbff;font-weight:500}
-.g6+.g6,.scr-g{margin-top:6px;padding-top:6px;border-top:1px solid #0b2b3d}
-.scr-g{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#4fb7cf}.scr-g b{color:#e8fbff;font-weight:500}#sP{color:#59f0a8;font-weight:700}
-.rows{margin:10px 0 6px}
-.jr{display:grid;grid-template-columns:36px 1fr 56px 56px;gap:8px;align-items:center;padding:6px;border-radius:12px;border:1px solid transparent;margin-bottom:4px}
-.jr.sel{border-color:var(--mt-blue);background:#DCEBFA}.jr>b{font-size:17px}
-.jm{min-width:0}.ang{font-size:15px;font-variant-numeric:tabular-nums}.jm small{color:var(--mt-mut);margin-left:4px}
-.bar{position:relative;height:6px;background:#AEBCCD;border-radius:3px;margin-top:8px}
-.bar i{position:absolute;top:-3px;width:6px;height:12px;border-radius:3px;background:var(--mt-blue);margin-left:-3px}
-.jr.lim .bar i{background:#ffb020}
-.jb{min-height:54px;font-size:26px;padding:0;touch-action:none;-webkit-touch-callout:none}
-.jb:active{background:var(--mt-blue);color:#FFFFFF}
-.spd{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px}.spd input{flex:1;accent-color:#0068C9;min-height:32px}
-.ctl4{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ctl4 .btn{min-height:50px}
-.btn.on{background:#DCF3E4;border-color:#2ee59d;color:#14532D}
-#bRst{grid-column:1/-1}
-.stop{grid-column:1/-1;min-height:58px!important;background:#b3201f!important;border-color:#ff6b6b!important;color:#fff!important;font-size:19px;letter-spacing:.12em}
-.pg{margin-top:12px;padding-top:10px;border-top:1px solid var(--mt-metal)}
-.pg h3{font-size:14px;margin:0 0 8px;color:var(--mt-mut)}.pg .row{display:flex;flex-wrap:wrap;gap:6px}
-.pg .btn{min-height:42px;padding:6px 12px;font-size:14px}
-#pts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:30px}
-#pts span{padding:3px 10px;border-radius:999px;background:#EAF0F8;border:1px solid var(--mt-metal2);font-size:13px}#pts span.run{background:var(--mt-blue);color:#FFFFFF;border-color:var(--mt-blue)}
-.miss{margin-top:16px;background:var(--mt-surf);border:2px solid var(--mt-text);border-radius:16px;padding:14px}
-.miss h2{font-size:20px;margin:0 0 8px}
-#mChips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-#mChips button{min-width:44px;min-height:40px;padding:4px 10px}
-#mChips button[aria-current="true"]{border-color:var(--mt-blue);color:var(--mt-blue)}#mChips button.ok{background:#DCF3E4;border-color:#15803D;color:#15803D}
-#mX{margin:0 0 8px}#mHint{display:none;background:#EAF0F8;border:1px dashed var(--mt-metal2);border-radius:10px;padding:8px 12px;color:var(--mt-mut);font-size:14px;margin:0 0 8px}
-#mL{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-#mL li{padding:4px 12px;border-radius:999px;border:1px solid var(--mt-metal2);font-size:13px;color:var(--mt-mut)}#mL li.ok{background:#DCF3E4;border-color:#15803D;color:#15803D}
-#mFb{font-weight:700;color:#15803D;min-height:1.4em;margin:0 0 8px}
-.mact{display:flex;gap:8px;flex-wrap:wrap}.mact .btn{min-height:40px;padding:6px 14px;font-size:14px}
-
-.miss-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.miss-h h2{margin:0}.miss-h .nota{margin:2px 0 0}
-.miss-h .seg{display:flex;gap:6px;flex-wrap:wrap}.miss-h .seg .btn{min-height:36px;padding:4px 12px;font-size:13px}
-.free-msg{display:none;margin:0 0 6px;color:var(--mt-mut)}#bCert{display:none}
-@media(max-width:900px){.robo-grid{grid-template-columns:1fr}
- .view{position:sticky;top:60px;z-index:5;height:auto;min-height:0;aspect-ratio:4/3.2}}
-@media (prefers-reduced-motion:reduce){#alarm{animation:none}}
-</style>
+<link rel="stylesheet" href="../css/bancada.css?v=2">
 </head>
-<body data-page="robotica">
-<main class="lab-main">
-<h1>Laboratório de robótica industrial</h1>
-<p class="sub">Opere um robô de 6 eixos pelo Teach Pendant virtual. Pegue a peça com a garra e leve até a área verde. Gire a câmera arrastando.</p>
-<p id="coach" class="coach" role="status" aria-live="polite"></p>
-<p class="aviso" role="note"><b>Simulador educacional.</b> Estes comandos não controlam nenhum equipamento físico. O robô é didático, inspirado na robótica industrial, e não reproduz um modelo específico.</p>
-<div class="robo-grid">
-  <section class="view" aria-label="Robô industrial em 3D">
-    <div id="cv"></div><div id="vMsg">Carregando o 3D…</div>
-    <div id="alarm" role="alert"><span id="alarmT">ALARME DE COLISÃO</span><small>O robô parou. Toque em HABILITAR para rearmar e afaste a ferramenta.</small></div>
-    <div class="hud"><button class="btn" data-v="pad" type="button">Câmera</button><button class="btn" data-v="frente" type="button">Frente</button><button class="btn" data-v="lado" type="button">Lado</button><button class="btn" data-v="topo" type="button">Topo</button><button class="btn" id="bLab" aria-pressed="true" type="button">Rótulos</button></div>
-    <div class="tip3d">Arraste para girar · pinça ou rolagem para zoom</div>
-  </section>
-  <aside class="pend" aria-label="Teach Pendant virtual">
-    <div class="pend-h"><span><i class="led" id="pLed"></i>TEACH PENDANT · TP-6</span>
-      <span class="seg" role="group" aria-label="Modo de movimento"><button class="btn" id="mJ" aria-pressed="true" type="button">Joint</button><button class="btn" id="mC" aria-pressed="false" type="button">Cartesian</button></span></div>
-    <div class="scr">
-      <div class="scr-t"><span id="sMode">MODO JOINT</span><span id="sEn">DESABILITADO</span></div>
-      <div id="sSt">PRESSIONE HABILITAR PARA MOVER</div>
-      <div class="g6"><span>A1 <b id="a0"></b></span><span>A2 <b id="a1"></b></span><span>A3 <b id="a2"></b></span><span>A4 <b id="a3"></b></span><span>A5 <b id="a4"></b></span><span>A6 <b id="a5"></b></span></div>
-      <div class="g6"><span>X <b id="cX"></b></span><span>Y <b id="cY"></b></span><span>Z <b id="cZ"></b></span><span>A <b id="cA"></b></span><span>B <b id="cB"></b></span><span>C <b id="cC"></b></span></div>
-      <div class="scr-g"><span>GARRA <b id="sG">ABERTA</b></span><span id="sP"></span></div>
-    </div>
-    <div class="rows" id="rows"></div>
-    <div class="spd"><label for="spd">Velocidade</label><input type="range" id="spd" min="5" max="100" value="40"><b id="spdV">40%</b></div>
-    <div class="ctl4">
-      <button class="btn" id="gOpen" type="button">ABRIR GARRA</button><button class="btn" id="gClose" type="button">FECHAR GARRA</button>
-      <button class="btn" id="bEn" type="button">HABILITAR</button><button class="btn" id="bHome" type="button">HOME</button>
-      <button class="btn" id="bRst" type="button">REINICIAR CÉLULA</button>
-      <button class="btn stop" id="bStop" type="button">STOP</button>
-    </div>
-    <div class="pg"><h3>Programa de pontos (posição + garra)</h3>
-      <div class="row"><button class="btn" id="bSave" type="button">Salvar ponto</button><button class="btn" id="bRun" type="button">Executar</button><button class="btn" id="bClr" type="button">Limpar</button><button class="btn" id="bPeca" type="button">Recolocar peça</button></div>
-      <div id="pts"></div></div>
-  </aside>
-</div>
-<section class="miss" aria-label="Missões">
-  <div class="miss-h"><div><h2 id="mH2">Missões</h2><small class="nota">Ao concluir as 8 missões, você recebe um certificado de conclusão.</small></div>
-    <div class="seg" role="group" aria-label="Modo"><button class="btn" id="tMis" aria-pressed="true" type="button">Missões</button><button class="btn" id="tLiv" aria-pressed="false" type="button">Modo livre</button><button class="btn" id="bAjuda" type="button">Como usar</button></div></div>
-  <p class="free-msg" id="freeMsg"></p>
-  <div id="misBody">
-    <div id="mChips"></div>
-    <h3 id="mT" style="margin:0 0 6px;font-size:17px"></h3><p id="mX"></p><p id="mHint"></p>
-    <ul id="mL"></ul><p id="mFb" role="status" aria-live="polite"></p>
-    <div class="mact"><button class="btn" id="mHb" type="button">Dica</button><button class="btn btn-primary" id="mNext" type="button" disabled>Próxima missão</button><button class="btn" id="bCert" type="button">Ver meu certificado</button></div>
-  </div>
-</section>
-</main>
+<body class="bc" data-page="robotica">
+<main class="bc-corpo"><div class="bc-palco"><div class="tres" role="group" aria-label="Robô industrial de 6 eixos em 3D. Arraste para girar a câmera."><div id="cv"></div><div id="vMsg">Carregando o robô...</div><div class="tela" aria-hidden="true"><span id="tE"></span><span id="tP"></span></div></div></div></main>
+<script src="../js/config.js"></script>
+<script src="../js/sessao.js?v=6" defer></script>
 <script src="../js/aprendizado.js?v=12"></script>
+<script src="../js/pino.js?v=1"></script>
+<script src="../js/bancada.js?v=2"></script>
 <script src="../js/vendor/three.min.js"></script>
 <script src="../js/vendor/OrbitControls.js"></script>
 <script src="../js/robo-cinematica.js?v=12"></script>
 <script src="../js/robo-modelo.js?v=12"></script>
 <script>
-const F=MTA.fmt;let free=false,certShown=false;
-const K=RoboCin,$=i=>document.getElementById(i),AX=['A1','A2','A3','A4','A5','A6'];
-let q=K.HOME.slice(),enabled=false,stopped=false,mode='joint',sel=0,speed=40,motion=null,prog=null,jog=null,ct=null,pts=[],progDone=false,mi=0,V=null;
-let grip=K.newGrip(),pc=K.newPiece(),alarm=false,alarmSeen=false,rearmed=false,colWarn='',grabbed=false,droppedOK=false,actx=null;
-const doneM=[0,0,0,0,0,0,0,0],seen=new Set(),mx=[0,0,0,0,0,0],cd=[0,0,0];let base={q:q.slice(),tcp:K.fk(q).tcp};
-let msg='PRESSIONE HABILITAR PARA MOVER',mk='';
-const setMsg=(t,k)=>{msg=t;mk=k||''};
-
-/* ---------- cena 3D (modelo em js/robo-modelo.js) ---------- */
+const K=RoboCin,$=i=>document.getElementById(i),AX=['A1','A2','A3','A4','A5','A6'],XYZ=['X','Y','Z'];
+let q=K.HOME.slice(),en=false,speed=60,mov=null,prog=null,jog=null,ct=null,pts=[],fimProg=false,V=null,grip=K.newGrip(),pc=K.newPiece(),alarme='',viuAl=false,rearm=false,aviso='',pegou=false,soltou=false,lim='',sel='A1',mudo=false,ac=null,pronto=false,vista=0;
+const mx=[0,0,0,0,0,0];let q0=q.slice();const RD=K.fk(K.HOME).R,ALVO=[600,150,600];
 const S0=RoboModelo.cena({labels:true}),M=S0.model;
-function initView(){
-  const S=RoboModelo.render($('cv'),S0,{controls:true,pixelMax:2});
-  document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>S.setView(b.dataset.v));
-  $('bLab').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',String(on));M.labels.forEach(s=>s.visible=on)};
-  V=S;$('vMsg').style.display='none';
-}
-function loadFail(e){$('vMsg').textContent='Não foi possível abrir o 3D neste navegador (WebGL). Atualize o Chrome ou tente outro aparelho. O Teach Pendant continua funcionando.';console.warn(e)}
-const updateModel=()=>RoboModelo.aplicar(M,q,grip.gw,pc);
-function beep(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='square';o.frequency.value=880;g.gain.value=.05;o.connect(g);g.connect(actx.destination);
-  const t=actx.currentTime;g.gain.setValueAtTime(.05,t);g.gain.setValueAtTime(0,t+.15);g.gain.setValueAtTime(.05,t+.3);g.gain.setValueAtTime(0,t+.45);o.start(t);o.stop(t+.5)}catch(e){}}
+
+/* ---------- som: servo e alarme ---------- */
+let gn,os;function audio(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();gn=ac.createGain();gn.gain.value=0;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=900;os=ac.createOscillator();os.type='triangle';os.frequency.value=210;os.connect(f);f.connect(gn);gn.connect(ac.destination);os.start()}if(ac.state==='suspended')ac.resume()}catch(e){ac=null}}
+function servo(on){if(ac)gn.gain.setTargetAtTime(on&&!mudo?.05:0,ac.currentTime,.05)}
+function bipe(){if(!ac||mudo)return;[0,.28].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.type='square';o.frequency.value=880;g.gain.value=.05;o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.14)})}
 
 /* ---------- movimento ---------- */
-function canMove(){if(!enabled){setMsg('PRESSIONE HABILITAR PARA MOVER','warn');return false}return true}
-function startJog(j){if(!canMove())return;if(motion||prog){setMsg('AGUARDE O MOVIMENTO TERMINAR','warn');return}
-  jog=j;if(mode==='cart'){const f=K.fk(q);ct={pos:f.tcp.slice(),R:f.R}}}
-function endJog(){if(jog){jog=null;ct=null;if(enabled)setMsg('PRONTO','')}}
-function jogStep(dt){
-  if(mode==='joint'){
-    const i=jog.axis,l=K.LIM[i],nq=q.slice();let v=q[i]+jog.dir*speed*.6*dt;
-    if(v>=l[1]||v<=l[0]){v=Math.max(l[0],Math.min(l[1],v));setMsg('LIMITE '+AX[i]+' ATINGIDO','warn')}else setMsg('MOVENDO '+AX[i],'');
-    if(Math.abs(v-q[i])<1e-9)return;nq[i]=v;
-    const e=K.check(nq);if(e&&e.indexOf('LIMITE')<0){setMsg(e,'err');return}q=nq;
-  }else{
-    const d=[0,0,0];d[jog.c]=jog.dir;const s=speed*2*dt,np=[ct.pos[0]+d[0]*s,ct.pos[1]+d[1]*s,ct.pos[2]+d[2]*s],r=K.ik(np,ct.R,q);
-    if(!r.q){setMsg(r.err,'warn');return}
-    let m=0;for(let k=0;k<6;k++)m=Math.max(m,Math.abs(r.q[k]-q[k]));
-    if(m>420*dt){setMsg('SINGULARIDADE: MOVIMENTO RECUSADO','warn');return}
-    const e=K.check(r.q);if(e){setMsg(e,e.indexOf('LIMITE')<0?'err':'warn');return}
-    ct.pos=np;q=r.q;setMsg('MOVENDO '+'XYZ'[jog.c]+(jog.dir>0?'+':'−'),'');
-  }
+const livreMov=()=>en&&!mov&&!prog;
+function anda(n,d){return v=>{audio();if(!v){jog=null;ct=null;return}if(!livreMov())return;const i=AX.indexOf(n);jog=i>=0?{i,d}:{c:XYZ.indexOf(n),d};if(i<0){const f=K.fk(q);ct={p:f.tcp.slice(),R:f.R}}}}
+function passoJog(dt){lim='';
+  if(jog.i!==undefined){const i=jog.i,l=K.LIM[i],n=q.slice(),v=Math.max(l[0],Math.min(l[1],q[i]+jog.d*speed*.6*dt));if(v===q[i]){lim='Fim do eixo '+AX[i];return}n[i]=v;const e=K.check(n);if(e){lim='Perto do piso';return}q=n}
+  else{const p=ct.p.slice();p[jog.c]+=jog.d*speed*2*dt;const r=K.ik(p,ct.R,q);if(!r.q){lim='Fora do alcance';return}let m=0;for(let k=0;k<6;k++)m=Math.max(m,Math.abs(r.q[k]-q[k]));if(m>420*dt||K.check(r.q)){lim='O braço não chega assim';return}ct.p=p;q=r.q}}
+function leva(to,ok,dur){const m=Math.max(...to.map((v,i)=>Math.abs(v-q[i])));if(m<.01){ok&&ok();return}mov={a:q.slice(),b:to.slice(),t:0,d:dur||Math.max(.5,m/90),ok}}
+function reta(p,ok,dur){const a=K.fk(q).tcp.slice();mov={reta:1,a,b:p,t:0,d:dur||1.1,ok}}
+const em=(x,y,z)=>K.ik([x,y,z],RD,K.HOME).q;
+function passo(dt){
+  const pq=q.slice(),pg=grip.gw;
+  if(mov){const m=mov;m.t+=dt;const s=Math.min(1,m.t/m.d),e=s*s*(3-2*s);if(m.reta){const r=K.ik(m.a.map((v,i)=>v+(m.b[i]-v)*e),RD,q);if(r.q)q=r.q}else q=m.a.map((v,i)=>v+(m.b[i]-v)*e);if(s>=1){mov=null;m.ok&&m.ok()}}
+  else if(jog&&en)passoJog(dt);
+  if(en){const a=pc.att;K.gripStep(grip,dt,pc,q);if(!a&&pc.att)pegou=true}
+  K.pieceStep(pc,dt);const c=K.collide(q,grip.gw,pc);aviso=c.level===1?c.msg:'';
+  if(c.level===2&&!alarme&&!(pc.fall&&/PEÇA$/.test(c.msg))){q=pq;grip.gw=pg;mov=prog=jog=ct=null;en=false;alarme=c.msg;viuAl=true;bipe()}
+  soltou=pegou&&!pc.att&&!pc.fall&&Math.hypot(pc.c[0]-K.PEC.dest[0],pc.c[1]-K.PEC.dest[1])<50;
+  for(let i=0;i<6;i++)mx[i]=Math.max(mx[i],Math.abs(q[i]-q0[i]));
+  RoboModelo.aplicar(M,q,grip.gw,pc);servo((jog&&en&&!lim)||(mov&&pq.some((v,i)=>Math.abs(v-q[i])>.02)));
 }
-function startMotion(to,done){const m=Math.max(...to.map((v,i)=>Math.abs(v-q[i])));
-  if(m<.01){done&&done();return}motion={from:q.slice(),to:to.slice(),t:0,dur:Math.max(.5,m/(speed*1.5)),done};setMsg('EXECUTANDO MOVIMENTO','')}
-function triggerAlarm(pq,pgw,why){
-  q=pq;grip.gw=pgw;motion=null;prog=null;jog=null;ct=null;enabled=false;stopped=true;alarm=true;alarmSeen=true;
-  setMsg('ALARME: '+why,'err');$('alarmT').textContent='ALARME DE COLISÃO: '+why.replace('COLISÃO ','');$('alarm').classList.add('on');beep();coach(F('Atenção, {n}: o robô parou por segurança. Toque em HABILITAR para rearmar e afaste a ferramenta.'));renderPts()}
-function step(dt){
-  const pq=q.slice(),pgw=grip.gw;
-  if(motion){motion.t+=dt;const s=Math.min(1,motion.t/motion.dur),e=s*s*(3-2*s),m=motion;q=m.from.map((a,i)=>a+(m.to[i]-a)*e);if(s>=1){motion=null;m.done&&m.done()}}
-  else if(jog&&enabled)jogStep(dt);
-  if(enabled){const a0=pc.att;K.gripStep(grip,dt,pc,q);if(!a0&&pc.att)grabbed=true}
-  K.pieceStep(pc,dt);
-  const c=K.collide(q,grip.gw,pc);
-  if(c.level===2&&!alarm)triggerAlarm(pq,pgw,c.msg);else colWarn=c.level===1?c.msg:'';
-  droppedOK=grabbed&&!pc.att&&!pc.fall&&Math.hypot(pc.c[0]-K.PEC.dest[0],pc.c[1]-K.PEC.dest[1])<50&&Math.abs(pc.c[2]-K.PEC.dest[2])<1;
-  updateModel();track();
-}
-function stopAll(){motion=null;prog=null;jog=null;ct=null;enabled=false;stopped=true;setMsg('STOP: MOVIMENTO INTERROMPIDO','err');renderPts()}
-function toggleEnable(){
-  if(enabled){motion=null;prog=null;jog=null;ct=null;enabled=false;setMsg('MOVIMENTO DESABILITADO','')}
-  else{enabled=true;stopped=false;if(alarm){alarm=false;rearmed=true;$('alarm').classList.remove('on');setMsg('ALARME REARMADO: AFASTE A FERRAMENTA','ok');coach(F('Tudo certo, {n}. Agora afaste a ferramenta com cuidado.'))}else setMsg('MOVIMENTO HABILITADO','ok')}
-  renderPts()}
-function goHome(){if(!canMove())return;if(motion||prog)return;startMotion(K.HOME,()=>setMsg('HOME ATINGIDO','ok'))}
-function resetPos(){motion=null;prog=null;jog=null;ct=null;q=K.HOME.slice();grip=K.newGrip();pc=K.newPiece();alarm=false;$('alarm').classList.remove('on');setMsg('CÉLULA REINICIADA','ok');renderPts();updateModel()}
-function gripCmd(v){if(!canMove())return;if(motion||prog){setMsg('AGUARDE O MOVIMENTO TERMINAR','warn');return}K.setGrip(grip,v,pc,q);setMsg(v?'FECHANDO A GARRA':'ABRINDO A GARRA','')}
-/* programa de pontos: cada ponto guarda a posição e o estado da garra */
-function savePoint(){if(pts.length>=10){setMsg('LIMITE DE 10 PONTOS','warn');return}pts.push({q:q.slice(),g:grip.tgt});setMsg('PONTO P'+pts.length+' SALVO (GARRA '+(grip.tgt?'FECHADA':'ABERTA')+')','ok');renderPts()}
-function clearPts(){pts=[];prog=null;progDone=false;renderPts();setMsg('PONTOS APAGADOS','')}
-function runProg(){if(!pts.length){setMsg('GRAVE PELO MENOS UM PONTO','warn');return}if(!canMove()||motion||prog)return;progDone=false;prog={i:0};nextPoint()}
-function nextPoint(){if(!prog)return;
-  if(prog.i>=pts.length){prog=null;progDone=true;setMsg('PROGRAMA CONCLUÍDO','ok');renderPts();return}
-  const i=prog.i++;renderPts();setMsg('EXECUTANDO P'+(i+1),'');
-  startMotion(pts[i].q,()=>{const ch=pts[i].g!==grip.tgt;if(ch)K.setGrip(grip,pts[i].g,pc,q);motion={from:q.slice(),to:q.slice(),t:0,dur:ch?1:.35,done:nextPoint}})}
-function renderPts(){$('pts').innerHTML=pts.length?pts.map((p,i)=>'<span class="'+(prog&&prog.i-1===i?'run':'')+'">P'+(i+1)+' · '+(p.g?'fechada':'aberta')+'</span>').join(''):'<small style="color:var(--mt-mut)">Nenhum ponto salvo. Mova o robô, ajuste a garra e toque em Salvar ponto.</small>'}
-
-/* ---------- Teach Pendant ---------- */
-function buildRows(){
-  const R=$('rows');R.innerHTML='';
-  (mode==='joint'?AX:['X','Y','Z']).forEach((n,i)=>{const r=document.createElement('div');r.className='jr';r.dataset.i=i;
-    r.innerHTML='<b>'+n+'</b><div class="jm"><span class="ang"></span>'+(mode==='joint'?'<div class="bar"><i></i></div>':'<small>mm</small>')+'</div>'+
-      '<button type="button" class="btn jb" data-d="-1" aria-label="'+n+' negativo">−</button><button type="button" class="btn jb" data-d="1" aria-label="'+n+' positivo">+</button>';R.appendChild(r)});
-  markSel();
-}
-function markSel(){document.querySelectorAll('#rows .jr').forEach((r,i)=>r.classList.toggle('sel',mode==='joint'&&i===sel));M.rings.forEach((r,i)=>r.visible=mode==='joint'&&i===sel)}
-function setMode(m){endJog();mode=m;$('mJ').setAttribute('aria-pressed',String(m==='joint'));$('mC').setAttribute('aria-pressed',String(m==='cart'));buildRows();ui()}
-const f1=(x,d)=>x.toFixed(d===undefined?1:d).replace('.',',');
-const _c={};function T(id,v){v=String(v);if(_c['t'+id]===v)return;_c['t'+id]=v;document.getElementById(id).textContent=v}
-function H(id,v){if(_c['h'+id]===v)return;_c['h'+id]=v;document.getElementById(id).innerHTML=v}
-function setT(el,v){if(el.textContent!==v)el.textContent=v}
+function habilita(){audio();en=true;if(alarme){alarme='';rearm=true}ui()}
+function para(){mov=prog=jog=ct=null;en=false;ui()}
+function garra(v){audio();if(livreMov())K.setGrip(grip,v,pc,q);ui()}
+function executa(){audio();if(!livreMov()||!pts.length)return;fimProg=false;prog={i:0};prox();ui()}
+function prox(){if(!prog)return;if(prog.i>=pts.length){prog=null;fimProg=true;return}const p=pts[prog.i++],ok=()=>{const ch=p.g!==grip.tgt;if(ch)K.setGrip(grip,p.g,pc,q);mov={a:q.slice(),b:q.slice(),t:0,d:ch?.9:.15,ok:prox}};p.p?reta(p.p,ok,p.d):leva(p.q,ok)}
+function zera(o){o=o||{};mov=prog=jog=ct=null;alarme='';aviso='';lim='';viuAl=rearm=pegou=soltou=fimProg=false;grip=K.newGrip();pc=K.newPiece();q=(o.q||K.HOME).slice();q0=q.slice();mx.fill(0);en=!!o.en;pts=o.pts||[];speed=o.v||60;
+  const l=o.lab||[];['X','Y','Z'].concat(AX).forEach((n,i)=>{if(M.labels[i])M.labels[i].visible=l.includes(n)});M.rings.forEach((r,i)=>r.visible=l.includes(AX[i])&&l.length<4);M.target.visible=!!o.alvo;document.body.classList.remove('fixo');cam('pad')}
+function cam(n){if(!V)return;V.setView(n);const l=V.look();V.cam.position.lerp(new THREE.Vector3(l[0],l[1],l[2]),n==='topo'?.3:.24)}
+M.target.scale.setScalar(2.4);M.target.material.opacity=.8;
+const J=(n,d,t)=>[t||n+(d>0?' +':' −'),anda(n,d),{cl:'lar',seg:1}],bHab=()=>en?null:[alarme?'Rearmar':'Habilitar o robô',habilita,{cl:'lar'}];
+const dist=()=>{const t=K.fk(q).tcp;return Math.hypot(t[0]-ALVO[0],t[1]-ALVO[1],t[2]-ALVO[2])};
+const bateu=()=>alarme?['<b>Alarme!</b> O robô parou sozinho para não bater. <b>Rearme</b> e afaste a garra.','alerta','ruim']:null;
+const A=[560,260],B=[560,430];
+const PROG=()=>[{p:[...A,420],g:0,d:1.5,n:'indo até a peça'},{p:[...A,316],g:1,d:1.1,n:'descendo para pegar'},{p:[...A,420],g:1,d:1,n:'subindo com a peça'},{p:[...B,420],g:1,d:1.3,n:'levando até o verde'},{p:[...B,316],g:0,d:1.1,n:'descendo para soltar'},{p:[...B,420],g:0,d:1,n:'saindo de perto'}];
+const PASSOS=[
+ {fala:'Este robô tem <b>6 eixos</b>. Habilite e <b>gire a base</b> pelo eixo A1.',dica:'Primeiro <b>Habilitar</b>. Depois segure A1 + ou A1 −. Soltou, ele para.',
+  arma:()=>zera({lab:['A1']}),botoes:()=>en?[J('A1',-1),J('A1',1)]:[bHab()],pronto:()=>mx[0]>=25&&!jog,
+  diz:()=>en?mx[0]<1?['Habilitado. Agora <b>segure</b> um dos botões do A1.','feliz']:null:null,
+  ok:'Isso é <b>habilitar e mover</b>. No robô de verdade, soltou o botão, ele para na hora.'},
+ {fala:'Agora o braço: <b>A2</b> inclina e <b>A3</b> dobra o cotovelo. Mexa nos dois.',dica:'Segure cada botão por um segundo. Se travar, vá para o outro lado.',
+  arma:()=>zera({en:1,lab:['A2','A3']}),botoes:()=>[bHab(),...(en?[J('A2',-1),J('A2',1),J('A3',-1),J('A3',1)]:[])],pronto:()=>mx[1]>=12&&mx[2]>=12&&!jog,
+  diz:()=>bateu()||(lim?[lim+'. Tente o <b>outro lado</b>.','surpreso']:mx[1]>=12?['A2 foi. Falta o <b>A3</b>.','feliz']:mx[2]>=12?['A3 foi. Falta o <b>A2</b>.','feliz']:null),
+  ok:'Eixo por eixo a ponta faz <b>curva</b>. Para andar reto tem jeito melhor.'},
+ {fala:'Agora em <b>linha reta</b>: X, Y e Z. Leve a ponta até a <b>bola verde</b>.',dica:'X vai para a frente, Y para o lado da mesa, Z sobe e desce. Um de cada vez.',
+  arma:()=>zera({en:1,lab:['X','Y','Z'],alvo:1,v:50}),botoes:()=>en?XYZ.map(n=>J(n,1)).concat(XYZ.map(n=>J(n,-1))).map(b=>[b[0],b[1],{cl:'lar tri',seg:1}]):[bHab()],pronto:()=>dist()<=30,
+  diz:()=>{const d=dist(),t=K.fk(q).tcp,m=[0,1,2].map(i=>ALVO[i]-t[i]),k=m.map(Math.abs).indexOf(Math.max(...m.map(Math.abs)));return bateu()||(lim?[lim+'. Volte um pouco.','surpreso']:mx.some(v=>v>1)?['Faltam <b>'+Math.round(d/10)+' cm</b>. Agora ajuda ir em <b>'+XYZ[k]+(m[k]>0?' +':' −')+'</b>.','feliz']:null)},
+  ok:'<b>Chegou!</b> Os seis eixos se mexem juntos para a ponta andar reto. É o modo cartesiano.'},
+ {fala:'A garra está em cima da peça. <b>Desça</b> até ela brilhar e <b>feche a garra</b>.',dica:'Vá em toques curtos no Descer. Quando a peça ficar verde, pare e feche.',
+  arma:()=>zera({en:1,q:em(...A,420),v:28}),botoes:()=>en?[J('Z',-1,'Descer'),J('Z',1,'Subir'),K.graspReady(q,pc)||grip.tgt?[grip.tgt?'Abrir a garra':'Fechar a garra',()=>garra(grip.tgt?0:1),{cl:'lar'}]:null]:[bHab()],pronto:()=>pc.att,
+  diz:()=>bateu()||(K.graspReady(q,pc)?['<b>Brilhou!</b> A altura está certa. Feche a garra.','feliz']:lim?[lim+'.','surpreso']:null),
+  ok:'<b>Pegou!</b> Se descesse mais, batia na mesa. Se fechasse antes, pegava o vento.',humor:'surpreso'},
+ {fala:'Ninguém fica no botão o dia todo. Gravei <b>6 pontos</b> com esse serviço. <b>Execute</b>.',dica:'Toque em Executar e acompanhe os pontos.',
+  arma:()=>zera({en:1,pts:PROG()}),botoes:()=>en?prog||fimProg?[]:[['Executar o programa',executa,{cl:'lar'}]]:[bHab()],pronto:()=>fimProg&&soltou,
+  diz:()=>bateu()||(prog?['Ponto <b>'+prog.i+' de 6</b>: '+pts[prog.i-1].n+'.','normal']:null),
+  ok:'<b>Isso é programar um robô:</b> gravar pontos e a garra em cada um. Depois ele repete sozinho.'},
+ {fala:'E se alguém gravar um ponto errado? <b>Desça até a mesa</b> e veja a proteção.',dica:'Segure Descer. Quando o alarme tocar, toque em Rearmar.',
+  arma:()=>zera({en:1,q:em(640,300,400),v:40}),botoes:()=>en?[J('Z',-1,'Descer')]:[bHab()],pronto:()=>viuAl&&rearm,
+  diz:()=>alarme?['<b>Alarme de colisão!</b> Ele parou a poucos milímetros. Agora <b>rearme</b>.','alerta','ruim']:aviso?['Está <b>perto da mesa</b>...','surpreso']:null,
+  ok:'Alarme se trata assim: <b>olhe a causa</b>, rearme e afaste devagar. Nunca rearme no susto.'}];
+const VEL=[30,60,100],VI=['pad','frente','lado','topo'];
+let tick='';
 function ui(){
-  const f=K.fk(q),t=f.tcp,o=K.abc(f.R);
-  T('sMode',mode==='joint'?'MODO JOINT':'MODO CARTESIAN');
-  T('sEn',alarm?'ALARME':enabled?'HABILITADO':(stopped?'STOP':'DESABILITADO'));
-  $('pLed').className='led'+(enabled?' on':(stopped||alarm)?' stop':'');$('bEn').classList.toggle('on',enabled);T('bEn',enabled?'HABILITADO ✓':'HABILITAR');
-  const st=$('sSt'),warn=!alarm&&colWarn&&mk!=='err';setT(st,warn?'ATENÇÃO: '+colWarn:msg);st.className=warn?'warn':mk;
-  q.forEach((v,i)=>setT($('a'+i),f1(v)+'°'));
-  T('cX',f1(t[0]));T('cY',f1(t[1]));T('cZ',f1(t[2]));T('cA',f1(o[0]));T('cB',f1(o[1]));T('cC',f1(o[2]));
-  T('sG',pc.att?'PEÇA PRESA':grip.tgt?(grip.gw>K.GRIP.empty+.1?'FECHANDO':'FECHADA'):(grip.gw<K.GRIP.open-.1?'ABRINDO':'ABERTA'));
-  T('sP',K.graspReady(q,pc)?'PEÇA ALINHADA: PODE FECHAR':'');
-  document.querySelectorAll('#rows .jr').forEach((r,i)=>{
-    if(mode==='joint'){const l=K.LIM[i];setT(r.querySelector('.ang'),f1(q[i])+'°');
-      r.querySelector('.bar i').style.left=((q[i]-l[0])/(l[1]-l[0])*100)+'%';r.classList.toggle('lim',q[i]<=l[0]+1||q[i]>=l[1]-1)}
-    else setT(r.querySelector('.ang'),f1(t[i]))});
-  T('spdV',speed+'%');missionUI();certCheck();
-}
-
-/* ---------- missões ---------- */
-const MS=[
- {t:'Missão 01: Conhecendo os seis eixos',x:'Um robô industrial tem 6 eixos, de A1 (na base) até A6 (no flange). Toque em cada eixo no Teach Pendant: o anel azul no robô mostra qual é.',h:'A1 gira a base. A2 e A3 levantam e dobram o braço. A4, A5 e A6 orientam o punho, onde fica a ferramenta.',
-  c:()=>AX.map((a,i)=>[a,seen.has(i)])},
- {t:'Missão 02: Movimentando A1, A2 e A3',x:'Toque em HABILITAR. Depois segure + ou − em A1, A2 e A3, movendo cada um pelo menos 20°. Ao soltar, o eixo para.',h:'A1 gira o robô todo. A2 inclina o braço para frente e para trás. A3 dobra o cotovelo.',
-  c:()=>[0,1,2].map(i=>[AX[i]+' 20°',mx[i]>=20])},
- {t:'Missão 03: Movimentando A4, A5 e A6',x:'Agora o punho: mova A4, A5 e A6 pelo menos 20° cada.',h:'A4 gira o antebraço, A5 inclina o punho e A6 gira a ferramenta. Cuide dos limites: a barra do eixo fica amarela perto do fim.',
-  c:()=>[3,4,5].map(i=>[AX[i]+' 20°',mx[i]>=20])},
- {t:'Missão 04: Conhecendo as coordenadas X, Y e Z',x:'Mude para o modo Cartesian e mova a ferramenta pelo menos 80 mm em X, em Y e em Z. Veja os números mudarem na tela.',h:'X vai para a frente do robô, Y para a esquerda e Z para cima. No modo Cartesian a ferramenta anda em linha reta e mantém a orientação.',
-  c:()=>['X','Y','Z'].map((n,i)=>[n+' 80 mm',cd[i]>=80])},
- {t:'Missão 05: Levando a ferramenta a uma posição',x:'Leve a ponta da ferramenta até a esfera verde: X 600, Y 150, Z 600 (tolerância de 20 mm).',h:'Use o modo Cartesian. Aproxime um eixo de cada vez e confira X, Y e Z na tela.',
-  c:()=>{const t=K.fk(q).tcp,d=Math.hypot(t[0]-600,t[1]-150,t[2]-600);return[['Distância do alvo: '+Math.round(d)+' mm',d<=20]]}},
- {t:'Missão 06: Gravando pontos e executando uma sequência',x:'Mova o robô, toque em Salvar ponto (P1). Repita para P2 e P3, em posições diferentes. Cada ponto guarda também se a garra está aberta ou fechada. Depois toque em Executar.',h:'O robô vai de ponto em ponto com movimento suave. Para parar a qualquer momento, use STOP.',
-  c:()=>[['3 pontos salvos',pts.length>=3],['Sequência executada',progDone]]},
- {t:'Missão 07: Pegando e levando a peça',x:'Leve a garra, aberta, até a peça azul, com a ferramenta apontando para baixo. Quando aparecer "PEÇA ALINHADA", toque em FECHAR GARRA. Leve a peça até a área verde da bancada e toque em ABRIR GARRA.',h:'No modo Cartesian, use Z− para descer devagar. A peça brilha em verde quando a garra está bem posicionada. Para fazer isso sozinho, grave os pontos com a garra aberta e fechada e toque em Executar.',
-  c:()=>[['Peça pega',grabbed],['Peça solta na área verde',droppedOK]]},
- {t:'Missão 08: Segurança e alarme de colisão',x:'Um robô de verdade para quando chega perto demais de algo. Habilite o robô, vá para cima da bancada (X+ e Y+) e desça com Z− até o alarme de colisão disparar. Depois toque em HABILITAR para rearmar.',h:'A bancada fica à frente e à esquerda do robô. O alarme dispara a poucos milímetros do tampo. O aviso amarelo "perto da bancada" aparece antes, a 30 mm.',
-  c:()=>[['Alarme disparou',alarmSeen],['Rearmado com HABILITAR',rearmed]]}];
-function track(){for(let i=0;i<6;i++)mx[i]=Math.max(mx[i],Math.abs(q[i]-base.q[i]));const t=K.fk(q).tcp;for(let i=0;i<3;i++)cd[i]=Math.max(cd[i],Math.abs(t[i]-base.tcp[i]))}
-function pickMission(i){mi=i;seen.clear();mx.fill(0);cd.fill(0);base={q:q.slice(),tcp:K.fk(q).tcp.slice()};progDone=false;grabbed=false;alarmSeen=false;rearmed=false;
-  if(i===6){pc=K.newPiece();grip.tgt=0}
-  $('mHint').style.display='none';M.target.visible=i===4&&!free;if(!free)coach(F('{n}, próxima etapa: '+MS[i].t+'.'));ui()}
-function missionUI(){
-  if(free)return;
-  const m=MS[mi],c=m.c(),ok=c.every(x=>x[1]);if(ok&&!doneM[mi]){doneM[mi]=1;coach(F('Muito bem, {n}! '+m.t.split(':')[0]+' concluída.'))}
-  T('mT',m.t);T('mX',m.x);T('mHint',m.h);
-  H('mL',c.map(x=>'<li class="'+(x[1]?'ok':'')+'">'+(x[1]?'✓ ':'○ ')+x[0]+'</li>').join(''));
-  T('mFb',doneM[mi]?(mi<MS.length-1?F('Missão concluída, {n}! Muito bem.'):F('Missão concluída, {n}! Você operou o robô do começo ao fim.')):'');
-  $('mNext').disabled=!doneM[mi]||mi>=MS.length-1;
-  H('mChips',MS.map((_,i)=>'<button type="button" class="btn sm'+(doneM[i]?' ok':'')+'" data-m="'+i+'" aria-current="'+(i===mi)+'" aria-label="Missão '+(i+1)+(doneM[i]?' concluída':'')+'">'+(doneM[i]?'✓ ':'')+(i+1)+'</button>').join(''));
-}
-
-/* ---------- ligações ---------- */
-const rows=$('rows');
-rows.addEventListener('pointerdown',e=>{const r=e.target.closest('.jr'),b=e.target.closest('.jb');if(!r)return;const i=+r.dataset.i;
-  if(mode==='joint'){sel=i;seen.add(i);markSel()}
-  if(!b)return;b.setPointerCapture&&b.setPointerCapture(e.pointerId);e.preventDefault();
-  startJog(mode==='joint'?{axis:i,dir:+b.dataset.d}:{c:i,dir:+b.dataset.d})});
-['pointerup','pointercancel','lostpointercapture'].forEach(t=>rows.addEventListener(t,endJog));
-window.addEventListener('blur',endJog);
-$('mJ').onclick=()=>setMode('joint');$('mC').onclick=()=>setMode('cart');
-$('spd').oninput=e=>{speed=+e.target.value};
-$('bEn').onclick=toggleEnable;$('bHome').onclick=goHome;$('bRst').onclick=resetPos;$('bStop').onclick=stopAll;
-$('gOpen').onclick=()=>gripCmd(0);$('gClose').onclick=()=>gripCmd(1);
-$('bSave').onclick=savePoint;$('bRun').onclick=runProg;$('bClr').onclick=clearPts;$('bPeca').onclick=()=>{pc=K.newPiece();setMsg('PEÇA RECOLOCADA','ok')};
-$('mHb').onclick=()=>{const h=$('mHint');h.style.display=h.style.display==='block'?'none':'block'};
-$('mNext').onclick=()=>pickMission(Math.min(MS.length-1,mi+1));
-$('mChips').onclick=e=>{const b=e.target.closest('[data-m]');if(b)pickMission(+b.dataset.m)};
-document.querySelector('.pend').addEventListener('contextmenu',e=>e.preventDefault());
-
-/* ---------- mensagens pelo nome, modo livre e certificado ---------- */
-function coach(t){$('coach').textContent=t}
-function setFree(v){free=v;$('tMis').setAttribute('aria-pressed',String(!v));$('tLiv').setAttribute('aria-pressed',String(v));
-  $('misBody').style.display=v?'none':'';$('freeMsg').style.display=v?'block':'none';
-  $('freeMsg').textContent=F('{n}, no modo livre você opera o robô como quiser. A peça e a bancada continuam ativas.');
-  M.target.visible=!v&&mi===4;coach(v?F('{n}, modo livre ativado. Explore à vontade.'):F('{n}, de volta às missões.'));ui()}
-function showCert(){MTA.certificado({titulo:'Laboratório de Robótica Industrial',texto:'concluiu as 8 missões do laboratório de robótica industrial: eixos, coordenadas, garra, programação de pontos e segurança.'})}
-function certCheck(){const all=doneM.every(Boolean);$('bCert').style.display=all?'inline-flex':'none';if(!free&&!certShown&&all){certShown=true;showCert()}}
-$('bCert').onclick=showCert;$('tMis').onclick=()=>setFree(false);$('tLiv').onclick=()=>setFree(true);
-$('bAjuda').onclick=()=>MTA.ajuda('Como usar o laboratório',MTA.instrucoesRobo());
-try{initView()}catch(e){loadFail(e);V=null}
-buildRows();renderPts();pickMission(0);updateModel();coach(F('{n}, siga as missões abaixo ou use o modo livre. Comece pela Missão 01.'));
-let last=performance.now(),acc=0;
-function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;step(dt);acc+=dt;if(acc>.08){acc=0;ui()}if(V)V.render();requestAnimationFrame(frame)}
-requestAnimationFrame(frame);
+  if(!pronto)return;const t=K.fk(q).tcp,e=$('tE'),a=alarme?'ALARME':en?'HABILITADO':'DESABILITADO';if(e.textContent!==a){e.textContent=a;e.className=alarme?'al':en?'':'off'}
+  const k=BC.passo,x=k===0?'A1 '+Math.round(q[0])+'°':k===1?'A2 '+Math.round(q[1])+'°  A3 '+Math.round(q[2])+'°':'X '+Math.round(t[0])+'  Y '+Math.round(t[1])+'  Z '+Math.round(t[2]);if(tick!==x)$('tP').textContent=tick=x;
+  BC.olha({},true)}
+BC.monta({nome:'Robô industrial',passos:PASSOS,muda:()=>{pronto=true;ui()},som:m=>{mudo=m;if(m)servo(false)},
+  livre:()=>{zera({lab:AX.concat(XYZ)});document.body.classList.add('fixo');M.rings.forEach((r,i)=>r.visible=AX[i]===sel)},livreFala:'Robô livre! Escolha o eixo, mova, grave pontos e execute o seu programa.',
+  livreBotoes:()=>[en?['Parar',para,{cl:'lar',larga:1}]:[alarme?'Rearmar':'Habilitar',habilita,{cl:'lar',larga:1}]].concat(AX.concat(XYZ).map(n=>[n,()=>{sel=n;M.rings.forEach((r,i)=>r.visible=AX[i]===n);ui()},{cl:'mini',on:sel===n}]),[[sel+' −',anda(sel,-1),{seg:1,off:!en}],[sel+' +',anda(sel,1),{seg:1,off:!en}],
+   [grip.tgt?'Abrir garra':'Fechar garra',()=>garra(grip.tgt?0:1),{p:1,off:!en}],['Salvar ponto'+(pts.length?' ('+pts.length+')':''),()=>{if(pts.length<10)pts.push({q:q.slice(),g:grip.tgt});ui()},{p:1}],['Executar',executa,{p:1,off:!pts.length||!en||!!prog}],['Apagar pontos',()=>{pts=[];ui()},{p:1,off:!pts.length||!!prog}],['Posição inicial',()=>{if(livreMov())leva(K.HOME);ui()},{p:1,off:!en}],['Velocidade '+speed+'%',()=>{speed=VEL[(VEL.indexOf(speed)+1)%3];ui()},{p:1}],['Câmera',()=>{vista=(vista+1)%4;cam(VI[vista])},{p:1}]]),
+  livreDiz:()=>bateu()||(prog?['Executando o ponto <b>'+prog.i+' de '+pts.length+'</b>.','normal']:soltou?['Peça na <b>área verde</b>. Serviço de profissional!','surpreso','bom']:pc.att?['Peça na garra. Leve até a <b>área verde</b> e abra.','feliz']:K.graspReady(q,pc)?['Peça alinhada: pode <b>fechar a garra</b>.','feliz']:lim&&jog?[lim+'.','surpreso']:aviso?['Cuidado, está <b>perto</b> de bater.','surpreso']:null),
+  fim:{fala:'Parabéns, {n}! Você operou um robô de 6 eixos.',titulo:'O que levar daqui',
+   itens:['<b>A1, A2 e A3</b> levam a mão até o lugar. <b>A4, A5 e A6</b> viram o punho.','<b>Eixo a eixo:</b> para sair de posição difícil. <b>Cartesiano:</b> para andar reto.','<b>Programa</b> é uma lista de pontos com a garra aberta ou fechada.','<b>Alarme:</b> causa primeiro, rearme depois, e afaste devagar.','<b>Robô de verdade:</b> ninguém dentro da célula com ele em automático.'],
+   cert:{titulo:'Laboratório de Robótica Industrial',texto:'moveu os eixos, usou coordenadas X, Y e Z, pegou uma peça com a garra, executou um programa e tratou um alarme de colisão.'},
+   prox:{nome:'MecaTech PLAY',url:'play/'}}});
+try{V=RoboModelo.render($('cv'),S0,{controls:true,pixelMax:2});$('vMsg').hidden=true;cam('pad')}catch(e){$('vMsg').textContent='Este navegador não abriu o 3D. Tente atualizar o Chrome ou usar outro aparelho.';console.warn(e)}
+let last=performance.now(),acc=0;(function f(t){const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;passo(dt);acc+=dt;if(acc>.09){acc=0;ui()}if(V)V.render();requestAnimationFrame(f)})(last);
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f125d56c27d24f99a3ac41567d6e7537"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

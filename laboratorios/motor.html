@@ -3,184 +3,164 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Motor trifásico de 12 terminais | MecaTech LAB</title>
+<title>Motor trifásico de 12 pontas: simulador grátis | MecaTech LAB</title>
+<meta name="description" content="Ligue um motor trifásico de 12 pontas no simulador: 380 V, 440 V, inversão de giro, falta de fase e motor queimado. Grátis, no celular ou no computador.">
 <link rel="icon" href="../imagens/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/identidade.css?v=12">
-<script src="../js/global.js?v=16" defer></script>
-<style>
-.lab-main{width:100%;max-width:1000px;margin:0 auto;padding:16px 14px 24px}
-.lab-main h1{font-size:clamp(22px,4vw,32px);margin:0 0 4px}
-.sub{color:var(--mt-mut);margin:0 0 8px}
-.chl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--mt-surf);border:1px solid var(--mt-metal);border-radius:12px;padding:10px 14px;margin-bottom:6px;font-size:14px}
-.chl-info{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1;min-width:220px}
-.chl-act{display:flex;flex-wrap:wrap;gap:6px}
-.badge.ok{background:#DCF3E4;border-color:#15803D;color:#15803D}
-#hint{display:none;background:#EAF0F8;border:1px dashed var(--mt-metal2);border-radius:12px;padding:10px 14px;margin:0 0 8px;font-size:14px;color:var(--mt-mut)}
-.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
-.ctl label{color:var(--mt-mut);font-size:14px}
-.seg{display:flex;gap:6px}.seg .btn[aria-pressed="true"]{background:var(--mt-blue);border-color:var(--mt-blue);color:#FFFFFF}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-#stage{display:block;width:100%;height:auto;border:2px solid var(--mt-text);border-radius:16px;background:#FFFFFF}
-.pn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-@media(max-width:760px){.pn{grid-template-columns:1fr}}
-.box{background:var(--mt-surf);border:1px solid var(--mt-metal);border-radius:14px;padding:12px 14px}
-.box h2{font-size:17px;margin:0 0 8px}
-#res h3{margin:0 0 6px;font-size:18px}#res h3.ok{color:#15803D}#res h3.erro{color:#9B1C14}#res h3.aviso{color:#5C4400}#res h3.perigo{color:#D92D23}
-#res p{margin:0 0 8px;font-size:15px}#res ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--mt-mut)}
-#nets{display:flex;flex-wrap:wrap;gap:6px;min-height:34px}#nets span{padding:3px 10px;border:1px solid var(--mt-metal2);border-radius:999px;background:#F6F9FC;font-size:13px}
-details{background:var(--mt-surf);border:1px solid var(--mt-metal);border-radius:12px;padding:10px 14px;color:var(--mt-mut);font-size:14px;margin-top:12px}
-summary{cursor:pointer;color:var(--mt-text);font-weight:700}details p{margin:8px 0 0}details b{color:var(--mt-text)}
-.mta-placa{margin:8px 0 0;padding-left:18px}
-</style>
+<link rel="stylesheet" href="../css/bancada.css?v=2">
 </head>
-<body data-page="motor">
-<main class="lab-main">
-<h1>Motor trifásico de 12 terminais</h1>
-<p class="sub">Identifique os terminais, feche as bobinas conforme a tensão da rede e ligue o motor. Tudo simulado, sem tensão real.</p>
-<p id="coach" class="coach" role="status" aria-live="polite"></p>
-<div class="chl">
-  <div class="chl-info"><span class="badge" id="cBadge">Desafio 1/5</span><span id="cText"></span></div>
-  <div class="chl-act"><button class="btn sm" id="cHint" type="button">Dica</button><button class="btn sm" id="cNext" type="button">Próximo desafio</button><button class="btn sm" id="cFree" type="button">Modo livre</button><button class="btn sm" id="cCert" type="button" style="display:none">Ver meu certificado</button></div>
-</div>
-<small class="nota">Ao concluir os 5 desafios, você recebe um certificado de conclusão.</small>
-<p id="hint"></p>
-<div class="ctl">
-  <label>Tensão da rede:</label><span class="seg" id="vsel" role="group" aria-label="Tensão da rede"></span>
-  <button class="btn btn-primary sm" id="bOn" type="button">LIGAR</button><button class="btn sm" id="bOff" type="button">DESLIGAR</button>
-  <button class="btn sm" id="bClr" type="button">Limpar fios</button><button class="btn sm" id="bPlaca" type="button">Placa de ligações</button><button class="btn sm" id="bNovo" type="button">Trocar motor</button>
-</div>
-<svg id="stage" role="application" aria-label="Rede trifásica, caixa de ligação com 12 terminais e motor. Arraste de um terminal a outro para criar fios."><g id="gS"></g><g id="gF"></g><g id="gL" pointer-events="none"></g></svg>
-<div class="pn">
-  <section class="box"><h2>Ligações atuais</h2><div id="nets"></div><p style="margin:8px 0 0;font-size:13px;color:var(--mt-mut)">Cada grupo mostra os pontos que estão ligados entre si.</p></section>
-  <section class="box" id="res"><h2>Resultado</h2><p style="color:var(--mt-mut)">Faça as ligações e toque em LIGAR. O simulador verifica tudo.</p></section>
-</div>
-<details><summary>Entenda o motor de 12 terminais</summary>
-<p><b>Bobinas:</b> o motor tem 6 bobinas de 220 V. Cada fase usa duas: U (1–4 e 7–10), V (2–5 e 8–11) e W (3–6 e 9–12).</p>
-<p><b>Paralelo ou série:</b> em paralelo, as duas bobinas da fase dividem a corrente, e em série dividem a tensão. Estrela ou triângulo muda a tensão que cada bobina recebe.</p>
-<p><b>Ligações padrão:</b> 220 V em triângulo paralelo, 380 V em estrela paralela, 440 V em triângulo série e 760 V em estrela série. Em todas, cada bobina recebe 220 V.</p>
-<p><b>Sentido de giro:</b> trocar duas fases quaisquer inverte o sentido.</p>
-<p>A disposição dos terminais na caixa varia entre fabricantes e a numeração segue o padrão de 12 terminais. No mundo real, confira sempre a placa do motor. Aqui é tudo simulado.</p></details>
-</main>
+<body class="bc" data-page="motor">
+<main class="bc-corpo"><div class="bc-palco">
+<svg id="stage" viewBox="0 0 456 462" role="application" aria-label="Caixa de ligação com 12 terminais, rede trifásica e motor. Arraste de um terminal a outro para ligar um fio.">
+<defs>
+<linearGradient id="gBench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7FBFF"/><stop offset="1" stop-color="#D3E6F7"/></linearGradient>
+<pattern id="gGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#0B1F4514"/></pattern>
+<linearGradient id="gCx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8794A6"/><stop offset="1" stop-color="#5E6B7E"/></linearGradient>
+<linearGradient id="gPl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3330"/><stop offset="1" stop-color="#26211F"/></linearGradient>
+<radialGradient id="gLat" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#FFE9A8"/><stop offset=".6" stop-color="#D9A441"/><stop offset="1" stop-color="#93691F"/></radialGradient>
+<linearGradient id="gAco" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0F3F6"/><stop offset="1" stop-color="#AEB8C4"/></linearGradient>
+</defs>
+<g id="gS"></g><g id="gF"></g><g id="gL" pointer-events="none"></g><g id="gA" pointer-events="none"></g>
+</svg>
+</div></main>
+<script src="../js/config.js"></script>
+<script src="../js/sessao.js?v=6" defer></script>
 <script src="../js/aprendizado.js?v=12"></script>
-<script src="../js/motor-logica.js?v=12"></script>
-<script src="../js/fiacao.js?v=12"></script>
+<script src="../js/pino.js?v=1"></script>
+<script src="../js/bancada.js?v=2"></script>
+<script src="../js/motor-logica.js?v=13"></script>
+<script src="../js/fiacao.js?v=13"></script>
 <script>
-const ML=MotorLogica,F=MTA.fmt,$=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',svg=$('stage'),gS=$('gS'),gL=$('gL'),FONT='"Chakra Petch",Arial,sans-serif';
+const ML=MotorLogica,$=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',svg=$('stage'),gS=$('gS'),gL=$('gL'),gA=$('gA'),FONT='Chakra,Arial,sans-serif';
 const E=(t,a,p,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;(p||gS).appendChild(e);return e};
-const CH=[
- {t:'Ligue em 220 V.',d:'Selecione 220 V e feche as bobinas em triângulo paralelo. Toque em LIGAR: o motor deve girar normalmente.',h:'Use a "Placa de ligações" para conferir. Em 220 V cada linha vai a quatro terminais.'},
- {t:'Ligue em 380 V.',d:'Selecione 380 V e feche as bobinas em estrela paralela.',h:'Na estrela paralela, os terminais 4, 5, 6, 10, 11 e 12 ficam todos unidos (ponto de estrela).'},
- {t:'Ligue em 440 V.',d:'Selecione 440 V e feche as bobinas em triângulo série.',h:'Na série, o fim de uma bobina vai ao início da outra: 4 com 7, 5 com 8 e 6 com 9.'},
- {t:'Inverta o sentido de giro.',d:'Faça uma ligação correta (qualquer tensão) trocando duas fases entre si, e veja o motor girar ao contrário.',h:'Basta ligar L2 onde iria L3, e L3 onde iria L2.'},
- {t:'Aprenda com o erro.',d:'É só simulação: monte a ligação de 220 V e alimente com 380 V. Veja o diagnóstico e o motor esquentar até queimar. Depois toque em Trocar motor.',h:'Monte o triângulo paralelo (220 V), mude a tensão da rede para 380 V e toque em LIGAR.'}];
-let VT=220,fio,L,TT,G={},mot,free=false,ch=0,done=[0,0,0,0,0],ann=[0,0,0,0,0],certShown=false,raf=0,last=0,nUltimo=0;
-const novoMotor=()=>({on:false,T:25,queimado:false,rpm:0,ang:0,res:null,tOk:0,trip:false,por:null,acumulou:0});
-mot=novoMotor();
+const CX=[62,138,214],CY=[160,238,316,394],YL=62,M=[360,232,74],FASE={L1:'#E5342B',L2:'#F5B700',L3:'#3B82F6'};
+let VT=380,TT=[],G={},fio,mot,mudo=false,rede={};
+const novo=()=>({on:false,T:25,queimado:false,rpm:0,ang:0,res:null,tOk:0,tOn:0,trip:false});mot=novo();
 
-function layout(){const p=innerWidth<760;
-  return p?{p,w:420,h:1045,rede:[10,20,400,120],L1:[90,102],L2:[210,102],L3:[330,102],plate:[10,160,400,340],col:[100,210,320],row:[232,312,392,472],coil:[10,515,400,110],mot:[210,760,120],g:[40,925,340]}
-  :{p,w:940,h:600,rede:[20,30,190,300],L1:[115,140],L2:[115,220],L3:[115,300],plate:[260,30,320,420],col:[330,420,510],row:[110,200,290,380],coil:[260,465,320,120],mot:[770,175,118],g:[650,350,260]}}
-const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
-function bloco(r,tit){E('rect',{x:r[0],y:r[1],width:r[2],height:r[3],rx:14,fill:'#FFFFFF',stroke:'#0B1F45','stroke-width':2});E('text',{x:r[0]+12,y:r[1]+22,'font-size':12,'font-weight':700,fill:'#465672','font-family':FONT,'letter-spacing':1,'paint-order':'stroke',stroke:'#ffffff','stroke-width':3.5,'stroke-linejoin':'round'},gL,tit)}
-function tn(id,x,y,txt,cor){TT.push({id,x,y});E('circle',{cx:x,cy:y,r:18,fill:cor||'#cfd6de',stroke:'#1b2128','stroke-width':2});E('text',{x,y:y+5.5,'text-anchor':'middle','font-size':16,'font-weight':700,fill:'#ffffff','font-family':FONT,'paint-order':'stroke',stroke:'#0b0f14','stroke-width':4,'stroke-linejoin':'round'},gL,txt)}
-
+/* ---------- desenho ---------- */
+const tx=(x,y,s,sz,f,anc,p)=>E('text',{x,y,'text-anchor':anc||'middle','font-size':sz,'font-weight':700,fill:f,'font-family':FONT},p,s);
 function desenhar(){
-  gS.textContent='';gL.textContent='';TT=[];G={};L=layout();svg.setAttribute('viewBox','0 0 '+L.w+' '+L.h);E('rect',{width:L.w,height:L.h,fill:'#E9EFF7'});
-  bloco(L.rede,'REDE TRIFÁSICA');G.vt=E('text',{x:L.rede[0]+L.rede[2]/2,y:L.rede[1]+(L.p?62:62),'text-anchor':'middle','font-size':26,'font-weight':700,fill:'#1E9BFF','font-family':FONT},gS,VT+' V');
-  [['L1','#D99A00'],['L2','#1E9BFF'],['L3','#D92D23']].forEach(([id,c])=>tn(id,L[id][0],L[id][1],id,c));
-  bloco(L.plate,'CAIXA DE LIGAÇÃO · 12 TERMINAIS');
-  for(let i=0;i<12;i++)tn('T'+(i+1),L.col[i%3],L.row[Math.floor(i/3)],String(i+1));
-  /* bobinas */
-  const [cx0,cy0,cw]=L.coil;bloco(L.coil,'BOBINAS (6 de 220 V)');const cor=['#D99A00','#1E9BFF','#D92D23'];
-  ML.BOBINAS.forEach((b,i)=>{const col=b.fase,lin=(i%2),x=cx0+12+col*(cw-24)/3,y=cy0+38+lin*38,w=(cw-24)/3-8;
-    E('rect',{x,y,width:w,height:30,rx:6,fill:'#FFFFFF',stroke:cor[col],'stroke-width':2});
-    E('text',{x:x+w/2,y:y+20,'text-anchor':'middle','font-size':12,'font-weight':700,fill:cor[col],'font-family':FONT},gS,b.id+' · '+b.a.slice(1)+'–'+b.b.slice(1))});
-  /* motor */
-  const [mx,my,R]=L.mot;
-  G.casa=E('circle',{cx:mx,cy:my,r:R,fill:'#5A6B85',stroke:'#0b0f14','stroke-width':4});
-  for(let a=0;a<360;a+=15){const r1=R-6,r2=R+0,x1=mx+r1*Math.cos(a*Math.PI/180),y1=my+r1*Math.sin(a*Math.PI/180),x2=mx+r2*Math.cos(a*Math.PI/180),y2=my+r2*Math.sin(a*Math.PI/180);E('line',{x1,y1,x2,y2,stroke:'#0b0f14','stroke-width':2,opacity:.7})}
-  E('circle',{cx:mx,cy:my,r:R*.82,fill:'#DCE6F2',stroke:'#0b0f14','stroke-width':3});
-  G.fan=E('g',{});for(let i=0;i<8;i++)E('path',{d:'M0 0L'+R*.66+' '+(-R*.13)+'L'+R*.66+' '+R*.13+'Z',fill:i%2?'#8FA0B8':'#1E9BFF',transform:'rotate('+i*45+')'},G.fan);
-  E('circle',{cx:mx,cy:my,r:R*.14,fill:'#cfd6de',stroke:'#0b0f14','stroke-width':3},gS);
-  G.glow=E('circle',{cx:mx,cy:my,r:R+10,fill:'none',stroke:'#ff4d4d','stroke-width':6,opacity:0},gS);
-  G.smoke=E('g',{opacity:0},gS);[[-30,0],[10,-20],[40,10]].forEach(([dx,dy],i)=>E('circle',{cx:mx+dx,cy:my-R-20+dy-i*14,r:26+i*6,fill:'#6b7480',opacity:.6},G.smoke));
-  E('text',{x:mx,y:my+R+26,'text-anchor':'middle','font-size':12,fill:'#465672','font-family':FONT},gS,'MOTOR · 4 POLOS · 60 Hz · bobinas 220 V');
-  /* termômetro e status */
-  const [gx,gy,gw]=L.g;G.gx=gx;G.gw=gw;
-  E('rect',{x:gx,y:gy,width:gw,height:16,rx:8,fill:'#FFFFFF',stroke:'#0B1F45','stroke-width':2});G.bar=E('rect',{x:gx,y:gy,width:0,height:16,rx:8,fill:'#2ea372'},gS);
-  G.temp=E('text',{x:gx,y:gy+38,'font-size':14,fill:'#0B1F45','font-family':FONT},gS,'25 °C');G.rpm=E('text',{x:gx+gw,y:gy+38,'text-anchor':'end','font-size':14,fill:'#0B1F45','font-family':FONT},gS,'0 rpm');
-  G.st=E('text',{x:gx,y:gy+66,'font-size':15,'font-weight':700,fill:'#0B1F45','font-family':FONT},gS,'Desligado');G.dir=E('text',{x:gx,y:gy+90,'font-size':13,fill:'#465672','font-family':FONT},gS,'');
-  fio.setTerminals(TT);pintar();
+  E('rect',{x:-600,width:1656,height:462,fill:'url(#gBench)'});E('rect',{x:-600,width:1656,height:462,fill:'url(#gGrid)'});
+  /* cabos da rede chegando por cima */
+  CX.forEach((x,i)=>{const c=FASE['L'+(i+1)];E('path',{d:'M'+x+' -6V44',stroke:'#0B1F45','stroke-width':13});E('path',{d:'M'+x+' -6V44',stroke:c,'stroke-width':8})});
+  /* caixa de ligacao */
+  E('rect',{x:8,y:26,width:260,height:428,rx:18,fill:'url(#gCx)',stroke:'#0B1F45','stroke-width':3});
+  E('rect',{x:20,y:38,width:236,height:404,rx:10,fill:'url(#gPl)',stroke:'#0B1F45','stroke-width':2});
+  [[20,38],[256,38],[20,442],[256,442]].forEach(([x,y])=>{const a=x<100?-3:3,b=y<100?-3:3;E('circle',{cx:x+a,cy:y+b,r:5,fill:'#C5CED8',stroke:'#0B1F45','stroke-width':1.5})});
+  E('path',{d:'M30 108H246',stroke:'#ffffff30','stroke-width':2,'stroke-dasharray':'5 6'});
+  CX.forEach((x,i)=>borne('L'+(i+1),x,YL,'L'+(i+1),FASE['L'+(i+1)]));
+  for(let i=0;i<12;i++)borne('T'+(i+1),CX[i%3],CY[i/3|0],String(i+1));
+  /* painel da rede */
+  E('rect',{x:282,y:14,width:162,height:76,rx:12,fill:'url(#gAco)',stroke:'#0B1F45','stroke-width':3});
+  E('rect',{x:292,y:24,width:104,height:56,rx:6,fill:'#10231A',stroke:'#0B1F45','stroke-width':2});
+  tx(344,40,'REDE',11,'#8CF0B4');G.v=tx(344,68,'',25,'#8CF0B4');
+  G.lp=E('circle',{cx:420,cy:42,r:10,fill:'#5E6B7E',stroke:'#0B1F45','stroke-width':2.5});G.st=tx(420,72,'OFF',12,'#0B1F45');
+  /* motor de frente (lado do ventilador) */
+  const [x,y,R]=M;
+  E('path',{d:'M'+(x-62)+' '+(y+52)+'L'+(x-76)+' '+(y+92)+'H'+(x+76)+'L'+(x+62)+' '+(y+52)+'Z',fill:'#3D5273',stroke:'#0B1F45','stroke-width':3,'stroke-linejoin':'round'});
+  E('rect',{x:x-84,y:y+88,width:168,height:10,rx:3,fill:'#2C3E5C',stroke:'#0B1F45','stroke-width':2.5});
+  E('rect',{x:x-30,y:y-R-17,width:60,height:24,rx:5,fill:'#4E6489',stroke:'#0B1F45','stroke-width':3});
+  G.al=E('g',{});for(let a=0;a<360;a+=12){const q=a*Math.PI/180;E('path',{d:'M'+(x+(R-6)*Math.cos(q))+' '+(y+(R-6)*Math.sin(q))+'L'+(x+(R+5)*Math.cos(q))+' '+(y+(R+5)*Math.sin(q)),stroke:'#0B1F45','stroke-width':5,'stroke-linecap':'round'},G.al)}
+  G.casa=E('circle',{cx:x,cy:y,r:R,fill:'#4E6489',stroke:'#0B1F45','stroke-width':3});
+  E('circle',{cx:x,cy:y,r:R*.83,fill:'#13233F'});
+  G.fan=E('g',{});for(let i=0;i<7;i++)E('path',{d:'M0 0Q'+R*.34+' '+(-R*.28)+' '+R*.76+' '+(-R*.12)+'Q'+R*.6+' '+R*.2+' 0 0Z',fill:i?'#8FB4DE':'#FF8A1F',stroke:'#0B1F45','stroke-width':1.5,transform:'rotate('+i*360/7+')'},G.fan);
+  E('circle',{r:R*.17,fill:'#D9E2EC',stroke:'#0B1F45','stroke-width':2.5},G.fan);
+  [.36,.6].forEach(k=>E('circle',{cx:x,cy:y,r:R*k,fill:'none',stroke:'#0B1F45','stroke-width':2.5,opacity:.75}));
+  [0,45,90,135].forEach(a=>{const q=a*Math.PI/180,c=R*.83;E('path',{d:'M'+(x-c*Math.cos(q))+' '+(y-c*Math.sin(q))+'L'+(x+c*Math.cos(q))+' '+(y+c*Math.sin(q)),stroke:'#0B1F45','stroke-width':2.5,opacity:.75})});
+  G.seta=E('path',{fill:'none',stroke:'#FF8A1F','stroke-width':6,'stroke-linecap':'round','stroke-linejoin':'round',opacity:0});
+  G.fum=E('g',{opacity:0});[[-26,0,20],[8,-14,26],[34,4,18]].forEach(([a,b,r])=>E('circle',{cx:x+a,cy:y-46+b,r,fill:'#5B6470',opacity:.8,class:'fum'},G.fum));
+  /* mostradores */
+  E('rect',{x:282,y:346,width:162,height:100,rx:12,fill:'#fff',stroke:'#0B1F45','stroke-width':3});
+  tx(296,370,'Rotação',13,'#465672','start');G.rpm=tx(432,371,'0 rpm',17,'#0B1F45','end');
+  tx(296,398,'Temperatura',13,'#465672','start');G.tmp=tx(432,399,'25 °C',17,'#0B1F45','end');
+  E('rect',{x:296,y:412,width:136,height:16,rx:8,fill:'#E3EBF4',stroke:'#0B1F45','stroke-width':2});G.bar=E('rect',{x:298,y:414,width:0,height:12,rx:6,fill:'#15803D'});
 }
+function borne(id,x,y,txt,cor){TT.push({id,x,y});
+  E('rect',{x:x-24,y:y-24,width:48,height:48,rx:8,fill:cor||'#4A423E',stroke:'#0B1F45','stroke-width':2});
+  E('circle',{cx:x,cy:y,r:16,fill:'url(#gLat)',stroke:'#0B1F45','stroke-width':2});
+  E('path',{d:[0,1,2,3,4,5].map(i=>(i?'L':'M')+(x+9*Math.cos(i*Math.PI/3)).toFixed(1)+' '+(y+9*Math.sin(i*Math.PI/3)).toFixed(1)).join('')+'Z',fill:'#F4D27A',stroke:'#6E4E14','stroke-width':1.5});
+  E('rect',{x:x-38,y:y-34,width:txt.length>1?26:20,height:20,rx:5,fill:'#fff',stroke:'#0B1F45','stroke-width':1.5},gL);tx(x-38+(txt.length>1?13:10),y-19,txt,15,'#0B1F45','middle',gL)}
+/* fios: na mesma coluna abre para o lado; no resto, barriga leve */
+function caminho(a,b,i){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;let k=d<90?12:18+d*.13;if(Math.abs(dx)<2){k*=a.x>200?-1:1;if(dy<0)k=-k;return 'M'+a.x+' '+a.y+'Q'+(a.x+dx/2+(dy<0?-k:k)*1.5)+' '+(a.y+dy/2)+' '+b.x+' '+b.y}
+  return 'M'+a.x+' '+a.y+'Q'+(a.x+dx/2)+' '+(a.y+dy/2+k*1.4+(i%3)*5)+' '+b.x+' '+b.y}
+function cor(w){const l=['L1','L2','L3'].find(n=>w[0]===n||w[1]===n)||(rede.idx&&['L1','L2','L3'].find(n=>rede.idx[n]===rede.idx[w[0]]));return FASE[l]||'#E58A3C'}
+const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const setT=(e,v)=>{if(e.textContent!==v)e.textContent=v};
+const gira=()=>mot.on&&mot.res&&mot.res.partida&&['ok','sobretensao','subtensao'].includes(mot.res.estado);
 function pintar(){
-  const [mx,my,R]=L.mot,r=mot.res,rod=mot.on&&r&&r.partida&&['ok','sobretensao','subtensao'].includes(r.estado);
-  const trava=mot.on&&r&&!rod&&r.estado!=='aberto',j=trava?(Math.random()-.5)*5:0;
-  G.fan.setAttribute('transform','translate('+(mx+j)+','+(my+j)+') rotate('+(mot.ang*180/Math.PI)%360+')');
-  G.casa.setAttribute('fill',mix('#5A6B85','#c0392b',Math.min(1,Math.max(0,(mot.T-60)/95))));
-  G.glow.setAttribute('opacity',mot.on&&mot.T>110?(mot.T>135?.9:.5):0);G.smoke.setAttribute('opacity',mot.queimado?1:0);
-  const f=Math.min(1,Math.max(0,(mot.T-25)/130));G.bar.setAttribute('width',G.gw*f);G.bar.setAttribute('fill',mot.T>135?'#ff4d4d':mot.T>105?'#ff9a52':mot.T>80?'#D99A00':'#2ea372');
-  setT(G.temp,Math.round(mot.T)+' °C'+(mot.T>=155?'  (limite do isolamento)':''));setT(G.rpm,Math.round(mot.rpm)+' rpm');
-  setT(G.st,mot.queimado?'MOTOR QUEIMADO':mot.trip?'Disjuntor desarmou (curto-circuito)':!mot.on?'Desligado':r&&r.estado==='aberto'?'Ligado, sem corrente (circuito aberto)':rod?(mot.T>105?'Em operação, mas sobreaquecendo':'Em operação'):'Rotor travado: zumbido e corrente alta');
-  G.st.setAttribute('fill',mot.queimado||mot.trip?'#D92D23':trava||mot.T>105?'#D99A00':mot.on&&rod?'#15803D':'#0B1F45');
-  setT(G.dir,rod?('Sentido de giro: '+(r.sentido==='invertido'?'anti-horário':'horário')):'');
+  const [x,y,R]=M,r=mot.res,rod=gira(),trava=mot.on&&r&&!rod&&r.estado!=='aberto',j=trava?(Math.random()-.5)*4:0;
+  G.fan.setAttribute('transform','translate('+(x+j)+','+(y+j)+') rotate('+(mot.ang*180/Math.PI)%360+')');
+  G.casa.setAttribute('fill',mix('#4E6489','#D92D23',Math.min(1,Math.max(0,(mot.T-60)/95))));G.fum.setAttribute('opacity',mot.queimado?1:0);
+  G.bar.setAttribute('width',132*Math.min(1,Math.max(0,(mot.T-25)/130)));G.bar.setAttribute('fill',mot.T>120?'#D92D23':mot.T>85?'#F08A24':'#15803D');
+  setT(G.tmp,Math.round(mot.T)+' °C');setT(G.rpm,Math.round(mot.rpm)+' rpm');setT(G.v,VT+' V');
+  setT(G.st,mot.trip?'CAIU':mot.on?'ON':'OFF');G.lp.setAttribute('fill',mot.trip?'#FF7070':mot.on?'#3FD98B':'#5E6B7E');
+  const inv=r&&r.sentido==='invertido';G.seta.setAttribute('opacity',rod&&mot.rpm>300?1:0);
+  if(rod){const q=inv?-1:1,k=R+17;G.seta.setAttribute('d','M'+(x-q*k*.94)+' '+(y-k*.34)+'A'+k+' '+k+' 0 0 '+(inv?0:1)+' '+(x-q*k*.5)+' '+(y-k*.866)+'m'+(-q*14)+' '+(-3)+'l'+(q*14)+' 3l'+(-q*3)+' 14')}
 }
-function step(dt){
+/* ---------- fisica (mesma do simulador anterior) ---------- */
+function passo(dt){
   const r=mot.res;
-  if(mot.on&&r){
-    const P=r.estado==='aberto'?0:r.P,Tss=25+80*P;mot.T+=(Tss-mot.T)*Math.min(1,dt/6);
-    const roda=r.partida&&['ok','sobretensao','subtensao'].includes(r.estado);
-    mot.rpm+=((roda?1750*Math.min(1,Math.max(.5,r.f)):0)-mot.rpm)*Math.min(1,dt*1.2);
-    mot.tOk=roda&&r.estado==='ok'?mot.tOk+dt:0;
-    if(mot.T>=155)queimou();
-  }else{mot.rpm+=(0-mot.rpm)*Math.min(1,dt*1.5);mot.T+=(25-mot.T)*Math.min(1,dt/15);mot.tOk=0}
-  const dir=r&&r.sentido==='invertido'?-1:1;mot.ang+=dir*(mot.rpm/1750)*8*Math.PI*dt;
-  pintar();challenge();
+  if(mot.on&&r){mot.tOn+=dt;const P=r.estado==='aberto'?0:r.P;mot.T+=(25+80*P-mot.T)*Math.min(1,dt/6);const roda=gira();
+    mot.rpm+=((roda?1750*Math.min(1,Math.max(.5,r.f)):0)-mot.rpm)*Math.min(1,dt*1.2);mot.tOk=roda&&r.estado==='ok'?mot.tOk+dt:0;
+    if(mot.T>=155){mot.queimado=true;mot.on=false;mot.rpm=0;olha()}}
+  else{mot.rpm+=(0-mot.rpm)*Math.min(1,dt*1.8);mot.T+=(25-mot.T)*Math.min(1,dt/(mot.queimado?40:9));mot.tOk=0;mot.tOn=0}
+  mot.ang+=(r&&r.sentido==='invertido'?-1:1)*(mot.rpm/1750)*7*Math.PI*dt;pintar();som();
+  if(mot.on)olha();
 }
-function queimou(){mot.queimado=true;mot.on=false;mot.rpm=0;if(mot.res&&mot.res.estado==='sobretensao')mot.por='sobretensao';atualizarBotoes();
-  coach(F('{n}, o motor queimou. Na prática isso custa caro e para a produção: confira sempre a placa e a tensão antes de energizar. Toque em Trocar motor.'));
-  $('res').insertAdjacentHTML('beforeend','<p style="color:#D92D23;font-weight:700">O isolamento das bobinas passou do limite e o motor queimou.</p>')}
-function resultado(r){
-  const cls={ok:'ok',sobretensao:'perigo',subtensao:'erro',invalida:'erro',aberto:'aviso',curto:'perigo',fase:'perigo'}[r.estado];
-  $('res').innerHTML='<h2>Resultado</h2><h3 class="'+cls+'">'+r.titulo+'</h3><p>'+r.texto+'</p>'+(r.detalhes.length?'<details><summary>Ver detalhes do diagnóstico</summary><ul>'+r.detalhes.map(x=>'<li>'+x+'</li>').join('')+'</ul></details>':'')}
-function ligar(){
-  if(mot.on||mot.queimado)return;
-  const r=ML.analisar(fio.wires,VT);mot.res=r;mot.trip=false;mot.T=Math.max(25,mot.T);resultado(r);
-  if(r.estado==='curto'){mot.trip=true;atualizarBotoes();coach(F('Calma, {n}: o disjuntor desarmou por causa do curto-circuito entre fases. É a proteção funcionando. Desfaça a ligação e tente de novo.'));pintar();return}
-  mot.on=true;fio.bloqueado=true;atualizarBotoes();
-  coach(r.estado==='ok'?F('Muito bem, {n}! Ligação correta: o motor está girando.'):r.estado==='aberto'?F('{n}, não há corrente: o circuito está aberto. Veja o resultado.'):F('Atenção, {n}: essa ligação tem problema. Leia o diagnóstico e desligue se o motor esquentar.'));
-  pintar()}
-function desligar(){if(!mot.on)return;mot.on=false;fio.bloqueado=mot.queimado;atualizarBotoes();coach(F('{n}, motor desligado. Agora você pode mexer nos fios.'));pintar()}
-function atualizarBotoes(){$('bOn').disabled=mot.on||mot.queimado;$('bOff').disabled=!mot.on;$('vsel').querySelectorAll('button').forEach(b=>b.disabled=mot.on||mot.queimado);fio.bloqueado=mot.on||mot.queimado}
-function redesAtuais(){
-  const r=ML.redes(fio.wires),nm=n=>n[0]==='T'?n.slice(1):n,gs=r.lista.filter(g=>g.length>1).map(g=>g.slice().sort((a,b)=>(a[0]==='L'?-1:1)-(b[0]==='L'?-1:1)||(a[0]==='L'?a.localeCompare(b):+a.slice(1)-+b.slice(1))));
-  $('nets').innerHTML=gs.length?gs.map(g=>'<span>'+g.map(nm).join(' · ')+'</span>').join(''):'<span style="color:var(--mt-mut);border-style:dashed">nenhuma ligação ainda</span>';
-  if(mot.trip)mot.trip=false;
-}
-function setT(el,v){if(el.textContent!==v)el.textContent=v}
-function challenge(){
-  const r=mot.res,ok=[VT===220&&mot.tOk>=1.5,VT===380&&mot.tOk>=1.5,VT===440&&mot.tOk>=1.5,mot.tOk>=1.5&&r&&r.sentido==='invertido',mot.por==='sobretensao'];
-  if(!free&&!done[ch]&&ok[ch]&&(ch!==3||true))done[ch]=1;
-  setT($('cBadge'),free?'Modo livre':'Desafio '+(ch+1)+'/5'+(done[ch]?' ✓':''));{const cn='badge'+(free||done[ch]?' ok':'');if($('cBadge').className!==cn)$('cBadge').className=cn}
-  setT($('cText'),free?'Monte do seu jeito: escolha a tensão, ligue os fios e leia o diagnóstico.':CH[ch].t+' '+CH[ch].d);
-  $('cNext').style.display=free?'none':'';$('cHint').style.display=free?'none':'';setT($('cFree'),free?'Voltar aos desafios':'Modo livre');setT($('hint'),CH[ch].h);
-  if(!free&&done[ch]&&!ann[ch]){ann[ch]=1;coach(ch===4?F('Muito bem, {n}! Desafio 5 concluído: o motor queimou por sobretensão. Na prática isso custa caro, então confira sempre a placa e a tensão antes de energizar. Toque em Trocar motor.'):F('Muito bem, {n}! Desafio '+(ch+1)+' concluído.'))}
-  const todos=done.every(Boolean);$('cCert').style.display=todos?'':'none';if(todos&&!certShown&&!free){certShown=true;setTimeout(showCert,ch===4?3000:0)}
-}
-function coach(t){$('coach').textContent=t}
-function showCert(){MTA.certificado({titulo:'Motor Trifásico de 12 Terminais',texto:'concluiu os 5 desafios do simulador de motor trifásico: ligações em 220, 380 e 440 V, inversão do sentido de giro e diagnóstico de sobretensão.'})}
-function placa(){const v=VT;MTA.ajuda('Placa de ligações: '+v+' V','<p>Ligação <b>'+ML.CONF[v].nome+'</b>. Cada bobina recebe 220 V.</p><ul class="mta-placa">'+ML.placa(v).map(x=>'<li>'+x+'</li>').join('')+'</ul><p style="color:var(--mt-mut);font-size:13px">Confira sempre a placa do seu motor: a numeração segue o padrão de 12 terminais, mas a caixa varia entre fabricantes.</p>')}
-function trocarMotor(){mot=novoMotor();fio.bloqueado=false;atualizarBotoes();$('res').innerHTML='<h2>Resultado</h2><p style="color:var(--mt-mut)">Motor novo instalado. Faça as ligações e toque em LIGAR.</p>';coach(F('{n}, motor novo instalado. Faça as ligações com atenção.'));pintar()}
-function pickChallenge(i){ch=i;$('hint').style.display='none';coach(F('{n}, próxima etapa: '+CH[i].t));challenge()}
-function setV(v){if(mot.on||mot.queimado)return;VT=v;$('vsel').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===v)));if(G.vt)G.vt.textContent=v+' V'}
+/* ---------- som do motor ---------- */
+let ac,gn,os;function som(){const on=!mudo&&mot.on&&mot.res&&mot.res.estado!=='aberto';if(!ac)return;const r=mot.rpm/1750;gn.gain.setTargetAtTime(on?(gira()?.05*r:.07):mot.rpm>200?.05*r*!mudo:0,ac.currentTime,.08);os.frequency.setTargetAtTime(gira()||!mot.on?60+90*r:60,ac.currentTime,.08)}
+function audio(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();gn=ac.createGain();gn.gain.value=0;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=520;os=ac.createOscillator();os.type='sawtooth';os.frequency.value=60;os.connect(f);f.connect(gn);gn.connect(ac.destination);os.start()}if(ac.state==='suspended')ac.resume()}catch(e){ac=null}}
+/* ---------- comandos ---------- */
+function ligar(){if(mot.on||mot.queimado)return;audio();const r=ML.analisar(fio.wires,VT);mot.res=r;mot.trip=r.estado==='curto';mot.on=!mot.trip;mot.tOn=mot.tOk=0;fio.bloqueado=mot.on;olha()}
+function desligar(){mot.on=false;fio.bloqueado=mot.queimado;olha()}
+const tem=(a,b)=>fio.wires.some(w=>(w[0]===a&&w[1]===b)||(w[0]===b&&w[1]===a));
+const P380=[['T1','T7'],['T2','T8'],['T3','T9'],['T4','T5'],['T5','T6'],['T10','T11'],['T11','T12'],['T6','T12']],FS=[['L1','T1'],['L2','T2'],['L3','T3']];
+const P440=[['T1','T12'],['T2','T10'],['T3','T11']],P220=[['T1','T6'],['T1','T7'],['T6','T12'],['T2','T4'],['T2','T8'],['T4','T10'],['T3','T5'],['T3','T9'],['T5','T11']];
+function carrega(v,l){mot=novo();VT=v;fio.bloqueado=false;fio.load(l)}
+let pronto=false;
+function olha(){if(!pronto)return;rede=ML.redes(fio.wires);dica();BC.olha(mot,!fio.drag)}
+const bLig=()=>[mot.on?['Desligar',desligar,{cl:'lar'}]:['Ligar o motor',ligar,{cl:'lar'}]];
+const erro=r=>!r.res?null:r.trip?['<b>Curto!</b> Duas fases se encontraram e o disjuntor caiu. Desfaça essa ligação.','alerta','ruim']:!r.on?null:r.res.estado==='fase'?['Só <b>zumbe</b>: está chegando fase de menos. Desligue antes que queime.','alerta','ruim']:r.res.estado==='aberto'?['Ligou e nada: a corrente não tem caminho completo.','surpreso']:r.res.estado==='ok'?null:['Assim <b>não gira direito e esquenta</b>. Desligue e confira os fios.','alerta','ruim'];
+const PASSOS=[
+ {fala:'A rede é de <b>380 V</b> e as bobinas já estão fechadas. Ligue <b>L1 no 1, L2 no 2 e L3 no 3</b>.',dica:'Arraste do parafuso de cima até o número de baixo. Também vale tocar em um e depois no outro.',mostra:1,
+  arma:()=>carrega(380,P380),botoes:()=>FS.every(f=>tem(...f))||mot.on?bLig():[],pronto:r=>r.tOk>1.3,
+  diz:r=>erro(r)||(r.on?['Partindo...','feliz']:FS.every(f=>tem(...f))?['As três fases estão no lugar. <b>Ligue o motor</b>.','feliz']:null),
+  ok:'<b>Girou!</b> Cada bobina foi feita para 220 V, e nesta ligação é isso que ela recebe.'},
+ {fala:'Agora faça girar <b>ao contrário</b>. Segredo de técnico: basta <b>trocar duas fases</b>.',dica:'Toque nos fios de L2 e L3 para tirar. Depois ligue cruzado: <b>L2 no 3 e L3 no 2</b>.',
+  arma:()=>carrega(380,P380.concat(FS)),botoes:bLig,pronto:r=>r.tOk>1.6&&r.res.sentido==='invertido',
+  diz:r=>erro(r)||(r.on&&r.res.sentido!=='invertido'?['Ainda gira para o mesmo lado. Desligue e <b>troque duas fases</b>.','surpreso']:r.on?['Olhe a seta...','feliz']:tem('L2','T3')&&tem('L3','T2')?['Cruzou as duas. <b>Ligue</b> e veja.','feliz']:null),
+  ok:'<b>Inverteu!</b> Trocar duas fases quaisquer muda o sentido de giro.',humor:'surpreso'},
+ {fala:'Um defeito que eu vejo muito: <b>falta de fase</b>. Tire um fio que vem de L1, L2 ou L3 e ligue.',dica:'Toque em cima do fio colorido que sai de <b>L3</b>. Ele some. Depois ligue o motor.',
+  arma:()=>carrega(380,P380.concat(FS)),botoes:bLig,pronto:r=>r.on&&r.res.estado==='fase'&&r.tOn>2.6,
+  diz:r=>r.on&&r.res.estado==='fase'?['Escute: ele <b>zumbe e não sai do lugar</b>.','alerta','ruim']:r.on?['Com as três fases ele gira normal. Desligue e <b>tire um fio</b> de cima.','normal']:FS.some(f=>!tem(...f))?['Faltando uma fase. Agora <b>ligue</b>.','normal']:erro(r),
+  ok:'Sem uma fase o motor trava e <b>esquenta rápido</b>. É das maiores causas de motor queimado.',humor:'alerta'},
+ {fala:'Mudou a rede: <b>440 V</b>. Coloque as bobinas em série: <b>4 com 7, 5 com 8 e 6 com 9</b>.',dica:'O 7 fica logo abaixo do 4, o 8 abaixo do 5 e o 9 abaixo do 6. São três fios curtos.',
+  arma:()=>carrega(440,P440.concat(FS)),botoes:()=>SER.every(f=>tem(...f))||mot.on?bLig():[],pronto:r=>r.tOk>1.3,
+  diz:r=>erro(r)||(r.on?['Partindo...','feliz']:SER.every(f=>tem(...f))?['Série fechada. <b>Ligue o motor</b>.','feliz']:null),
+  ok:'Em série, duas bobinas <b>dividem</b> os 440 V: 220 V para cada uma.'},
+ {fala:'Para fechar, um erro caro: motor ligado para <b>220 V</b> em rede de <b>380 V</b>. Aqui pode. Ligue.',dica:'Toque em <b>Ligar o motor</b> e olhe a temperatura.',
+  arma:()=>carrega(380,P220.concat(FS)),botoes:()=>mot.on?[]:[['Ligar o motor',ligar,{cl:'lar'}]],pronto:r=>r.queimado,
+  diz:r=>r.on?(r.T>80?['Cheiro de verniz queimando...','alerta','ruim']:['Girou forte. Mas olhe a <b>temperatura</b>.','surpreso']):null,
+  ok:'<b>Queimou!</b> Cada bobina levou 380 V e só aguenta 220 V. Leia a placa do motor antes de ligar.',humor:'alerta'}];
+const SER=[['T4','T7'],['T5','T8'],['T6','T9']];
+function dica(){gA.replaceChildren();if(!BC.dica||mot.on||fio.drag)return;const p=fio.pos,k=BC.passo,s=(a,b)=>BC.seta(gA,p[a],p[b],22);
+  if(k===0){const f=FS.find(f=>!tem(...f));if(f)s(...f)}
+  else if(k===1){const a=[['L2','T3'],['L3','T2']];[['L2','T2'],['L3','T3']].filter(f=>tem(...f)).forEach(f=>BC.aro(gA,(p[f[0]].x+p[f[1]].x)/2,(p[f[0]].y+p[f[1]].y)/2,20));if(!tem('L2','T2')&&!tem('L3','T3'))a.filter(f=>!tem(...f)).slice(0,1).forEach(f=>s(...f))}
+  else if(k===2){if(FS.every(f=>tem(...f)))BC.aro(gA,p.L3.x,(p.L3.y+p.T3.y)/2,20)}
+  else if(k===3){const f=SER.find(f=>!tem(...f));if(f)s(...f)}}
+const placa=()=>MTA.ajuda('Ligação para '+VT+' V','<p><b>'+ML.CONF[VT].nome[0].toUpperCase()+ML.CONF[VT].nome.slice(1)+'</b></p><ul class="mta-placa">'+ML.placa(VT).map(x=>'<li>'+x+'</li>').join('')+'</ul><p>A posição dos bornes muda entre fabricantes. No motor de verdade, vale a placa dele.</p>');
 
-fio=new Fiacao(svg,{layer:$('gF'),onChange:redesAtuais,max:40});
-ML.TENSOES.forEach(v=>{const b=document.createElement('button');b.type='button';b.className='btn sm';b.dataset.v=v;b.textContent=v+' V';b.setAttribute('aria-pressed',String(v===VT));b.onclick=()=>setV(v);$('vsel').appendChild(b)});
-$('bOn').onclick=ligar;$('bOff').onclick=desligar;$('bClr').onclick=()=>fio.clear();$('bPlaca').onclick=placa;$('bNovo').onclick=trocarMotor;
-$('cHint').onclick=()=>{const h=$('hint');h.style.display=h.style.display==='block'?'none':'block'};$('cNext').onclick=()=>pickChallenge((ch+1)%5);
-$('cFree').onclick=()=>{free=!free;$('hint').style.display='none';challenge();coach(free?F('{n}, modo livre ativado. Monte do seu jeito.'):F('{n}, de volta aos desafios.'))};$('cCert').onclick=showCert;
-let larg=innerWidth<760;addEventListener('resize',()=>{const p=innerWidth<760;if(p!==larg){larg=p;desenhar();redesAtuais()}});
-desenhar();redesAtuais();atualizarBotoes();coach(F('{n}, siga os desafios abaixo ou use o modo livre. Comece pelo de 220 V.'));challenge();
-last=performance.now();function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;step(dt);raf=requestAnimationFrame(frame)}raf=requestAnimationFrame(frame);
+desenhar();fio=new Fiacao(svg,{layer:$('gF'),onChange:()=>{mot.trip=false;if(!mot.on&&!mot.queimado)mot.res=null;rede=ML.redes(fio.wires);olha()},max:40,raio:28,fino:7,cor,caminho});
+const rn=fio.render.bind(fio);fio.render=()=>{rede=ML.redes(fio.wires);rn();if(pronto)dica()};fio.setTerminals(TT);
+BC.monta({nome:'Motor trifásico',passos:PASSOS,muda:()=>{pronto=true;olha()},som:m=>{mudo=m;som()},
+  livre:()=>{carrega(VT,[]);olha()},livreFala:'Bancada livre! Escolha a tensão, feche as bobinas e ligue. A <b>placa</b> mostra a ligação certa.',
+  livreBotoes:()=>[mot.queimado?['Trocar o motor',()=>{const w=fio.wires;carrega(VT,w);olha()},{cl:'lar',larga:1}]:mot.on?['Desligar',desligar,{cl:'lar',larga:1}]:['Ligar o motor',ligar,{cl:'lar',larga:1}]].concat(ML.TENSOES.map(v=>[v+' V',()=>{VT=v;olha()},{p:1,on:v===VT,off:mot.on}])).concat([['Ver a placa',placa,{p:1}]]),
+  livreDiz:r=>r.queimado?['<b>Queimou.</b> Troque o motor e confira a placa antes de ligar de novo.','alerta','ruim']:!r.res?null:r.on&&r.res.estado==='ok'?['<b>Ligação certa</b> para '+VT+' V. Gira no sentido '+(r.res.sentido==='normal'?'horário':'anti-horário')+'.','feliz','bom']:r.on&&r.res.estado==='sobretensao'?['Essa ligação é para '+r.res.config.tensao+' V e a rede é '+VT+' V. <b>Desligue, vai queimar!</b>','alerta','ruim']:r.on&&r.res.estado==='subtensao'?['Essa ligação é para '+r.res.config.tensao+' V. Com '+VT+' V falta força e o motor esquenta.','surpreso','ruim']:erro(r),
+  fim:{fala:'É isso, {n}! Você ligou, inverteu e até queimou um motor.',titulo:'O que levar daqui',
+   itens:['<b>Cada bobina quer 220 V.</b> A ligação muda para isso acontecer em cada rede.','<b>220 V:</b> triângulo paralelo. <b>380 V:</b> estrela paralela. <b>440 V:</b> triângulo série. <b>760 V:</b> estrela série.','<b>Inverter o giro:</b> troque duas fases.','<b>Zumbiu e não partiu:</b> desligue na hora e procure a fase que falta.','<b>Na vida real:</b> circuito desligado, bloqueado e testado antes de abrir a caixa. E vale sempre a placa do motor.'],
+   cert:{titulo:'Motor Trifásico de 12 Pontas',texto:'ligou um motor trifásico em 380 V e 440 V, inverteu o sentido de giro e reconheceu falta de fase e sobretensão no simulador.'},
+   prox:{nome:'CLP',url:'laboratorios/clp.html'}}});
+let last=performance.now();(function q(t){const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;passo(dt);requestAnimationFrame(q)})(last);
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f125d56c27d24f99a3ac41567d6e7537"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
