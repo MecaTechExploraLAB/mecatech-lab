@@ -64,3 +64,11 @@ button:focus-visible,a:focus-visible{outline:4px solid #FFC83D;outline-offset:2p
 #veu{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .24s}#veu.on{opacity:1}
 #pz .cx:has(.cds a:only-child){width:min(440px,100%)}
 #menu h1{display:flex;align-items:center;justify-content:center;gap:0;font-size:min(34px,8.2vw)}#menu h1 img{display:block!important;margin-right:12px}#menu h1 i{font-style:normal;color:var(--a)}
+
+/* identidade do MUNDO 3D na tela de entrada */
+#menu .cx{padding-top:0;overflow:hidden auto}
+#menu h1.m3{display:block;margin:0 -22px 14px;padding:20px 12px 18px;background:#12A392 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='146' viewBox='0 0 84 146'%3E%3Cg id='c'%3E%3Cpath d='M42 0L84 24.3L42 48.6L0 24.3z' fill='%231FB8A6'/%3E%3Cpath d='M0 24.3L42 48.6V97.3L0 73z' fill='%230E8E80'/%3E%3Cpath d='M84 24.3L42 48.6V97.3L84 73z' fill='%2312A392'/%3E%3C/g%3E%3Cpath d='M0 73L42 97.3L0 121.6zM84 73L42 97.3L84 121.6z' fill='%231FB8A6'/%3E%3Cpath d='M42 97.3L84 121.6V146H42zM42 97.3' fill='%230E8E80'/%3E%3Cpath d='M42 97.3L0 121.6V146H42z' fill='%2312A392'/%3E%3C/svg%3E") 50% 0/84px 146px;border-bottom:4px solid var(--n);font-size:18px}
+#menu .m3 small{display:block;font:700 21px/1 Chakra,sans-serif;color:#fff;text-shadow:0 2px 0 var(--n);margin-bottom:8px}
+#menu .m3 strong{display:block;font:700 min(54px,13vw)/1 Chakra,sans-serif;color:#fff;-webkit-text-stroke:10px var(--n);paint-order:stroke fill;text-shadow:0 3px 0 var(--n),0 6px 0 var(--n),0 9px 0 var(--n);padding-bottom:9px;white-space:nowrap}
+#menu .m3 strong i{font-style:normal;color:#FFD43B}
+@media (orientation:landscape) and (max-height:480px){#menu h1.m3{padding:9px 12px 8px;margin-bottom:8px}#menu .m3 small{font-size:15px;margin-bottom:4px}#menu .m3 strong{font-size:32px;-webkit-text-stroke-width:7px;padding-bottom:6px}}
