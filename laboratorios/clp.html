@@ -7,7 +7,7 @@
 <meta name="description" content="Ligue um CLP de verdade no simulador: alimentação, botão na entrada, lâmpada na saída, contato NF e um defeito para achar. Grátis, no celular ou no computador.">
 <link rel="icon" href="../imagens/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/identidade.css?v=12">
-<link rel="stylesheet" href="../css/bancada.css?v=2">
+<link rel="stylesheet" href="../css/bancada.css?v=3">
 </head>
 <body class="bc" data-page="clp">
 <main class="bc-corpo"><div class="bc-palco">
@@ -95,19 +95,24 @@ const BASE=[['RL','FL'],['RN','FN']],ALIM=[['RL','PL'],['RN','PN']],ENT=[['F+','
 function carrega(v,l,d){trk={};st=CL.novoEstado();st.disj=!!d;fio.wires=l.map(w=>w.slice());fio.sel=null;cena(v);calc()}
 const bB1=['Apertar o B1',v=>aperta('b1',v),{cl:'lar',seg:1}],bB2=['Apertar o B2',v=>aperta('b2',v),{cl:'lar',seg:1}],bArr=()=>avaria()?['Consertar',arruma,{cl:'lar'}]:null;
 const erro=()=>st.desarmou?[st.misturou?'<b>Disjuntor caiu!</b> A rede de 220 V encostou no circuito de 24 V. Tire esse fio.':'<b>Curto!</b> Fase e neutro se encontraram e o disjuntor caiu. Tire esse fio.','alerta','ruim']:st.clpDanificado?['<b>Queimou a entrada:</b> ela é de 24 V e recebeu 220 V. Tire esse fio e conserte.','alerta','ruim']:st.l1Queimada?['<b>Lâmpada queimada:</b> ela é de 24 V e recebeu 220 V.','alerta','ruim']:st.fonteProt?['<b>A fonte se protegeu:</b> +24 e 0 V se encontraram. Tire esse fio.','alerta','ruim']:null;
+const NOME={RL:'L da rede',RN:'N da rede',FL:'L da fonte',FN:'N da fonte','F+':'+24',F0:'0 V',PL:'L1',PN:'N do CLP','1M':'1M',I0:'I0.0',I1:'I0.1','1L':'1L',Q0:'Q0.0','2L':'2L',Q1:'Q0.1',B1a:'13',B1b:'14',B2a:'11',B2b:'12',S1a:'X1',S1b:'X2',S2a:'X1',S2b:'X2'};
+/* fio que nao e do passo (botao e lampada podem inverter os dois lados) */
+const vira=x=>({B1a:'B1b',B1b:'B1a',S1a:'S1b',S1b:'S1a'})[x]||x;
+const perdido=(...ls)=>{const ok=[].concat(...ls),e=fio.wires.find(w=>!ok.some(f=>[f,f.map(vira)].some(q=>(w[0]===q[0]&&w[1]===q[1])||(w[0]===q[1]&&w[1]===q[0]))));return e?['Esse fio não é daqui: <b>'+NOME[e[0]]+' com '+NOME[e[1]]+'</b>. Toque nele para tirar.','surpreso']:null};
+const tudo=l=>todos(l)||todos(l.map(f=>f.map(vira)));
 const falta=l=>{const f=l.find(f=>!tem(...f));return f};
 const PASSOS=[
  {fala:'O CLP está apagado. Leve a energia: <b>L da rede no L1</b> e <b>N da rede no N</b>.',dica:'Arraste do parafuso da rede até o do CLP. Também vale tocar em um e depois no outro.',mostra:1,
   arma:()=>carrega({},BASE),botoes:()=>[bArr(),todos(ALIM)&&!st.disj&&!st.desarmou?['Ligar o disjuntor',disj,{cl:'lar'}]:null],pronto:r=>r.clp.run&&r.fonte.ligada,
-  diz:()=>erro()||(todos(ALIM)?['Fios no lugar. <b>Ligue o disjuntor</b> para energizar.','feliz']:st.disj?['Ligou só a fonte. Falta levar L e N até o <b>CLP</b>.','normal']:null),
+  diz:()=>erro()||perdido(BASE,ALIM)||(todos(ALIM)?['Fios no lugar. <b>Ligue o disjuntor</b> para energizar.','feliz']:st.disj?['Ligou só a fonte. Falta levar L e N até o <b>CLP</b>.','normal']:null),
   ok:'<b>RUN aceso:</b> o CLP acordou. A luz da fonte também acendeu: temos 24 V.'},
  {fala:'Agora ensine o CLP a <b>sentir</b> um botão. Ligue <b>+24 no 13</b> e <b>14 no I0.0</b>.',dica:'O botão só deixa os 24 V passarem quando está apertado. Entram pelo 13 e saem pelo 14.',
-  arma:()=>carrega({b1:1},BASE.concat(ALIM,COM),1),botoes:()=>[bArr(),!avaria()&&todos(ENT)?bB1:null],pronto:r=>r.entradas[0],
-  diz:()=>erro()||(todos(ENT)?['Caminho pronto. <b>Aperte o botão</b> e olhe a luz do I0.0.','feliz']:tem('F+','I0')?['Assim a entrada fica sempre ligada. Os 24 V precisam <b>passar pelo botão</b>.','surpreso']:null),
+  arma:()=>carrega({b1:1},BASE.concat(ALIM,COM),1),botoes:()=>[bArr(),!avaria()&&tudo(ENT)?bB1:null],pronto:r=>r.entradas[0],
+  diz:()=>erro()||(tudo(ENT)?['Caminho pronto. <b>Aperte o botão</b> e olhe a luz do I0.0.','feliz']:tem('F+','I0')?['Assim a entrada fica sempre ligada. Os 24 V precisam <b>passar pelo botão</b>.','surpreso']:perdido(BASE,ALIM,COM,ENT)),
   ok:'<b>I0.0 acendeu!</b> O CLP percebeu o seu dedo. Isso é uma entrada.',humor:'surpreso'},
  {fala:'Entrada pronta, falta a <b>saída</b>. Ligue <b>Q0.0 no X1</b> da lâmpada e <b>X2 no 0 V</b>.',dica:'O CLP fecha um contato e manda os 24 V para a lâmpada. Ela devolve pelo 0 V da fonte.',
   arma:()=>carrega({b1:1,s1:1},BASE.concat(ALIM,COM,ENT,[['F+','1L']]),1),botoes:()=>[bArr(),!avaria()?bB1:null],pronto:r=>r.lamp[0].acesa,
-  diz:r=>erro()||(todos(SAI)?['Tudo ligado. <b>Aperte o B1</b>.','feliz']:r.saidas[0]?['O CLP já ligou a saída (luz do <b>Q0.0</b>). Só falta o caminho até a lâmpada.','feliz']:null),
+  diz:r=>erro()||perdido(BASE,ALIM,COM,ENT,SAI,[['F+','1L']])||(tudo(SAI)?['Tudo ligado. <b>Aperte o B1</b>.','feliz']:r.saidas[0]?['O CLP já ligou a saída (luz do <b>Q0.0</b>). Só falta o caminho até a lâmpada.','feliz']:null),
   ok:'<b>Acendeu!</b> Botão, entrada, programa, saída, lâmpada. Toda máquina funciona assim.'},
  {fala:'Este é um botão <b>NF</b>. Ninguém apertou e a lâmpada já está acesa. <b>Aperte</b> e veja.',dica:'NF é normalmente fechado: em repouso ele deixa passar. Apertar <b>corta</b>.',
   arma:()=>carrega({b2:1,s2:1},BASE.concat(ALIM,COM,[['F+','B2a'],['B2b','I1'],['RL','2L'],['Q1','S2a'],['S2b','RN']]),1),botoes:()=>[bArr(),!avaria()?bB2:null],pronto:r=>st.b2&&!r.entradas[1]&&todos([['F+','B2a'],['B2b','I1'],['RL','2L'],['Q1','S2a'],['S2b','RN']]),

@@ -7,7 +7,7 @@
 <meta name="description" content="Monte seu primeiro circuito elétrico no simulador: pilha, chave, resistor e LED. Queime o LED sem gastar nada e aprenda. Grátis, no celular.">
 <link rel="icon" href="../imagens/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/identidade.css?v=12">
-<link rel="stylesheet" href="../css/bancada.css?v=2">
+<link rel="stylesheet" href="../css/bancada.css?v=3">
 </head>
 <body class="bc" data-page="circuitos">
 <main class="bc-corpo"><div class="bc-palco">
@@ -95,10 +95,10 @@ const mal=()=>burned?['<b>Queimou!</b> Passaram '+mA(burnI)+' e esse LED aguenta
 const bTroca=()=>burned?['Trocar o LED',()=>{burned=false;if(BC.passo===3)R=10000;else fio.wires=BC.passo===0?LOOP.slice(0,2).map(w=>w.slice()):[];fio.render();calc()},{cl:'lar'}]:null;
 const PASSOS=[
  {fala:'Pilha boa, LED bom, e nada acende. <b>Falta um fio</b>: do <b>− do LED</b> até o <b>− da pilha</b>.',dica:'Arraste de um parafuso até o outro. Também vale tocar em um e depois no outro.',mostra:1,
-  arma:()=>carrega({w:LOOP.slice(0,2)}),botoes:()=>[bTroca()],pronto:r=>r.lit,diz:()=>mal(),ok:'<b>Acendeu!</b> A corrente sai do +, passa por tudo e volta ao −. Sem volta, nada funciona.',humor:'surpreso'},
+  arma:()=>carrega({w:LOOP.slice(0,2)}),botoes:()=>[bTroca()],pronto:r=>r.lit,diz:()=>mal()||(fio.wires.length>2?['Esse fio não fechou o caminho. <b>Toque nele</b> para tirar e tente de novo.','surpreso']:fio.wires.length<2?['Ops, tirou um fio que estava certo. Toque em <b>Dica</b> para ver onde ele vai.','surpreso']:null),ok:'<b>Acendeu!</b> A corrente sai do +, passa por tudo e volta ao −. Sem volta, nada funciona.',humor:'surpreso'},
  {fala:'Agora você monta: <b>+ da pilha</b>, resistor, <b>+ do LED</b>, e o − do LED de volta na pilha.',dica:'Três fios: pilha no resistor, resistor no + do LED, − do LED no − da pilha.',
   arma:()=>carrega({}),botoes:()=>[bTroca()],pronto:r=>r.lit&&LOOP.some(w=>w&&tem('lk','bm')||tem('lk','r1')||tem('lk','r2')),
-  diz:r=>mal()||(r.rev?['Fechou, mas o LED está <b>ao contrário</b>. A corrente entra pelo + dele.','surpreso']:fio.wires.length===1?['Primeiro fio no lugar. Faltam <b>dois</b>.','feliz']:fio.wires.length===2?['Falta <b>um</b> para fechar o caminho.','feliz']:null),ok:'<b>Seu primeiro circuito.</b> O resistor segura a corrente para o LED não queimar.'},
+  diz:r=>mal()||(r.rev?['Fechou, mas o LED está <b>ao contrário</b>. A corrente entra pelo + dele.','surpreso']:fio.wires.length===1?['Primeiro fio no lugar. Faltam <b>dois</b>.','feliz']:fio.wires.length===2?['Falta <b>um</b> para fechar o caminho.','feliz']:fio.wires.length>2?['Três fios, mas o caminho não fechou. Toque em <b>Dica</b>, ou em um fio para tirar.','surpreso']:null),ok:'<b>Seu primeiro circuito.</b> O resistor segura a corrente para o LED não queimar.'},
  {fala:'Coloquei uma <b>chave</b> no caminho. Desligue e ligue de novo.',dica:'Toque na chave, à direita.',
   arma:()=>carrega({ch:1,w:LCH,preso:1}),botoes:()=>[[sw?'Desligar a chave':'Ligar a chave',chave,{cl:'lar'}]],pronto:r=>off&&sw&&r.lit,diz:()=>!sw?['Abriu o caminho, a corrente <b>parou no circuito inteiro</b>. Ligue de novo.','surpreso']:null,ok:'Interruptor é só isso: <b>abre e fecha</b> o caminho.'},
  {fala:'Esse LED está fraquinho. Troque o <b>resistor</b> até passar perto de <b>20 mA</b>.',dica:'Resistor menor deixa passar mais corrente. Mas cuidado com o menor de todos.',

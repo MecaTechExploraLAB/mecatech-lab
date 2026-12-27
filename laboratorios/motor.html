@@ -7,7 +7,7 @@
 <meta name="description" content="Ligue um motor trifásico de 12 pontas no simulador: 380 V, 440 V, inversão de giro, falta de fase e motor queimado. Grátis, no celular ou no computador.">
 <link rel="icon" href="../imagens/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/identidade.css?v=12">
-<link rel="stylesheet" href="../css/bancada.css?v=2">
+<link rel="stylesheet" href="../css/bancada.css?v=3">
 </head>
 <body class="bc" data-page="motor">
 <main class="bc-corpo"><div class="bc-palco">
@@ -121,10 +121,11 @@ let pronto=false;
 function olha(){if(!pronto)return;rede=ML.redes(fio.wires);dica();BC.olha(mot,!fio.drag)}
 const bLig=()=>[mot.on?['Desligar',desligar,{cl:'lar'}]:['Ligar o motor',ligar,{cl:'lar'}]];
 const erro=r=>!r.res?null:r.trip?['<b>Curto!</b> Duas fases se encontraram e o disjuntor caiu. Desfaça essa ligação.','alerta','ruim']:!r.on?null:r.res.estado==='fase'?['Só <b>zumbe</b>: está chegando fase de menos. Desligue antes que queime.','alerta','ruim']:r.res.estado==='aberto'?['Ligou e nada: a corrente não tem caminho completo.','surpreso']:r.res.estado==='ok'?null:['Assim <b>não gira direito e esquenta</b>. Desligue e confira os fios.','alerta','ruim'];
+const fases=()=>['L1','L2','L3'].every(l=>fio.wires.some(w=>w.includes(l)));
 const PASSOS=[
  {fala:'A rede é de <b>380 V</b> e as bobinas já estão fechadas. Ligue <b>L1 no 1, L2 no 2 e L3 no 3</b>.',dica:'Arraste do parafuso de cima até o número de baixo. Também vale tocar em um e depois no outro.',mostra:1,
-  arma:()=>carrega(380,P380),botoes:()=>FS.every(f=>tem(...f))||mot.on?bLig():[],pronto:r=>r.tOk>1.3,
-  diz:r=>erro(r)||(r.on?['Partindo...','feliz']:FS.every(f=>tem(...f))?['As três fases estão no lugar. <b>Ligue o motor</b>.','feliz']:null),
+  arma:()=>carrega(380,P380),botoes:()=>fases()||mot.on?bLig():[],pronto:r=>r.tOk>1.3,
+  diz:r=>erro(r)||(r.on?['Partindo...','feliz']:FS.every(f=>tem(...f))?['As três fases estão no lugar. <b>Ligue o motor</b>.','feliz']:fases()?['As três fases têm fio, mas não como pedi. <b>Ligue</b> para ver, ou toque no fio para tirar.','surpreso']:fio.wires.length>P380.length&&!FS.some(f=>tem(...f))?['Esse fio foi para <b>outro número</b>. Toque nele para tirar e confira.','surpreso']:null),
   ok:'<b>Girou!</b> Cada bobina foi feita para 220 V, e nesta ligação é isso que ela recebe.'},
  {fala:'Agora faça girar <b>ao contrário</b>. Segredo de técnico: basta <b>trocar duas fases</b>.',dica:'Toque nos fios de L2 e L3 para tirar. Depois ligue cruzado: <b>L2 no 3 e L3 no 2</b>.',
   arma:()=>carrega(380,P380.concat(FS)),botoes:bLig,pronto:r=>r.tOk>1.6&&r.res.sentido==='invertido',
@@ -135,8 +136,8 @@ const PASSOS=[
   diz:r=>r.on&&r.res.estado==='fase'?['Escute: ele <b>zumbe e não sai do lugar</b>.','alerta','ruim']:r.on?['Com as três fases ele gira normal. Desligue e <b>tire um fio</b> de cima.','normal']:FS.some(f=>!tem(...f))?['Faltando uma fase. Agora <b>ligue</b>.','normal']:erro(r),
   ok:'Sem uma fase o motor trava e <b>esquenta rápido</b>. É das maiores causas de motor queimado.',humor:'alerta'},
  {fala:'Mudou a rede: <b>440 V</b>. Coloque as bobinas em série: <b>4 com 7, 5 com 8 e 6 com 9</b>.',dica:'O 7 fica logo abaixo do 4, o 8 abaixo do 5 e o 9 abaixo do 6. São três fios curtos.',
-  arma:()=>carrega(440,P440.concat(FS)),botoes:()=>SER.every(f=>tem(...f))||mot.on?bLig():[],pronto:r=>r.tOk>1.3,
-  diz:r=>erro(r)||(r.on?['Partindo...','feliz']:SER.every(f=>tem(...f))?['Série fechada. <b>Ligue o motor</b>.','feliz']:null),
+  arma:()=>carrega(440,P440.concat(FS)),botoes:()=>fio.wires.length>8||mot.on?bLig():[],pronto:r=>r.tOk>1.3,
+  diz:r=>erro(r)||(r.on?['Partindo...','feliz']:SER.every(f=>tem(...f))?['Série fechada. <b>Ligue o motor</b>.','feliz']:fio.wires.length-6>SER.filter(f=>tem(...f)).length?['Tem fio no lugar errado. É <b>4-7, 5-8 e 6-9</b>. Toque no fio para tirar.','surpreso']:null),
   ok:'Em série, duas bobinas <b>dividem</b> os 440 V: 220 V para cada uma.'},
  {fala:'Para fechar, um erro caro: motor ligado para <b>220 V</b> em rede de <b>380 V</b>. Aqui pode. Ligue.',dica:'Toque em <b>Ligar o motor</b> e olhe a temperatura.',
   arma:()=>carrega(380,P220.concat(FS)),botoes:()=>mot.on?[]:[['Ligar o motor',ligar,{cl:'lar'}]],pronto:r=>r.queimado,
