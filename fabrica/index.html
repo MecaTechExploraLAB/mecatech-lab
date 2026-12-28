@@ -14,8 +14,8 @@
 <meta name="description" content="Cuide de uma célula automatizada: a peça ruim conta o que aconteceu.">
 <meta name="theme-color" content="#8fd3ff">
 <link rel="icon" href="../imagens/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="base.css?v=7">
-<link rel="stylesheet" href="jogo.css?v=7">
+<link rel="stylesheet" href="base.css?v=9">
+<link rel="stylesheet" href="jogo.css?v=9">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -32,15 +32,16 @@
   <button id="bDica">Dica</button>
   <button id="bMenu" aria-label="Menu"><i></i><i></i><i></i></button>
   <div id="fala" hidden><b></b><p></p><button>Continuar</button></div>
+  <div id="tec" hidden><span><b>WASD</b> andar</span><span><b>Mouse</b> olhar</span><span><b>Clique</b> usar</span><span><b>Shift</b> correr</span><span><b>Q</b> dica</span><span><b>Esc</b> pausa</span></div>
   <div id="dica"></div>
 </div>
 <div id="aj"></div><div id="pr" hidden><i></i></div>
 <button id="fS">Voltar</button>
-<div id="cin"><button data-t="cadeado"><svg viewBox="0 0 48 48" fill="none" stroke="#0B1F45" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M15 22v-7a9 9 0 0 1 18 0v7"/><rect x="10" y="21" width="28" height="21" rx="5" fill="#E2483D"/><path d="M24 29v6"/></svg><span>Cadeado</span></button><button data-t="pistola"><svg viewBox="0 0 48 48" fill="none" stroke="#0B1F45" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M16 12h20l4 4v7H25l-3 17H11l4-17Z" fill="#FF8A1F"/><path d="M16 15H5M9 11v8" /><path d="M25 23v6h5"/><path d="M12 40c-1 5 6 5 9 3" stroke="#0068C9"/></svg><span>Pistola</span></button><button data-t="pano"><svg viewBox="0 0 48 48" fill="none" stroke="#0B1F45" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M7 15c7-6 13 3 20-2 5-3 9-2 14 1l-3 22c-6 4-10-2-16 1-5 2-9 1-12-2Z" fill="#FFC83D"/><path d="M16 20l-1 10M26 19l-1 12"/></svg><span>Pano</span></button><button data-t="chave"><svg viewBox="0 0 48 48" fill="none" stroke="#0B1F45" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M31 6a11 11 0 0 0-9 15L7 36a4 4 0 0 0 6 6l15-15a11 11 0 0 0 14-13l-7 6-6-1-1-6Z" fill="#B9C6D8"/></svg><span>Chave</span></button><button data-t="sabao"><svg viewBox="0 0 48 48" fill="none" stroke="#0B1F45" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M16 20h14l4 6v16H12V26Z" fill="#5CC3FF"/><path d="M19 20v-6h9v6M19 14l-6-3M28 12h6"/><circle cx="38" cy="8" r="3" fill="#fff"/><circle cx="42" cy="15" r="2" fill="#fff"/></svg><span>Sabão</span></button><button data-t="gancho"><svg viewBox="0 0 48 48" fill="none" stroke="#0B1F45" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M8 40L30 18" stroke-width="8"/><path d="M8 40l9-9" stroke="#FF8A1F" stroke-width="5"/><path d="M28 20c7-7 1-14 7-15 7-1 9 9 2 11"/></svg><span>Gancho</span></button><button id="bG" data-t="galao" hidden><svg viewBox="0 0 48 48" stroke="#0B1F45" stroke-width="3" stroke-linejoin="round"><path d="M9 16h22l5 6v20H9Z" fill="#F0A429"/><path d="M14 16V9h12v7M31 14l8-7" fill="none"/></svg><span>0 L</span></button></div>
+<div id="cin"><button data-t="cadeado"><svg viewBox="0 0 48 48" fill="none" stroke="#0B1F45" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M15 22v-7a9 9 0 0 1 18 0v7"/><rect x="10" y="21" width="28" height="21" rx="5" fill="#E2483D"/><path d="M24 29v6"/></svg><span>Cadeado</span></button><button data-t="pistola"><svg viewBox="0 0 48 48" fill="none" stroke="#0B1F45" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M16 12h20l4 4v7H25l-3 17H11l4-17Z" fill="#FF8A1F"/><path d="M16 15H5M9 11v8" /><path d="M25 23v6h5"/><path d="M12 40c-1 5 6 5 9 3" stroke="#0068C9"/></svg><span>Pistola</span></button><button data-t="pano"><svg viewBox="0 0 48 48" fill="none" stroke="#0B1F45" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M7 15c7-6 13 3 20-2 5-3 9-2 14 1l-3 22c-6 4-10-2-16 1-5 2-9 1-12-2Z" fill="#FFC83D"/><path d="M16 20l-1 10M26 19l-1 12"/></svg><span>Pano</span></button><button data-t="chave"><svg viewBox="0 0 48 48" fill="none" stroke="#0B1F45" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M31 6a11 11 0 0 0-9 15L7 36a4 4 0 0 0 6 6l15-15a11 11 0 0 0 14-13l-7 6-6-1-1-6Z" fill="#B9C6D8"/></svg><span>Chave</span></button><button data-t="borne"><svg viewBox="0 0 48 48" fill="none" stroke="#0B1F45" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M27 21l14-14" stroke-width="5"/><path d="M29 17l3 3L16 38a5.5 5.5 0 0 1-8-8Z" fill="#E2483D"/><path d="M12 32l10-10"/></svg><span>Borne</span></button><button data-t="sabao"><svg viewBox="0 0 48 48" fill="none" stroke="#0B1F45" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M16 20h14l4 6v16H12V26Z" fill="#5CC3FF"/><path d="M19 20v-6h9v6M19 14l-6-3M28 12h6"/><circle cx="38" cy="8" r="3" fill="#fff"/><circle cx="42" cy="15" r="2" fill="#fff"/></svg><span>Sabão</span></button><button data-t="gancho"><svg viewBox="0 0 48 48" fill="none" stroke="#0B1F45" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M8 40L30 18" stroke-width="8"/><path d="M8 40l9-9" stroke="#FF8A1F" stroke-width="5"/><path d="M28 20c7-7 1-14 7-15 7-1 9 9 2 11"/></svg><span>Gancho</span></button><button id="bG" data-t="galao" hidden><svg viewBox="0 0 48 48" stroke="#0B1F45" stroke-width="3" stroke-linejoin="round"><path d="M9 16h22l5 6v20H9Z" fill="#F0A429"/><path d="M14 16V9h12v7M31 14l8-7" fill="none"/></svg><span>0 L</span></button></div>
 <div id="ro"><b>Peça do refugo</b><b>Peça padrão</b></div>
 <div id="fan" hidden></div>
 <div id="res" hidden><div class="cx"><h1>Turno fechado!</h1><div id="rE"></div><ul id="rL"></ul><p id="rC"></p><button id="rB" class="gr">Próximo turno</button></div></div>
-<div id="med" hidden><button id="mR">Reprovar</button><button id="mA">Aprovar</button></div>
+<div id="fx" hidden><b>Sinal do sensor</b><div><u></u><i></i></div></div>
 <div id="ofi" hidden><div class="cx"><h1>Oficina do Pino</h1><p id="oE"></p><ul id="oL"></ul><button id="oX" class="gr">Voltar</button></div></div>
 <div id="menu"><div class="cx">
   <h1><img src="../imagens/logo.svg" alt="" width="54" height="54">Fábrica MecaTech</h1>
@@ -50,15 +51,15 @@
   <div class="redes"><a class="lab" href="../">Voltar a explorar</a><a class="ico" style="color:#fff;background:#D92D23" href="https://www.youtube.com/@mecatechexplora" target="_blank" rel="noopener" aria-label="YouTube do MecaTechExplora"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4.500" fill="#fff"/><path d="M10 8.500v7l6-3.500z" fill="#D92D23"/></svg></a><a class="ico" style="color:#fff;background:#10131C" href="https://www.tiktok.com/@mecatechexplora" target="_blank" rel="noopener" aria-label="TikTok do MecaTechExplora"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4v11a4 4 0 1 1-4-4M14 4c.4 3 2.500 4.700 5 4.800" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="ico" style="color:#fff;background:linear-gradient(45deg,#F9A03F,#E1306C 50%,#8A3AB9)" href="https://www.instagram.com/mecatechexplora/" target="_blank" rel="noopener" aria-label="Instagram do MecaTechExplora"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="17" height="17" rx="5" fill="none" stroke="#fff" stroke-width="2.600"/><circle cx="12" cy="12" r="4" fill="none" stroke="#fff" stroke-width="2.600"/><circle cx="16.800" cy="7.200" r="1.400" fill="#fff"/></svg></a></div>
 </div></div>
 <script src="../js/vendor/three.min.js"></script>
-<script src="musica.js?v=7"></script>
-<script src="molde.js?v=7"></script>
-<script src="gente.js?v=7"></script>
-<script src="sons.js?v=7"></script>
-<script src="celula2.js?v=7"></script>
-<script src="celula3.js?v=7"></script>
-<script src="celula.js?v=7"></script>
-<script src="pistola.js?v=8"></script>
-<script src="jogo.js?v=7"></script>
+<script src="musica.js?v=9"></script>
+<script src="molde.js?v=9"></script>
+<script src="gente.js?v=9"></script>
+<script src="sons.js?v=9"></script>
+<script src="celula2.js?v=9"></script>
+<script src="celula3.js?v=9"></script>
+<script src="celula.js?v=9"></script>
+<script src="pistola.js?v=9"></script>
+<script src="jogo.js?v=9"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f125d56c27d24f99a3ac41567d6e7537"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
