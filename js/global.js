@@ -115,6 +115,6 @@ var css = el('style', {}, '.mt-ft,.mt-dir{max-width:1180px;margin:0 auto;padding
   var lk = ATALHOS.map(function (l) { var f = /^https/.test(l[0]); return '<a href="' + (f ? l[0] : ROOT + l[0]) + '"' + (f ? ' target="_blank" rel="noopener noreferrer"' : '') + ' style="--c:' + l[2] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + l[3] + '</svg>' + l[1] + '</a>'; }).join('');
   var rd = REDES.map(function (l) { return '<a class="' + l[1].toLowerCase() + '" href="' + l[0] + '" target="_blank" rel="noopener noreferrer" aria-label="' + l[1] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + l[2] + '</svg></a>'; }).join('');
   footer.innerHTML = '<div class="mt-ft"><div class="ln"><b>MecaTechExplora</b><div class="mt-rd">' + rd + '</div></div><nav class="mus" aria-label="Mundos do MecaTech">' + mu + '</nav><nav class="mai" aria-label="Mais">' + lk + '</nav></div>' +
-    '<div class="mt-dir"><p>No ar desde 2025. © 2025-' + new Date().getFullYear() + ' MecaTechExplora. Todos os direitos reservados.</p></div>';
+    '<div class="mt-dir"><p>No ar desde 2025. © 2025-' + new Date().getFullYear() + ' MecaTechExplora. Todos os direitos reservados. <a href="' + ROOT + 'termos.html" style="color:inherit;text-decoration:underline">Termos de uso</a></p></div>';
   document.body.appendChild(footer);
 })();
