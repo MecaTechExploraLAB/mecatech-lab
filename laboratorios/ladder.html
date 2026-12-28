@@ -9,13 +9,13 @@
 <link rel="icon" href="../imagens/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/identidade.css?v=15">
 <link rel="stylesheet" href="../css/bancada.css?v=5">
-<link rel="stylesheet" href="../css/ladder.css?v=8">
+<link rel="stylesheet" href="../css/ladder.css?v=9">
 </head>
 <body class="bc" data-page="ladder">
 <main class="bc-corpo"><div class="bc-palco lad">
 <div class="l3" role="group" aria-label="Esteira em 3D com sensor, empurrador e torre de luz"><canvas id="cv"></canvas><div id="vMsg">Carregando a esteira...</div>
 <div class="clp" aria-hidden="true"><b id="cR">STOP</b><span id="cI"></span><span id="cQ"></span></div>
-<div class="mk" aria-hidden="true"><img src="../imagens/logo.svg" alt="" width="22" height="22">MecaTech LAB</div>
+<div class="mk" aria-hidden="true"><img id="mkI" src="../imagens/marca-lab-claro.svg" alt="" width="917" height="176"></div>
 <div class="bts"><button type="button" id="bL" class="v"><i></i><span>Liga<small id="fL"></small></span></button><button type="button" id="bR" class="run">Carregar</button><button type="button" id="bP" class="r"><i></i><span>Para<small id="fP"></small></span></button></div></div>
 <div class="le"><div id="redes"></div><div id="painel"></div></div>
 </div></main>
@@ -28,7 +28,7 @@
 <script src="../praca/molde.js"></script>
 <script src="../js/ladder-logica.js?v=3"></script>
 <script src="../js/ladder-editor.js?v=3"></script>
-<script src="../js/ladder-maquina.js?v=4"></script>
+<script src="../js/ladder-maquina.js?v=5"></script>
 <script>
 const $=i=>document.getElementById(i),ED=LadEd,L=Ladder,MQ=LadMaq,c=(t,g)=>({t,g}),r=(t,s,o,f)=>({t,s:s||[],o:o||[],f:!!f});
 let E=L.novo(),mudo=false,ac=null,pronto3=false,av=null,mem={},op={},T0=0,sobra=0;
