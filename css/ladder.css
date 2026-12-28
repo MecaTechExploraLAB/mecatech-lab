@@ -35,3 +35,4 @@ body.bc[data-page=ladder]{overflow-x:clip}
 #painel .pc.td{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.td .ch{max-width:none;align-content:start;padding:3px 2px 5px}@media(min-width:900px){.td .ch small{font-size:12.5px}}
 .td .ch small u{white-space:nowrap;font-size:11px;letter-spacing:-.1px}
 body[data-page=ladder] .bc-fala.ruim .cara{animation:bronca .45s ease-in-out 2}@keyframes bronca{25%{transform:translateX(-5px) rotate(-5deg)}75%{transform:translateX(5px) rotate(5deg)}}
+body:not(.duplo) #dAvançado,body:not(.duplo) #dRecua{display:none}@media(max-width:440px){.duplo .mk{font-size:0;gap:0;padding:4px}.duplo .clp{gap:7px;padding:4px 7px}}
