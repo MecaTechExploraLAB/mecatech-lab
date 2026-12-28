@@ -1,6 +1,6 @@
 /* MecaTechExplora: modo leve. Em celular fraco, internet lenta ou economia de dados, os videos dao lugar a foto. */
 (function(){
-var K='mt_leve',D=document,H=D.documentElement,on=false;
+var K='mt_leve2',D=document,H=D.documentElement,on=false;
 function ler(){try{var t=+localStorage.getItem(K);return t&&Date.now()-t<6048e5}catch(e){return false}}
 function gravar(v){try{v?localStorage.setItem(K,Date.now()):localStorage.removeItem(K)}catch(e){}}
 function tira(v){if(v.dataset.foto||!v.hasAttribute('data-auto'))return;v.dataset.foto=1;v.removeAttribute('autoplay');v.preload='none';try{v.pause()}catch(e){}v.removeAttribute('src');v.play=function(){return Promise.resolve()};v.load()}
@@ -13,7 +13,7 @@ if(q==='0'){gravar(false);return}
 if(q==='1')return liga('teste');
 var n=navigator,c=n.connection||{},mem=n.deviceMemory||0,nuc=n.hardwareConcurrency||0;
 if(c.saveData)return liga('economia de dados');
-if(/2g|3g/.test(c.effectiveType||''))return liga('internet lenta');
+if(/2g/.test(c.effectiveType||''))return liga('internet lenta');
 if(mem&&mem<=2)return liga('pouca memoria');
 if(nuc&&nuc<=2)return liga('processador fraco');
 if(ler())return liga('travou antes');
@@ -25,7 +25,10 @@ function mede(ruins,vez){
  function f(t){if(D.hidden)return setTimeout(function(){mede(0,vez)},3000);if(!ini)ini=t;if(u)a.push(t-u);u=t;
   if(t-ini<2500)return requestAnimationFrame(f);
   a.sort(function(x,y){return x-y});
-  if(a[a.length>>1]>55){if(ruins){gravar(true);return liga('travando')}return setTimeout(function(){mede(1,vez)},1500)}
+  var m=a[a.length>>1]||999;
+  /* acima de 300 ms nao e aparelho fraco: e janela coberta, o navegador segura a pagina de proposito */
+  if(m>300)return setTimeout(function(){mede(0,vez)},6000);
+  if(m>55){if(ruins){gravar(true);return liga('travando')}return setTimeout(function(){mede(1,vez)},1500)}
   if(vez<3)setTimeout(function(){mede(0,vez+1)},5000)}
  requestAnimationFrame(f)}
 window.addEventListener('load',function(){setTimeout(function(){mede(0,0)},3500)});
