@@ -3,7 +3,7 @@
    elemento = {t:'na'|'nf',g:tag} | {t:'par',r:[série,série]} | {t:'ton'|'tof',n,pt} | {t:'ctu',n,pv,g:tag do R}     bobina = {t:'bob'|'set'|'rst',g:tag} */
 (function (W) {
   'use strict';
-  var TAGS = { Liga: '%I0.0', Para: '%I0.1', Sensor: '%I0.2', Recuado: '%I0.3', Motor: '%Q0.0', Empurra: '%Q0.1', Verde: '%Q0.2', Vermelha: '%Q0.3', Ligada: '%M0.0', Aux: '%M0.1' };
+  var TAGS = { Liga: '%I0.0', Para: '%I0.1', Sensor: '%I0.2', Recuado: '%I0.3', 'Avançado': '%I0.4', Motor: '%Q0.0', Empurra: '%Q0.1', Verde: '%Q0.2', Vermelha: '%Q0.3', Recua: '%Q0.4', Ligada: '%M0.0', Aux: '%M0.1' };
   var L = W.Ladder = { TAGS: TAGS };
   L.bloco = function (e) { return e.t === 'ton' || e.t === 'tof' || e.t === 'ctu'; };
   L.novo = function () { return { v: {}, T: {}, C: {}, n: 0 }; };

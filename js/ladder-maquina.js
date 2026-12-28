@@ -4,14 +4,16 @@
   var T = THREE, M = MOLDE, PI = Math.PI, C = { NV: 0x24406E, PR: 0x0B1F45, AZ: 0x0068C9, CL: 0x5CC3FF, LA: 0xFF8A1F, AM: 0xFFC83D, BR: 0xF7FAFD, CZ: 0xB9C6D8, CE: 0x7F93B3, PT: 0x39424F, CX: 0xD9A566, FI: 0xF3DDB3, VD: 0x2FAE66, VM: 0xE2483D };
   var XS = .6, XP = .42, ZP = -.42, CUR = .84, VEL = .9;
   var W = window.LadMaq = { cx: [], pos: 0, vel: 0, gira: 0, preso: false, caixote: 0, passou: 0, passo: 1.7, falta: .2, val: 0, corrida: 0 }, R, cena, cam, cv, el = {}, sombra = true, az = 0, alvoAz = 0, lento = 0;
-  W.zera = function (o) { o = o || {}; W.cx.forEach(function (c) { cena.remove(c.g); }); W.cx = []; W.pos = W.vel = W.val = 0; W.preso = false; W.caixote = W.passou = W.corrida = 0; W.passo = o.passo || 1.7; W.falta = 0; [-2.6].concat(o.cheia ? [-2.6 + W.passo] : []).forEach(function (x) { nova(x); }); W.falta = W.passo - .65; };
+  W.zera = function (o) { o = o || {}; W.cx.forEach(function (c) { cena.remove(c.g); }); W.cx = []; W.pos = W.vel = W.val = 0; W.cmd = W.ar = false; W.preso = false; W.caixote = W.passou = W.corrida = 0; W.passo = o.passo || 1.7; W.falta = 0; [-2.6].concat(o.cheia ? [-2.6 + W.passo] : []).forEach(function (x) { nova(x); }); W.falta = W.passo - .65; };
   function nova(x) { var g = el.caixa.clone(); cena.add(g); W.cx.push({ x: x, z: 0, y: .93, vz: 0, f: 'esteira', g: g }); }
   W.tira = function () { W.cx = W.cx.filter(function (c) { if (c.f === 'esteira' && Math.abs(c.x - XP) < 1) { cena.remove(c.g); return false; } return true; }); W.preso = false; };
   /* v = tabela do CLP; escreve Sensor e Recuado, lê Motor e Empurra */
   W.sim = function (v, dt) {
-    if (!!v.Empurra !== W.ar) { W.ar = !!v.Empurra; sopra(W.ar ? -1.86 : -.9); } var alvo = v.Motor && !W.preso ? VEL : 0; W.vel += Math.max(-9 * dt, Math.min(9 * dt, alvo - W.vel)); if (W.preso) W.vel = 0;
-    W.val = Math.max(0, Math.min(1, W.val + (v.Empurra ? dt : -dt) / .12)); var ant = W.pos;
-    if (W.val >= 1) W.pos = Math.min(1, W.pos + 1.7 * dt); else if (W.val <= 0) W.pos = Math.max(0, W.pos - 1 * dt); else if (W.pos > .03 && W.pos < 1) W.pos = Math.min(1, W.pos + (v.Empurra ? 0 : 1.7) * dt);
+    /* duplo solenoide: o pulso troca a válvula e ela fica na posição; com os dois lados ligados, não troca */
+    if (W.duplo) { if (v.Empurra && !v.Recua) W.cmd = true; else if (v.Recua && !v.Empurra) W.cmd = false; } else W.cmd = !!v.Empurra;
+    if (W.cmd !== W.ar) { W.ar = W.cmd; sopra(W.ar ? -1.86 : -.9); } var alvo = v.Motor && !W.preso ? VEL : 0; W.vel += Math.max(-9 * dt, Math.min(9 * dt, alvo - W.vel)); if (W.preso) W.vel = 0;
+    W.val = Math.max(0, Math.min(1, W.val + (W.cmd ? dt : -dt) / .12)); var ant = W.pos;
+    if (W.val >= 1) W.pos = Math.min(1, W.pos + 1.7 * dt); else if (W.val <= 0) W.pos = Math.max(0, W.pos - (W.duplo ? 1.6 : 1) * dt); else if (W.pos > .03 && W.pos < 1) W.pos = Math.min(1, W.pos + (W.cmd ? 0 : 1.7) * dt);
     var pf = ZP + .02 + CUR * W.pos, dx = W.vel * dt, av = W.pos > ant, det = false; W.gira += dx; W.corrida += dx;
     W.cx.forEach(function (c) {
       if (c.f === 'esteira') {
@@ -27,7 +29,7 @@
     });
     W.cx = W.cx.filter(function (c) { if (c.f !== 'some') return true; cena.remove(c.g); return false; });
     W.falta -= dx; if (W.falta <= 0) { nova(-3.5); W.falta += W.passo; }
-    v.Sensor = det; v.Recuado = W.pos < .03;
+    v.Sensor = det; v.Recuado = W.pos < .03; v['Avançado'] = W.pos > .97;
   };
   /* vapor de ar saindo do cilindro */
   function sopra(z) { if (!el.pf) return; el.pf.forEach(function (p, i) { p.t = -i * .03; p.position.set(XP, 1.26, z); p.vx = (i % 3 - 1) * .5; p.vy = .5 + (i % 2) * .35; p.vz = (z < -1.5 ? -.3 : .1); }); }
