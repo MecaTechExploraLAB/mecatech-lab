@@ -6,9 +6,9 @@
 (function () {
   'use strict';
   var C = window.MT_CONFIG || {}, url = C.urlPlanilha; if (!url) return;
-  var V = null, cam = location.pathname, pg = (cam.match(/([^\/]+)\.html$/) || [])[1] || (cam.match(/\/(fabrica|parque|play|praca|produtos|loja)\/$/) || [, 'index'])[1];
+  var V = null, cam = location.pathname, pg = (cam.match(/([^\/]+)\.html$/) || [])[1] || (cam.match(/\/(fabrica|fabriquinha|parque|play|praca|produtos|loja)\/$/) || [, 'index'])[1];
   /* área KIDS: a visita é sempre anônima, em linha separada, mesmo que alguém tenha dito o nome na entrada do LAB */
-  var KIDS = { kids: 'KIDS', 'corrida-do-pino': 'Corrida do Pino', 'abc-das-pecas': 'ABC das Peças', 'acende-a-luz': 'Acende a Luz', 'comanda-o-robo': 'Comanda o Robô', 'conserta-o-pino': 'Conserta o Pino', 'jogo-da-velha': 'Jogo da Velha', 'memoria-dos-componentes': 'Memória', 'pino-nos-trilhos': 'Pino nos Trilhos', parque: 'Parque das Invenções' }, kid = !!KIDS[pg], K = kid ? '_kids' : '';
+  var KIDS = { kids: 'KIDS', 'corrida-do-pino': 'Corrida do Pino', 'abc-das-pecas': 'ABC das Peças', 'acende-a-luz': 'Acende a Luz', 'comanda-o-robo': 'Comanda o Robô', 'conserta-o-pino': 'Conserta o Pino', 'jogo-da-velha': 'Jogo da Velha', 'memoria-dos-componentes': 'Memória', 'pino-nos-trilhos': 'Pino nos Trilhos', parque: 'Parque das Invenções', fabriquinha: 'Fábrica de Brinquedos' }, kid = !!KIDS[pg], K = kid ? '_kids' : '';
   try {
     if (localStorage.getItem('mt_adm') === '1') return;
     if (!kid && sessionStorage.getItem('mt_sessao') === '1') V = JSON.parse(localStorage.getItem('mt_visitante') || 'null');
