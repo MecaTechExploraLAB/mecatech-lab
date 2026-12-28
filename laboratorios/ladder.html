@@ -9,7 +9,7 @@
 <link rel="icon" href="../imagens/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/identidade.css?v=15">
 <link rel="stylesheet" href="../css/bancada.css?v=5">
-<link rel="stylesheet" href="../css/ladder.css?v=6">
+<link rel="stylesheet" href="../css/ladder.css?v=7">
 </head>
 <body class="bc" data-page="ladder">
 <main class="bc-corpo"><div class="bc-palco lad">
@@ -28,7 +28,7 @@
 <script src="../praca/molde.js"></script>
 <script src="../js/ladder-logica.js?v=2"></script>
 <script src="../js/ladder-editor.js?v=3"></script>
-<script src="../js/ladder-maquina.js?v=2"></script>
+<script src="../js/ladder-maquina.js?v=3"></script>
 <script>
 const $=i=>document.getElementById(i),ED=LadEd,L=Ladder,MQ=LadMaq,c=(t,g)=>({t,g}),r=(t,s,o,f)=>({t,s:s||[],o:o||[],f:!!f});
 let E=L.novo(),mudo=false,ac=null,pronto3=false,av=null,mem={},op={},T0=0,sobra=0;
@@ -38,6 +38,25 @@ function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)(
 function toc(f,d,g,ru){if(!ac||mudo)return;try{const t=ac.currentTime,G=ac.createGain();G.gain.setValueAtTime(g,t);G.gain.exponentialRampToValueAtTime(.0001,t+d);G.connect(ac.destination);
   if(ru){const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=ac.createBufferSource(),q=ac.createBiquadFilter();q.type='bandpass';q.frequency.value=f;s.buffer=b;s.connect(q);q.connect(G);s.start()}
   else{const o=ac.createOscillator();o.type='triangle';o.frequency.value=f;o.connect(G);o.start();o.stop(t+d)}}catch(e){}}
+/* máquina: motor, correia e ambiente seguem a velocidade da esteira */
+let mot=null,ev={},tiq=0,tb=0;
+function ruidoBuf(seg){const b=ac.createBuffer(1,ac.sampleRate*seg,ac.sampleRate),a=b.getChannelData(0);let u=0;for(let i=0;i<a.length;i++){u=.6*u+.4*(Math.random()*2-1);a[i]=u}return b}
+function montaMotor(){const N=(t,o)=>Object.assign(ac['create'+t](),o||{}),g=()=>{const x=ac.createGain();x.gain.value=0;return x},vol=ac.createGain();vol.gain.value=1;vol.connect(ac.destination);
+  const lp=N('BiquadFilter',{type:'lowpass'});lp.frequency.value=900;const gm=g();lp.connect(gm);gm.connect(vol);const os=[[118,'sawtooth',.5],[236,'square',.16],[472,'triangle',.3]].map(([f,t,v])=>{const o=ac.createOscillator(),q=ac.createGain();o.type=t;o.frequency.value=f;q.gain.value=v;o.connect(q);q.connect(lp);o.start();return [o,f]});
+  const buf=ruidoBuf(2),rz=(tp,fr,q)=>{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),k=g();s.buffer=buf;s.loop=true;f.type=tp;f.frequency.value=fr;f.Q.value=q;s.connect(f);f.connect(k);k.connect(vol);s.start();return k};
+  mot={vol,gm,os,cor:rz('bandpass',1100,.7),amb:rz('lowpass',420,.4)}}
+function somMaq(dt){if(!ac||ac.state!=='running')return;if(!mot)montaMotor();const t=ac.currentTime,k=MQ.vel/.9,b=v();mot.vol.gain.setTargetAtTime(mudo||document.hidden?0:2.3,t,.04);
+  mot.gm.gain.setTargetAtTime(k>.02?.03+.045*k:MQ.preso&&b.Motor?.075:0,t,.05);mot.os.forEach(([o,f])=>o.frequency.setTargetAtTime(f*(MQ.preso?.55:.45+.55*k),t,.06));mot.cor.gain.setTargetAtTime(.11*k,t,.06);mot.amb.gain.setTargetAtTime(ED.run?.05:0,t,.4);
+  /* roletes */
+  if(k>.3&&(tb+=MQ.vel*dt)>.25){tb=0;toc(1500+Math.random()*500,.035,.05,1)}
+  const p=MQ.pos;if(p>=1&&!ev.f)bate(150,.16);if(p<.03&&ev.p>=.03)bate(220,.1);ev.f=p>=1;ev.p=p;
+  if(b.Sensor&&!ev.s&&ED.run)toc(1850,.05,.035);ev.s=b.Sensor;
+  if(MQ.caixote>(ev.c||0)){bate(95,.26);toc(500,.14,.16,1)}ev.c=MQ.caixote;if(MQ.passou>(ev.r||0))setTimeout(()=>{bate(80,.22);toc(420,.16,.14,1)},330);ev.r=MQ.passou;
+  if(b.Verde&&!ev.v)[660,880,1320].forEach((f,i)=>setTimeout(()=>toc(f,.22,.08),i*110));ev.v=b.Verde;
+  const c=Object.values(E.T).some(x=>x.et>0&&!x.q);if(c&&(tiq+=dt)>.25){tiq=0;toc(2400,.02,.04)}if(!c)tiq=.25;
+  if(MQ.preso&&b.Motor&&(ev.a=(ev.a||0)+dt)>.7){ev.a=0;toc(480,.3,.09);setTimeout(()=>toc(360,.3,.09),330)}}
+function bate(f,g){if(!ac||mudo)return;const o=ac.createOscillator(),q=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.setValueAtTime(f*2.2,t);o.frequency.exponentialRampToValueAtTime(f*.6,t+.1);q.gain.setValueAtTime(g,t);q.gain.exponentialRampToValueAtTime(.0001,t+.17);o.connect(q);q.connect(ac.destination);o.start(t);o.stop(t+.18)}
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 ED.som=()=>{audio();toc(620,.05,.06)};
 /* ---------- CLP ---------- */
 const ENT=['Liga','Para','Sensor','Recuado'],SAI=['Motor','Empurra','Verde','Vermelha'];
@@ -49,13 +68,27 @@ function editar(){para();av=null;ui()}
 function roda(){audio();const e=L.erro(ED.P);if(e){av=[e,'surpreso','ruim',Date.now()+7000];ui();return}
   ED.sel=ED.arma=null;ED.run=true;E=L.novo();fisico();mem={};MQ.zera(op);av=null;const d=L.repetida(ED.P);if(d)av=['A bobina <b>'+d+'</b> aparece em duas redes. No CLP só a <b>última</b> manda. Junte tudo numa rede só.','surpreso','ruim',Date.now()+9000];toc(520,.08,.07);setTimeout(()=>toc(780,.1,.07),90);ui();ED.mostra()}
 function passo(dt){fisico();const a={...v()};if(ED.run)L.varre(ED.P,E,dt);MQ.sim(v(),dt);const b=v();
-  if(a.Motor!==b.Motor&&(a.Motor||b.Motor))toc(b.Motor?190:140,.09,.12);if(b.Empurra&&!a.Empurra)toc(2600,.28,.09,1);if(a.Empurra&&!b.Empurra)toc(1700,.22,.06,1);
+  if(a.Motor!==b.Motor&&(a.Motor||b.Motor)){bate(b.Motor?260:200,.2);toc(b.Motor?3200:2600,.03,.12,1)};if(b.Empurra&&!a.Empurra)toc(2600,.28,.09,1);if(a.Empurra&&!b.Empurra)toc(1700,.22,.06,1);
   if(ED.run)vigia(dt)}
+/* bronca do Pino: apertou o Liga e nada mexeu. Segue a energia e diz onde ela parou */
+function bronca(){const P=ED.P,sai=[],lig=new Set();L.cada(P,e=>{if(['bob','set'].includes(e.t)){lig.add(e.g);sai.push(e.g)}});
+  if(!lig.has('Motor'))return '<b>Ô, meu parceiro!</b> Apertou o Liga e nada andou. Cadê a bobina do <b>Motor</b>?'+(sai.length?' Você colocou a bobina '+(sai[0]==='Ligada'||sai[0]==='Aux'?'da memória <b>'+sai[0]+'</b>.':'do <b>'+sai[0]+'</b>.'):'');
+  if(!tem('na','Liga')&&!tem('nf','Liga'))return '<b>Assim não vai!</b> Ninguém no programa está olhando o botão <b>Liga</b>. Pode apertar o dia todo.';
+  const onde=S=>{for(const e of S){if(e._i&&!e._o)return e.t==='par'?onde(e.r[0])||e:e}return null};
+  for(const R of [...P.redes].reverse().filter(R=>R.o.some(o=>o.g==='Motor')).concat(P.redes)){const e=onde(R.s);if(!e)continue;
+    if(e.t==='ton')return '<b>Calma!</b> O <b>TON</b> ainda está contando. O Motor só liga quando o tempo acabar.';
+    if(e.t==='na'&&/M|Q/.test(L.TAGS[e.g])&&!lig.has(e.g))return '<b>Olha isso:</b> o contato espera <b>'+e.g+'</b>, mas nenhuma bobina liga ela. Nunca vai passar energia.';
+    if(e.t==='na')return '<b>Parou aqui:</b> o contato NA do <b>'+e.g+'</b> está em 0 e não deixa a energia passar. Siga a linha azul.';
+    if(e.t==='nf')return '<b>Parou aqui:</b> o contato NF do <b>'+e.g+'</b> está cortando, porque '+e.g+' já está em 1. Siga a linha azul.'}
+  return '<b>Nada andou!</b> Siga a linha verde e veja onde ela vira azul. É ali que a energia parou.'}
 /* o que já aconteceu desde que carregou */
 function vigia(dt){const b=v(),m=mem;
   if(b.Motor&&b.Liga)m.puls=1;if(m.puls&&!b.Motor&&!b.Liga)m.soltou=1;
   if(b.Motor&&!b.Liga)m.selo=(m.selo||0)+dt;if(m.selo>.6&&bt.P&&!b.Motor)m.parou=1;if(bt.P&&b.Motor)m.naopara=(m.naopara||0)+dt;if(m.parou&&!bt.P&&!b.Motor)m.fica=(m.fica||0)+dt;if(m.parou&&!bt.P&&b.Motor)m.fica=0;
   if(bt.L&&!b.Motor)m.naoparte=(m.naoparte||0)+dt;
+  if(bt.L)m.apertou=1;
+  if(b.Motor){m.br=null;m.nada=0;if(!m.apertou&&(m.solo=(m.solo||0)+dt)>.5&&BC.passo>=0)m.br='<b>Epa, partiu sozinha!</b> Ninguém apertou o Liga e a esteira andou. Isso machuca gente. Reveja o contato do <b>Liga</b>.'}
+  else if(bt.L&&!b.Sensor&&!b.Empurra&&b.Recuado&&!(BC.passo<0&&(b.Verde||b.Vermelha||b.Ligada||b.Aux))){m.nada=(m.nada||0)+dt;if(m.nada>.35&&!m.br){m.br=bronca();toc(150,.22,.12);setTimeout(()=>toc(120,.3,.12),170)}}
   if(!b.Motor&&b.Vermelha)m.vOn=1;if(b.Motor&&!b.Vermelha)m.vOff=(m.vOff||0)+dt;if(b.Motor&&b.Vermelha)m.vRuim=(m.vRuim||0)+dt;
   if(b.Sensor)m.sen=(m.sen||0)+dt;else m.sen=0;if(b.Empurra&&!m.ant)m.tempo=m.sen;m.ant=b.Empurra;if(MQ.preso)m.preso=1}
 /* ---------- botões do painel ---------- */
@@ -113,7 +146,7 @@ const PASSOS=[
 let mem2=0;
 PASSOS.forEach((p,i)=>{const d=p.diz,q=p.pronto,g=p.guia,a=p.arma;
   p.arma=()=>{mem2=0;a()};p.pronto=()=>ED.run&&q();p.botoes=()=>[preso()];
-  p.diz=()=>{if(av&&av[3]>Date.now())return av;av=null;if(ED.run)return d();
+  p.diz=()=>{if(av&&av[3]>Date.now())return av;av=null;if(ED.run){const x=d();return x&&x[2]==='ruim'?x:mem.br?[mem.br+' Toque em <b>Editar</b>.','alerta','ruim']:x}
     mem.viu=mem2;const s=guia(g());gu=BC.dica||i===0?s[0]:'';
     if(ED.arma&&ED.arma!=='ramo')return ['Agora toque no <b>+</b> onde a peça vai ficar.','normal'];if(ED.arma==='ramo')return ['Toque no contato que vai ganhar um <b>paralelo</b>.','normal'];
     if(i===5&&!mem2)return null;
@@ -124,14 +157,14 @@ PASSOS.forEach((p,i)=>{const d=p.diz,q=p.pronto,g=p.guia,a=p.arma;
 let ant=0,tUi=0;
 function ui(){gu='';const e=ED.run?E:null;BC.olha(E,true);if(ED.pisca!==gu)ED.pisca=gu;ED.desenha(e);$('fL').textContent='NA '+(bt.L?'fechado: 1':'aberto: 0');$('fP').textContent='NF '+(bt.P?'aberto: 0':'fechado: 1');const bR=$('bR');bR.textContent=ED.run?'Editar':'Carregar';bR.classList.toggle('ed',ED.run);bR.classList.toggle('pi',!ED.run&&gu===''&&BC.passo>=0&&!L.erro(ED.P)&&op.ini!==L.texto(ED.P));$('cR').textContent=ED.run?'RUN':'STOP';$('cR').className=ED.run?'on':'';ENT.concat(SAI).forEach(t=>{$('d'+t).classList.toggle('on',!!v()[t])})}
 function quadro(t){requestAnimationFrame(quadro);const dt=Math.min(.1,(t-ant)/1000||0);ant=t;sobra+=dt;while(sobra>=.01){passo(.01);sobra-=.01}
-  if(t-tUi>120){tUi=t;ui()}if(pronto3)MQ.desenha(v(),dt)}
+  if(t-tUi>120){tUi=t;ui()}somMaq(dt);if(pronto3)MQ.desenha(v(),dt)}
 ED.monta($('redes'),$('painel'),x=>{if(x==='run')av=['Em <b>RUN</b> só dá para olhar. Toque em <b>Editar</b> para mexer.','normal',0,Date.now()+3500];else av=null;ui()});
 try{MQ.monta($('cv'));pronto3=true;$('vMsg').hidden=true}catch(e){$('vMsg').textContent='Este aparelho não abriu o 3D. Tente em outro navegador.';MQ.zera=()=>{};MQ.sim=(b)=>{b.Recuado=true}}
 const livre=()=>{arma([r('')],TUDO,TT);ED.carrega(ED.P,TUDO,TT,true)};
 const a0=PASSOS.map(p=>p.arma);PASSOS.forEach((p,i)=>p.arma=()=>{a0[i]();if(scrollY>10)scrollTo({top:0,behavior:'smooth'});op.ini=L.texto(ED.P)});
 BC.monta({nome:'Ladder',passos:PASSOS,muda:()=>ui(),som:m=>mudo=m,livre,
   livreFala:'CLP livre! Todas as peças, quantas redes quiser. Monte e toque em <b>Carregar</b>.',livreBotoes:()=>[preso()],
-  livreDiz:()=>av&&av[3]>Date.now()?av:MQ.preso?['<b>Caixa presa</b> no empurrador. Falta intertravar com o <b>Recuado</b>.','alerta','ruim']:ED.arma?['Agora toque no <b>+</b> onde a peça vai ficar.','normal']:ED.run?['Em <b>RUN</b>. Caixas no caixote: <b>'+MQ.caixote+'</b>. Passaram direto: <b>'+MQ.passou+'</b>.','normal']:null,
+  livreDiz:()=>av&&av[3]>Date.now()?av:MQ.preso?['<b>Caixa presa</b> no empurrador. Falta intertravar com o <b>Recuado</b>.','alerta','ruim']:ED.arma?['Agora toque no <b>+</b> onde a peça vai ficar.','normal']:ED.run&&mem.br?[mem.br+' Toque em <b>Editar</b>.','alerta','ruim']:ED.run?['Em <b>RUN</b>. Caixas no caixote: <b>'+MQ.caixote+'</b>. Passaram direto: <b>'+MQ.passou+'</b>.','normal']:null,
   fim:{fala:'Boa, {n}! Você programou uma máquina inteira em Ladder.',titulo:'O que levar daqui',
    itens:['<b>NA</b> passa quando o endereço está em 1. <b>NF</b> passa quando está em 0.','<b>Contato de selo:</b> a própria saída, em paralelo com o Liga, segura a rede ligada.','<b>Parada:</b> o botão é NF e já manda 1. No programa, o contato NA é quem passa com 1.','<b>TON</b> atrasa o ligar. <b>CTU</b> conta acionamentos.','<b>Intertravamento</b> evita um movimento bater no outro.','<b>Emergência</b> de verdade não depende só do programa: usa relé ou CLP de segurança.'],
    cert:{titulo:'Laboratório de Ladder',texto:'programou uma esteira em Ladder no simulador: partida com selo, parada, temporizador TON, intertravamento e contador CTU.'},
