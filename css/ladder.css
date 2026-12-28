@@ -34,3 +34,4 @@ body.bc[data-page=ladder]{overflow-x:clip}
 .bts span{display:grid;text-align:left;gap:3px}.bts small{font:500 12px/1 Barlow,sans-serif;white-space:nowrap;color:#33486B}.pc small u{display:block;text-decoration:none;color:#00529E;font-weight:700;font-size:11.5px}.ch.on small u{color:#fff}@media(max-width:700px){.bts button{gap:6px;padding-right:11px}.bts i{width:30px;height:30px}.bts .run{min-width:98px;padding:4px 10px}}
 #painel .pc.td{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.td .ch{max-width:none;align-content:start;padding:3px 2px 5px}@media(min-width:900px){.td .ch small{font-size:12.5px}}
 .td .ch small u{white-space:nowrap;font-size:11px;letter-spacing:-.1px}
+body[data-page=ladder] .bc-fala.ruim .cara{animation:bronca .45s ease-in-out 2}@keyframes bronca{25%{transform:translateX(-5px) rotate(-5deg)}75%{transform:translateX(5px) rotate(5deg)}}
