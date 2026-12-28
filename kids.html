@@ -52,4 +52,5 @@ const liga=async()=>{try{if(!ac){ac=new(window.AudioContext||window.webkitAudioC
 b.addEventListener('click',()=>{mudo=!mudo;try{localStorage.setItem('kids-mudo',mudo?'1':'0')}catch(e){}liga();pinta()});
 for(const e of['pointerup','keydown'])document.addEventListener(e,()=>liga(),true);
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});addEventListener('pageshow',()=>{if(ac)ac.resume()});addEventListener('pagehide',()=>{if(ac)ac.suspend()});
-liga();window.MUS=()=>[ac&&ac.state,tem,mudo]}</script></body></html>
+liga();window.MUS=()=>[ac&&ac.state,tem,mudo]}</script><!-- tempo de uso --><script src="js/config.js" defer></script><script src="js/sessao.js?v=6" defer></script>
+</body></html>
