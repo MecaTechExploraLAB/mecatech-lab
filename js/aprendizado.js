@@ -124,7 +124,7 @@
     cartaoCache.pronto = (async function () {
       await fontes();
       var logo = await carregaLogo(), cv;
-      var paraBlob = function (cvs) { return new Promise(function (res) { try { cvs.toBlob(function (b) { res(b); }, 'image/png'); } catch (e) { res(null); } }); };
+      var paraBlob = function (cvs) { try { var t = atob(cvs.toDataURL('image/png').split(',')[1]), n = t.length, u = new Uint8Array(n); while (n--) u[n] = t.charCodeAt(n); return u.length ? new Blob([u], { type: 'image/png' }) : null; } catch (e) { return null; } }; /* toBlob demorava até 4 s em PC lento */
       cv = desenhaCartao(logo, nome, d); var b = await paraBlob(cv);
       if (!b && logo) b = await paraBlob(desenhaCartao(null, nome, d));
       cartaoCache.blob = b; return b;
