@@ -124,7 +124,7 @@ var DA=(function(){var A={id:'braco',x:8,z:-3.3,r:2.8,ajuda:'bra0',nome:'Program
  W.grade(m,4.3,-10.4,11.9,-10.4,2.2);W.grade(m,4.3,-10.4,4.3,-7.9,2.2);W.grade(m,11.9,-10.4,11.9,-5.4,2.2);m.add('b',[7.7,.5,.18],K.AM,8.1,.28,-5.5);for(var i=0;i<12;i++)m.add('b',[.3,.5,.19],K.PR,4.6+i*.64,.28,-5.5,{e:0,z:-.5});W.col(8.1,-5.5,7.8,.4,1.4,false);W.col(8,-8.6,7.6,3.4,2.2,false);
  var to=W.torre(11.9,2.2,-5.4),b=W.braco();b.position.set(0,.35,-1.35);b.scale.setScalar(1.5);g.add(b);g.add(M.novo().add('b',[2.9,.36,1.9],K.NV,0,.18,-1.35).fim());var j=b.j,L1=1.25*1.5,L2=1.05*1.5,OY=.35+.87*1.5,GA=1.62;
  A.passos=['esq','dir','pega','solta'];var seq=A.seq=(S.sq2||[]).slice(0,8),toca=0,ip=-1,col=2,hx=0,hy=3.75,gr=0,gg=0,pasT=0,tem=null,alt=0,suc=null,fe=0,cc=3;
- var cx=new T.Group();cx.add(W.caixa());g.add(cx);function poeCaixa(){cc=(S.np||0)<1?3:3+Math.floor(Math.random()*2);cx.position.set(XS[cc],1.02,0)}poeCaixa();
+ var cx=new T.Group();cx.add(W.caixa());var mc=W.marca('m',.3,0,.17,.49);cx.add(mc);g.add(cx);function poeCaixa(){cc=(S.np||0)<1?3:3+Math.floor(Math.random()*2);cx.position.set(XS[cc],1.02,0)}poeCaixa();
  /* cubo de treino quando não tem brinquedo */
  var cubo=M.novo().add('r',[.6,.6,.6,.08],K.MD,0,.3,0).add('b',[.62,.12,.62],K.AM,0,.3,0,E0).fim(),tr={g:cubo,col:0,cubo:1};g.add(cubo);cubo.position.set(XS[0],1.02,0);
  function peca(){return A.bq||tr}A.chegou=function(b,c){if(toca)A.toca(0);A.bq={g:b.g,col:c,b:b};g.updateMatrixWorld();g.attach(b.g);cubo.visible=false;b.g.position.set(XS[c],1.02,0);A.mudou&&A.mudou()};A.temBrinq=function(){return!!A.bq};A.caixaEm=function(){return cc};A.pecaEm=function(){return peca().col};
@@ -145,7 +145,7 @@ var DA=(function(){var A={id:'braco',x:8,z:-3.3,r:2.8,ajuda:'bra0',nome:'Program
  /* varinha: acerta o próximo passo; não faz tudo sozinha */
  A.magica=function(){if(toca||fe>0)return;var r=A.res(),i=0;while(i<seq.length&&seq[i]===r[i])i++;seq.length=i;if(r[i])seq.push(r[i]);A.guarda();A.mudou&&A.mudou()};
  A.limpa=function(){if(toca)return;seq.length=0;A.guarda();A.mudou&&A.mudou()};return A})();
-W.celula=DA;
+W.celula=DA;W.marca('k',1.9,8,.62,-7.4,0);
 /* ================= INJETORA ================= */
 var IN=(function(){var A={id:'inj',x:-15.6,z:-3.4,r:2.7,ajuda:'inj0',nome:'Fazer brinquedo',fo:[-2.9,2.9,.3,5.6]},g=new T.Group();W.po(g,-15.6,0,-7.4,0);A.g=g;
  g.add(M.novo().add('r',[6,1.1,2.2,.14],K.AZ,0,.55,0).add('b',[6.2,.14,2.4],K.NV,0,1.14,0).add('r',[6,1,1.6,.16],K.AZ,0,4.1,-.3).add('b',[.4,2.6,1.6],K.NV,-2.8,2.5,-.3).add('b',[.4,2.6,1.6],K.NV,2.8,2.5,-.3).add('b',[5.4,2.4,.1],0xEAF5FF,0,2.4,-1,E0).add('c',[.09,.09,5.2,10],K.CZ,0,3.3,-.5,{z:PI/2}).add('c',[.09,.09,5.2,10],K.CZ,0,1.6,-.5,{z:PI/2}).add('c',[.55,.24,.9,16],K.AM,1.5,5.1,-.3).add('c',[.2,.2,.3,12],K.CZ,1.5,4.65,-.3).fim());W.col(-15.6,-7.4,6.2,2.4,4.6);var to=W.torre(-18.2,4.6,-7.7);
@@ -164,6 +164,8 @@ var IN=(function(){var A={id:'inj',x:-15.6,z:-3.4,r:2.7,ajuda:'inj0',nome:'Fazer
   if(fase==='sai'&&tt>1.1){fase='livre';k=0}
   ma.position.x=-ab;mb.position.x=ab;por.visible=px>-3.9;por.scale.x=Math.max(.01,1+px/4);por.position.x=px/2;ch.scale.x=Math.max(.001,k);ch.material.color.setHex(k>.98?K.VM:K.VD)};
  A.baixa=A.move=A.solta=A.limpa=A.magica=function(){};A.tem=function(){return 0};A.cancela=function(){seg=0};return A})();
+/* a marca em cada parada */
+W.marca('k',3.4,-15.6,.6,-6.28);W.marca('k',2.3,-8.2,.42,-6.36);W.marca('k',2.3,-1.4,.42,-6.36);
 /* ================= PRATELEIRA E ANDAMENTO DA LINHA ================= */
 (function(){var m=W.molde0,i;for(i=0;i<4;i++)m.add('b',[5.2,.12,1.3],K.MD,15.9,.5+i*1.12,-13.3);m.add('b',[.14,4.6,1.4],K.AZ,13.25,2.3,-13.3).add('b',[.14,4.6,1.4],K.AZ,18.55,2.3,-13.3);W.col(15.9,-13.3,5.5,1.6,4.6);var L=[],v=null;S.pr=S.pr||[];
  function onde(i){return[13.95+(i%6)*.78,.57+[2,1,3,0][Math.floor(i/6)%4]*1.12,-13.15]}function por(q,i){var g=W.brinq(W.moldes[q[0]],CP[q[1]]),p=onde(i);g.scale.setScalar(.62*q[2]);g.position.set(p[0],p[1],p[2]);W.cena.add(g);return g}S.pr.forEach(function(q,i){L.push(por(q,i))});
