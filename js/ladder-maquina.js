@@ -33,6 +33,20 @@
   };
   /* vapor de ar saindo do cilindro */
   function sopra(z) { if (!el.pf) return; el.pf.forEach(function (p, i) { p.t = -i * .03; p.position.set(XP, 1.26, z); p.vx = (i % 3 - 1) * .5; p.vy = .5 + (i % 2) * .35; p.vz = (z < -1.5 ? -.3 : .1); }); }
+  /* letreiro da parede: a marca do LAB com a etiqueta da área, igual ao card do site */
+  function letreiro() {
+    var c = document.createElement('canvas'), L = 1200, A = 372, g; c.width = L; c.height = A; g = c.getContext('2d'); var t = new T.CanvasTexture(c); t.anisotropy = 8;
+    function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+    function pinta(marca) {
+      var i, z = g.createLinearGradient(0, 0, L, A); z.addColorStop(0, '#0D3A82'); z.addColorStop(1, '#0B2A5E'); g.fillStyle = z; g.fillRect(0, 0, L, A); g.strokeStyle = '#ffffff1f'; g.lineWidth = 2; for (i = 0; i < L; i += 46) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, A); g.stroke(); } for (i = 0; i < A; i += 46) { g.beginPath(); g.moveTo(0, i); g.lineTo(L, i); g.stroke(); }
+      if (marca) g.drawImage(marca, 110, 34, 980, 980 * marca.height / marca.width);
+      g.fillStyle = '#5FE0A6'; g.strokeStyle = '#0B1F45'; g.lineWidth = 9; rr(330, 246, 540, 96, 24); g.fill(); g.stroke();
+      g.lineWidth = 10; g.lineCap = 'round'; g.beginPath(); g.moveTo(368, 294); g.lineTo(394, 294); g.moveTo(394, 270); g.lineTo(394, 318); g.moveTo(424, 270); g.lineTo(424, 318); g.moveTo(424, 294); g.lineTo(450, 294); g.stroke();
+      g.fillStyle = '#0B1F45'; g.font = '700 62px Chakra,Barlow,sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('AUTOMAÇÃO', 474, 297, 376); g.lineWidth = 20; g.strokeRect(10, 10, L - 20, A - 20); t.needsUpdate = true;
+    }
+    pinta(); var im = new Image(); im.onload = function () { pinta(im); if (document.fonts && document.fonts.load) document.fonts.load('700 62px Chakra').then(function () { pinta(im); }); }; im.src = (document.getElementById('mkI') || {}).src || '';
+    return new T.Mesh(new T.PlaneGeometry(3.4, 3.4 * A / L), new T.MeshBasicMaterial({ map: t }));
+  }
   function luz(cor, x, y, z, r, h) { var m = new T.Mesh(new T.CylinderGeometry(r, r, h, 18), new T.MeshBasicMaterial({ color: cor })), c = new T.Color(cor), ap = c.clone().multiplyScalar(.32), br = new T.Mesh(new T.SphereGeometry(r * 1.9, 14, 10), new T.MeshBasicMaterial({ color: cor, transparent: true, opacity: .28, depthWrite: false })); m.position.set(x, y, z); br.position.copy(m.position); cena.add(m, br); return function (on) { m.material.color.copy(on ? c : ap); br.visible = !!on; }; }
   W.monta = function (tela) {
     cv = tela; R = new T.WebGLRenderer({ canvas: cv, antialias: true }); R.shadowMap.enabled = true; cena = new T.Scene(); cena.background = new T.Color(0xDCE8F4); cam = new T.PerspectiveCamera(30, 2, .1, 60);
@@ -62,7 +76,7 @@
     m.add('r', [1.2, 1.7, .4, .05], C.BR, -1.55, 1.05, -2.45, { e: .025 }).add('b', [1.2, .2, .4], C.PT, -1.55, .1, -2.45, { e: .02 }).add('c', [.05, .05, 1.3, 10], C.CZ, 2.1, .65, -1.5, { e: .015 }).add('c', [.2, .2, .06, 20], C.PT, 2.1, 1.3, -1.5, { e: .015 }).add('c', [.2, .2, .06, 20], C.PT, 2.1, 1.99, -1.5, { e: .015 });
     cena.add(m.fim());
     el.verm = luz(C.VM, 2.1, 1.8, -1.5, .19, .31); el.verd = luz(0x21C063, 2.1, 1.48, -1.5, .19, .31); el.led = luz(0xFFD23F, XS, 1.84, .05, .03, .03);
-    var p = M.placa('MecaTech LAB', 3.1, .62, '#0B1F45', '#ffffff'); p.position.set(.45, 2.45, -2.83); cena.add(p); el.nome = p; p = M.placa('CLP', .62, .3, '#0068C9', '#ffffff'); p.position.set(-1.55, 1.6, -2.21); cena.add(p); p = M.placa('SENSOR', .56, .17, '#FF8A1F', '#0B1F45'); p.position.set(XS - .02, 2.0, .02); cena.add(p); p = M.placa('BOAS', .7, .2, '#ffffff', '#0B1F45'); p.position.set(XP, .2, 2.142); cena.add(p); p = M.placa('MecaTech', .84, .24, '#ffffff', '#0068C9'); p.position.set(-3.52, 1.4, .672); cena.add(p);
+    var p = letreiro(); p.position.set(.92, 2.42, -2.82); cena.add(p); el.nome = p; p = M.placa('CLP', .62, .3, '#0068C9', '#ffffff'); p.position.set(-1.55, 1.6, -2.21); cena.add(p); p = M.placa('SENSOR', .56, .17, '#FF8A1F', '#0B1F45'); p.position.set(XS - .02, 2.0, .02); cena.add(p); p = M.placa('BOAS', .7, .2, '#ffffff', '#0B1F45'); p.position.set(XP, .2, 2.142); cena.add(p); p = M.placa('MecaTech', .84, .24, '#ffffff', '#0068C9'); p.position.set(-3.52, 1.4, .672); cena.add(p);
     /* ventilador do motor, exaustor da parede e sopro de ar */
     m = M.novo(); [0, 1, 2].forEach(function (k) { m.add('b', [.03, .27, .06], C.AM, 0, 0, 0, { x: k * PI / 3, e: .008 }); }); el.vent = m.fim(false); el.vent.position.set(2.33, .62, .62); cena.add(el.vent);
     m = M.novo().add('t', [.4, .05, 24], C.NV, 0, 0, .02, { e: .012 }).add('c', [.4, .4, .02, 24], C.PT, 0, 0, -.03, { x: PI / 2, e: 0 }); var ex = m.fim(false); ex.position.set(3.25, 2.3, -2.78); cena.add(ex); m = M.novo(); [0, 1, 2, 3].forEach(function (k) { m.add('b', [.12, .34, .02], C.CZ, Math.sin(k * PI / 2) * .18, Math.cos(k * PI / 2) * .18, 0, { z: -k * PI / 2, y: .5, e: .008 }); }); m.add('c', [.07, .07, .06, 14], C.AM, 0, 0, .02, { x: PI / 2, e: .008 }); el.exa = m.fim(false); el.exa.position.set(3.25, 2.3, -2.74); cena.add(el.exa);
