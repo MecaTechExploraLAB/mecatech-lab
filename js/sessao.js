@@ -6,11 +6,13 @@
 (function () {
   'use strict';
   var C = window.MT_CONFIG || {}, url = C.urlPlanilha; if (!url) return;
-  var V = null;
+  var V = null, cam = location.pathname, pg = (cam.match(/([^\/]+)\.html$/) || [])[1] || (cam.match(/\/(fabrica|play|praca|produtos|loja)\/$/) || [, 'index'])[1];
+  /* área KIDS: a visita é sempre anônima, em linha separada, mesmo que alguém tenha dito o nome na entrada do LAB */
+  var KIDS = { kids: 'KIDS', 'corrida-do-pino': 'Corrida do Pino', 'abc-das-pecas': 'ABC das Peças', 'acende-a-luz': 'Acende a Luz', 'comanda-o-robo': 'Comanda o Robô', 'conserta-o-pino': 'Conserta o Pino', 'jogo-da-velha': 'Jogo da Velha', 'memoria-dos-componentes': 'Memória', 'pino-nos-trilhos': 'Pino nos Trilhos' }, kid = !!KIDS[pg], K = kid ? '_kids' : '';
   try {
     if (localStorage.getItem('mt_adm') === '1') return;
-    if (sessionStorage.getItem('mt_sessao') === '1') V = JSON.parse(localStorage.getItem('mt_visitante') || 'null');
-    if (!V) { var a = sessionStorage.getItem('mt_anon'); if (a) V = { id: a }; }
+    if (!kid && sessionStorage.getItem('mt_sessao') === '1') V = JSON.parse(localStorage.getItem('mt_visitante') || 'null');
+    if (!V) { var a = sessionStorage.getItem('mt_anon' + K); if (a) V = { id: a }; }
   } catch (e) { return; }
   function anonimo(nome) {
     var id = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -23,19 +25,23 @@
   }
   function identifica() {
     if (V || window.__mtPorta) return;
-    try { if (sessionStorage.getItem('mt_sessao') === '1') { V = JSON.parse(localStorage.getItem('mt_visitante') || 'null'); if (V && V.adm) { fim = true; } if (V) return; }
-      V = { id: anonimo('Visitante') }; sessionStorage.setItem('mt_anon', V.id); } catch (e) {}
+    try { if (!kid && sessionStorage.getItem('mt_sessao') === '1') { V = JSON.parse(localStorage.getItem('mt_visitante') || 'null'); if (V && V.adm) { fim = true; } if (V) return; }
+      V = { id: anonimo(kid ? 'Visitante KIDS' : 'Visitante') }; sessionStorage.setItem('mt_anon' + K, V.id); } catch (e) {}
   }
-  var NOMES = { index: 'Início', multimetro: 'Multímetro', circuitos: 'Circuitos', comandos: 'Comandos elétricos', gnd: 'GND', robotica: 'Robótica industrial', clp: 'CLP', motor: 'Motor trifásico', componentes: 'Componentes', diagnostico: 'Diagnóstico' };
-  var pg = (location.pathname.match(/([^\/]+)\.html$/) || [, 'index'])[1], lab0 = NOMES[pg] || 'Outras páginas';
+  var NOMES = { index: 'Início', multimetro: 'Multímetro', circuitos: 'Circuitos', comandos: 'Comandos elétricos', gnd: 'GND', robotica: 'Robótica industrial', clp: 'CLP', motor: 'Motor trifásico', componentes: 'Componentes', diagnostico: 'Diagnóstico',
+    lab: 'LAB', plantao: 'PLANTÃO', aulas: 'AULAS', play: 'PLAY', fabrica: 'Fábrica 3D', praca: 'MUNDO 3D', professores: 'Professores', produtos: 'Projetos', privacidade: 'Privacidade', 'plantao-2': 'Plantão 2 garra', 'plantao-3': 'Plantão 3 CNC', 'plantao-4': 'Plantão 4 fuso', 'plantao-5': 'Plantão 5 cilindro' };
+  if (/\/laboratorios\/plantao\.html$/.test(cam)) pg = 'plantao-1';
+  if (/\/play\/$/.test(cam)) pg = 'missao';
+  NOMES['plantao-1'] = 'Plantão 1 mesa'; NOMES.missao = 'Missão Manutenção';
+  var lab0 = KIDS[pg] || (/\/loja\//.test(cam) ? 'Loja' + (pg === 'loja' || pg === 'index' ? '' : ' ' + pg) : NOMES[pg]) || 'Outras páginas';
   function lab() { return window.__mtLab || lab0; }
   var labs = {}, total = 0, enviado = -1, ultimo = Date.now(), fim = false, compart = [];
-  try { compart = JSON.parse(sessionStorage.getItem('mt_compart') || '[]') || []; } catch (e) { compart = []; }
-  try { labs = JSON.parse(sessionStorage.getItem('mt_seg_lab') || '{}') || {}; } catch (e) { labs = {}; }
+  try { compart = JSON.parse(sessionStorage.getItem('mt_compart' + K) || '[]') || []; } catch (e) { compart = []; }
+  try { labs = JSON.parse(sessionStorage.getItem('mt_seg_lab' + K) || '{}') || {}; } catch (e) { labs = {}; }
   Object.keys(labs).forEach(function (k) { total += +labs[k] || 0; });
   /* de onde a pessoa veio (?de=tiktok) e até onde foi em cada jogo; vai na mesma coluna dos compartilhamentos */
   var ORIG = { yt: 'YouTube', short: 'Shorts', tiktok: 'TikTok', insta: 'Instagram', zap: 'desafio WhatsApp', loja: 'loja' }, de = (location.search.match(/[?&]de=([a-z]+)/) || [])[1];
-  function guarda() { try { sessionStorage.setItem('mt_compart', JSON.stringify(compart)); } catch (e) {} enviado = -1; }
+  function guarda() { try { sessionStorage.setItem('mt_compart' + K, JSON.stringify(compart)); } catch (e) {} enviado = -1; }
   if (ORIG[de] && !compart.some(function (x) { return x.indexOf('veio: ') === 0; })) { compart.unshift('veio: ' + ORIG[de]); guarda(); }
   function passo(jogo, p) {
     if (fim) return; var i = compart.findIndex(function (x) { return x.indexOf(jogo + ' ') === 0; });
@@ -57,7 +63,7 @@
     identifica(); if (!V) return;
     if (document.visibilityState === 'visible' && Date.now() - ultimo < 120000) {
       var L = lab(); labs[L] = (+labs[L] || 0) + 1; total++;
-      try { sessionStorage.setItem('mt_seg_lab', JSON.stringify(labs)); } catch (e) {}
+      try { sessionStorage.setItem('mt_seg_lab' + K, JSON.stringify(labs)); } catch (e) {}
     }
   }, 1000);
   setInterval(function () { envia(false); }, 60000);
@@ -67,6 +73,6 @@
   window.MTSessao = {
     passo: passo,
     fim: function () { if (fim) return; envia(true); fim = true; },
-    compartilhou: function (nome) { if (fim) return; compart.push(String(nome || 'site').slice(0, 40)); compart = compart.slice(-6); try { sessionStorage.setItem('mt_compart', JSON.stringify(compart)); } catch (e) { } enviado = -1; envia(false); }
+    compartilhou: function (nome) { if (fim) return; compart.push(String(nome || 'site').slice(0, 40)); compart = compart.slice(-6); try { sessionStorage.setItem('mt_compart' + K, JSON.stringify(compart)); } catch (e) { } enviado = -1; envia(false); }
   };
 })();
