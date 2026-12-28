@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ladder: simulador grátis com esteira 3D | MecaTech LAB</title>
+<meta name="description" content="Programe em Ladder e veja a esteira 3D obedecer: contato NA e NF, bobina, selo, temporizador TON, contador CTU e intertravamento. Grátis, no celular ou no computador.">
+<link rel="canonical" href="https://mecatechexploralab.github.io/mecatech-lab/laboratorios/ladder.html">
+<link rel="icon" href="../imagens/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/identidade.css?v=15">
+<link rel="stylesheet" href="../css/bancada.css?v=5">
+<link rel="stylesheet" href="../css/ladder.css?v=6">
+</head>
+<body class="bc" data-page="ladder">
+<main class="bc-corpo"><div class="bc-palco lad">
+<div class="l3" role="group" aria-label="Esteira em 3D com sensor, empurrador e torre de luz"><canvas id="cv"></canvas><div id="vMsg">Carregando a esteira...</div>
+<div class="clp" aria-hidden="true"><b id="cR">STOP</b><span id="cI"></span><span id="cQ"></span></div>
+<div class="mk" aria-hidden="true"><img src="../imagens/logo.svg" alt="" width="22" height="22">MecaTech LAB</div>
+<div class="bts"><button type="button" id="bL" class="v"><i></i><span>Liga<small id="fL"></small></span></button><button type="button" id="bR" class="run">Carregar</button><button type="button" id="bP" class="r"><i></i><span>Para<small id="fP"></small></span></button></div></div>
+<div class="le"><div id="redes"></div><div id="painel"></div></div>
+</div></main>
+<script src="../js/config.js"></script>
+<script src="../js/sessao.js?v=9" defer></script>
+<script src="../js/aprendizado.js?v=16"></script>
+<script src="../js/pino.js?v=1"></script>
+<script src="../js/bancada.js?v=4"></script>
+<script src="../js/vendor/three.min.js"></script>
+<script src="../praca/molde.js"></script>
+<script src="../js/ladder-logica.js?v=2"></script>
+<script src="../js/ladder-editor.js?v=3"></script>
+<script src="../js/ladder-maquina.js?v=2"></script>
+<script>
+const $=i=>document.getElementById(i),ED=LadEd,L=Ladder,MQ=LadMaq,c=(t,g)=>({t,g}),r=(t,s,o,f)=>({t,s:s||[],o:o||[],f:!!f});
+let E=L.novo(),mudo=false,ac=null,pronto3=false,av=null,mem={},op={},T0=0,sobra=0;
+const v=()=>E.v,TUDO=['na','nf','ramo','bob','set','rst','ton','tof','ctu'],TT=Object.keys(L.TAGS);
+/* ---------- som ---------- */
+function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function toc(f,d,g,ru){if(!ac||mudo)return;try{const t=ac.currentTime,G=ac.createGain();G.gain.setValueAtTime(g,t);G.gain.exponentialRampToValueAtTime(.0001,t+d);G.connect(ac.destination);
+  if(ru){const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=ac.createBufferSource(),q=ac.createBiquadFilter();q.type='bandpass';q.frequency.value=f;s.buffer=b;s.connect(q);q.connect(G);s.start()}
+  else{const o=ac.createOscillator();o.type='triangle';o.frequency.value=f;o.connect(G);o.start();o.stop(t+d)}}catch(e){}}
+ED.som=()=>{audio();toc(620,.05,.06)};
+/* ---------- CLP ---------- */
+const ENT=['Liga','Para','Sensor','Recuado'],SAI=['Motor','Empurra','Verde','Vermelha'];
+$('cI').innerHTML='I0'+ENT.map((t,i)=>`<i id="d${t}">.${i}</i>`).join('');$('cQ').innerHTML='Q0'+SAI.map((t,i)=>`<i id="d${t}" class="q">.${i}</i>`).join('');
+function fisico(){v().Liga=!!bt.L;v().Para=!bt.P}
+const bt={L:0,P:0};
+function para(){ED.run=false;E=L.novo();fisico();MQ.sim(v(),0);ED.desenha(null)}
+function editar(){para();av=null;ui()}
+function roda(){audio();const e=L.erro(ED.P);if(e){av=[e,'surpreso','ruim',Date.now()+7000];ui();return}
+  ED.sel=ED.arma=null;ED.run=true;E=L.novo();fisico();mem={};MQ.zera(op);av=null;const d=L.repetida(ED.P);if(d)av=['A bobina <b>'+d+'</b> aparece em duas redes. No CLP só a <b>última</b> manda. Junte tudo numa rede só.','surpreso','ruim',Date.now()+9000];toc(520,.08,.07);setTimeout(()=>toc(780,.1,.07),90);ui();ED.mostra()}
+function passo(dt){fisico();const a={...v()};if(ED.run)L.varre(ED.P,E,dt);MQ.sim(v(),dt);const b=v();
+  if(a.Motor!==b.Motor&&(a.Motor||b.Motor))toc(b.Motor?190:140,.09,.12);if(b.Empurra&&!a.Empurra)toc(2600,.28,.09,1);if(a.Empurra&&!b.Empurra)toc(1700,.22,.06,1);
+  if(ED.run)vigia(dt)}
+/* o que já aconteceu desde que carregou */
+function vigia(dt){const b=v(),m=mem;
+  if(b.Motor&&b.Liga)m.puls=1;if(m.puls&&!b.Motor&&!b.Liga)m.soltou=1;
+  if(b.Motor&&!b.Liga)m.selo=(m.selo||0)+dt;if(m.selo>.6&&bt.P&&!b.Motor)m.parou=1;if(bt.P&&b.Motor)m.naopara=(m.naopara||0)+dt;if(m.parou&&!bt.P&&!b.Motor)m.fica=(m.fica||0)+dt;if(m.parou&&!bt.P&&b.Motor)m.fica=0;
+  if(bt.L&&!b.Motor)m.naoparte=(m.naoparte||0)+dt;
+  if(!b.Motor&&b.Vermelha)m.vOn=1;if(b.Motor&&!b.Vermelha)m.vOff=(m.vOff||0)+dt;if(b.Motor&&b.Vermelha)m.vRuim=(m.vRuim||0)+dt;
+  if(b.Sensor)m.sen=(m.sen||0)+dt;else m.sen=0;if(b.Empurra&&!m.ant)m.tempo=m.sen;m.ant=b.Empurra;if(MQ.preso)m.preso=1}
+/* ---------- botões do painel ---------- */
+[['bL','L'],['bP','P']].forEach(([i,k])=>{const b=$(i),on=x=>{if(x&&!bt[k]){audio();toc(300,.05,.08)}bt[k]=x?1:0;b.classList.toggle('on',!!x);if(x&&!ED.run)av=['O CLP está em <b>STOP</b>. Toque em <b>Carregar</b> para rodar.','normal',0,Date.now()+3500]};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(q){}on(1)});['pointerup','pointercancel','lostpointercapture','blur'].forEach(t=>b.addEventListener(t,()=>on(0)));b.addEventListener('contextmenu',e=>e.preventDefault());
+  b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();on(1)}});b.addEventListener('keyup',()=>on(0))});
+/* ---------- passos ---------- */
+const P3=f=>[r('Liga e guarda na memória',[{t:'par',r:[[c('na','Liga')],[c('na','Ligada')]]},c('na','Para')],[c('bob','Ligada')],f),r('Motor da esteira',[c('na','Ligada'),c('nf','Sensor')],[c('bob','Motor')],f)];
+const EMP=()=>r('Empurrador',[c('na','Sensor'),{t:'ton',n:'T1',pt:1}],[c('bob','Empurra')],1);
+const CONS=()=>{const x=P3(1);x[1].s.splice(1,0,c('na','Recuado'));return x};
+const arma=(redes,pal,tags,o)=>{av=null;mem={};op=o||{};E=L.novo();ED.carrega({redes},TUDO,TT);ED.mostra();fisico();MQ.zera(op);MQ.sim(v(),0)};
+const nova=()=>ED.P.redes[ED.P.redes.length-1],tem=(t,g)=>L.tem(ED.P,t,g);
+/* o que falta na rede do passo: usado para guiar e piscar a peça certa */
+function guia(l){for(const [ok,pis,txt] of l)if(!ok()){return [pis,txt]}return ['','Programa montado. Toque em <b>Carregar</b>.']}
+let gu=null;
+const semEnd=()=>{let x=null;L.cada(ED.P,e=>{if(!e.g&&['na','nf','bob','set','rst'].includes(e.t))x=e});return x};
+$('bR').onclick=()=>{ED.run?editar():roda();if(scrollY>40)scrollTo({top:0,behavior:'smooth'})};
+const preso=()=>MQ.preso?['Tirar a caixa presa',()=>{MQ.tira();if(op.passo)mem.preso=0;ui()},{cl:'lar'}]:null;
+const PASSOS=[
+ {fala:'Faça a esteira andar enquanto o <b>Liga</b> estiver apertado.',dica:'Ordem: contato NA do Liga, depois a bobina do Motor. Aí é só carregar no CLP.',mostra:1,
+  arma:()=>arma([r('Motor da esteira')],['na','bob'],['Liga','Motor']),
+  guia:()=>[[()=>tem('na'),'p:na','Faça a esteira andar enquanto o <b>Liga</b> estiver apertado. Comece pelo <b>Contato NA</b>.'],[()=>tem('na','Liga'),'t:Liga','Quem aciona esse contato? O <b>Liga</b>.'],[()=>tem('bob'),'p:bob','Agora a <b>Bobina</b>, no fim da rede.'],[()=>tem('bob','Motor'),'t:Motor','A bobina liga o <b>Motor</b>.']],
+  pronto:()=>mem.puls&&mem.soltou,diz:()=>mem.puls?['<b>Andou!</b> Agora solte o botão.','feliz']:['Rodando. <b>Segure o Liga</b> na máquina.','feliz'],
+  ok:'<b>Soltou, parou.</b> O contato NA só passa energia enquanto o botão está apertado.'},
+ {fala:'Ninguém segura botão o dia todo. Faça o <b>selo</b>: o próprio Motor mantém a rede ligada.',dica:'Toque no contato Liga e em Colocar em paralelo. No lugar novo, um contato NA do Motor. Esse é o contato de selo.',
+  arma:()=>arma([r('Motor da esteira',[c('na','Liga')],[c('bob','Motor')])],['na','nf','bob','ramo'],['Liga','Motor']),
+  guia:()=>[[()=>tem('par'),'p:ramo','O selo fica em paralelo com o Liga. Toque no contato <b>Liga</b> e em <b>Colocar em paralelo</b>.'],[()=>tem('na','Motor'),semEnd()?'t:Motor':'p:na','Agora o <b>contato de selo</b>: um NA do <b>Motor</b>, na linha de baixo.']],
+  pronto:()=>mem.selo>1,diz:()=>v().Motor&&v().Liga?['Agora <b>solte</b> e veja se continua.','feliz']:mem.soltou?['Soltou, parou. Ainda <b>falta o selo</b>.','surpreso']:['Dê um toque no <b>Liga</b> e solte.','feliz'],
+  ok:'<b>Selou!</b> A energia agora passa pelo contato de selo. Só que ninguém consegue mais parar...',humor:'surpreso'},
+ {fala:'Agora o <b>Para</b>. O botão é <b>NF</b>: solto, já manda energia e o I0.1 fica em <b>1</b>. Qual contato passa com 1?',dica:'O NF já está no botão. No programa vai o contato que passa com 1: o NA. Coloque entre o selo e a bobina.',
+  arma:()=>arma([r('Motor da esteira',[{t:'par',r:[[c('na','Liga')],[c('na','Motor')]]}],[c('bob','Motor')])],['na','nf','bob','ramo'],['Liga','Para','Motor']),
+  guia:()=>[[()=>tem('na','Para')||tem('nf','Para'),semEnd()?'t:Para':'p:na','O I0.1 está em <b>1</b> com o Para solto. Coloque o contato dele no <b>+</b> antes da bobina.']],
+  pronto:()=>mem.parou&&mem.fica>.4,diz:()=>mem.naoparte>.4&&tem('nf','Para')?['Nem parte! O botão já é NF e manda <b>1</b>. O contato NF do programa inverte de novo e corta. Troque para <b>NA</b>.','surpreso','ruim']:mem.naopara>.3?['O Para não cortou. O contato dele precisa ficar no caminho do <b>Liga e do selo</b>, não só de um.','surpreso','ruim']:mem.parou?['Parou. Solte o botão: ela não pode voltar sozinha.','feliz']:mem.selo>.6?['Está andando. Aperte o <b>Para</b>.','feliz']:['Dê um toque no <b>Liga</b>.','feliz'],
+  ok:'<b>Liga, sela e para.</b> Botão NF, contato NA no programa. Se o fio do botão partir, o I0.1 cai para 0 e a máquina para.'},
+ {fala:'Contato <b>NF</b>: luz <b>Vermelha</b> acesa quando a esteira está parada e apagada quando ela anda.',dica:'Na Rede 2: contato NF do Motor e bobina da Vermelha. Motor desligado, o NF deixa passar.',
+  arma:()=>arma([r('Motor da esteira',[{t:'par',r:[[c('na','Liga')],[c('na','Motor')]]},c('na','Para')],[c('bob','Motor')],1),r('Luz de parada')],['na','nf','bob'],['Liga','Motor','Vermelha']),
+  guia:()=>[[()=>tem('nf')||nova().s.length,'p:nf','Na Rede 2, coloque um <b>Contato NF</b>.'],[()=>nova().s.every(e=>e.g),'t:Motor','A luz depende de quem? Do <b>Motor</b>.'],[()=>nova().o.length,'p:bob','Agora a <b>Bobina</b>.'],[()=>tem('bob','Vermelha'),'t:Vermelha','A bobina liga a <b>Vermelha</b>.']],
+  pronto:()=>mem.vOn&&mem.vOff>.5,diz:()=>mem.vRuim>.3?['A luz acendeu <b>junto</b> com o motor. Está invertido: o contato tem que ser <b>NF</b>.','surpreso','ruim']:mem.vOn?['Parada, luz acesa. Agora aperte o <b>Liga</b>.','feliz']:['Esteira parada e luz apagada. Confira o contato.','surpreso'],
+  ok:'<b>Isso é o NF:</b> passa em repouso e corta quando o motor liga.'},
+ {fala:'A caixa para no sensor. Espere <b>1 segundo</b> e empurre: use o temporizador <b>TON</b>.',dica:'Na Rede 3: contato NA do Sensor, TON de 1 s e bobina do Empurra.',
+  arma:()=>arma(P3(1).concat(r('Empurrador')),['na','nf','ton','bob'],['Sensor','Empurra','Motor']),
+  guia:()=>[[()=>nova().s.some(e=>e.t==='na'||e.t==='nf'),'p:na','Na Rede 3, um contato <b>NA do Sensor</b>.'],[()=>!nova().s.some(e=>!L.bloco(e)&&e.t!=='par'&&!e.g),'t:Sensor','Quem avisa que a caixa chegou? O <b>Sensor</b>.'],[()=>tem('ton'),'p:ton',ED.arma==='ton'?'Toque no <b>+</b> depois do Sensor.':'Agora o <b>TON</b>, depois do contato.'],[()=>nova().o.length,'p:bob','Falta a <b>Bobina</b>.'],[()=>tem('bob','Empurra'),'t:Empurra','A bobina liga o <b>Empurra</b>.']],
+  pronto:()=>MQ.caixote>=1&&mem.tempo>.45,diz:()=>mem.tempo!==undefined&&mem.tempo<.3?['Empurrou <b>na hora</b>, sem esperar. Coloque o <b>TON</b> entre o Sensor e a bobina.','surpreso','ruim']:v().Sensor?['Caixa no sensor. Olhe o <b>ET</b> contando até o tempo.','normal']:v().Ligada?['Esperando a caixa chegar...','normal']:['Dê um toque no <b>Liga</b>.','feliz'],
+  ok:'<b>TON atrasa o ligar.</b> O sensor tem que ficar ativo o tempo todo; se piscar, a conta zera.'},
+ {fala:'<b>Chamado!</b> A produção juntou as caixas e agora elas <b>prendem no empurrador</b>. Carregue, veja e corrija.',dica:'A esteira volta a andar antes de o cilindro recuar. O sensor Recuado (I0.3) vale 1 com ele em casa. Use na Rede 2.',
+  arma:()=>{const x=P3(1);x[1].f=false;arma(x.concat(EMP()),['na','nf','ramo'],['Sensor','Recuado','Ligada'],{passo:.8})},
+  guia:()=>[[()=>tem('na','Recuado')||tem('nf','Recuado')||!mem.viu,semEnd()?'t:Recuado':'p:na','O motor só pode andar com o cilindro <b>Recuado</b>. Na Rede 2, qual contato falta?']],
+  pronto:()=>MQ.caixote>=3&&!mem.preso,diz:()=>{if(MQ.preso)mem2=1;return MQ.preso?['<b>Prendeu!</b> A esteira andou com o cilindro ainda na frente. Toque em <b>Editar</b> e corrija a Rede 2.','alerta','ruim']:mem.naoparte>.4&&!v().Motor&&tem('nf','Recuado')?['O Recuado vale <b>1</b> com o cilindro em casa. Com NF, a esteira não parte.','surpreso','ruim']:!v().Ligada?['Dê um toque no <b>Liga</b> e observe.','normal']:['Caixas boas: <b>'+MQ.caixote+' de 3</b>. De olho no empurrador.','normal']},
+  ok:'<b>Isso é intertravamento:</b> um movimento só acontece quando o outro terminou.',humor:'surpreso'},
+ {fala:'Último! Conte <b>3 caixas</b> no sensor e acenda a luz <b>Verde</b>: lote pronto.',dica:'Na Rede 4: contato NA do Sensor, contador CTU com PV 3 e bobina da Verde. O R zera a conta: use o Liga.',
+  arma:()=>arma(CONS().concat(EMP(),r('Contagem do lote')),['na','nf','ctu','bob'],['Liga','Sensor','Verde']),
+  guia:()=>[[()=>nova().s.some(e=>!L.bloco(e)),'p:na','Na Rede 4, um contato <b>NA do Sensor</b>.'],[()=>!nova().s.some(e=>!L.bloco(e)&&e.t!=='par'&&!e.g),'t:Sensor','Cada caixa que passa no <b>Sensor</b> vale um.'],[()=>tem('ctu'),'p:ctu',ED.arma==='ctu'?'Toque no <b>+</b> depois do Sensor.':'Agora o contador <b>CTU</b>.'],[()=>nova().o.length,'p:bob','Falta a <b>Bobina</b>.'],[()=>tem('bob','Verde'),'t:Verde','A bobina liga a <b>Verde</b>.']],
+  pronto:()=>{const k=Object.values(E.C)[0];return v().Verde&&k&&k.cv>=3},diz:()=>{const k=Object.values(E.C)[0];return !v().Ligada?['Dê um toque no <b>Liga</b>.','feliz']:k&&k.cv>3?['Já passou de 3. Confira o <b>PV</b> do contador.','surpreso']:['Caixas contadas: <b>'+(k?k.cv:0)+'</b>.','normal']},
+  ok:'<b>Lote pronto!</b> O CTU conta cada vez que o sensor liga, não o tempo que ele fica ligado.'}];
+let mem2=0;
+PASSOS.forEach((p,i)=>{const d=p.diz,q=p.pronto,g=p.guia,a=p.arma;
+  p.arma=()=>{mem2=0;a()};p.pronto=()=>ED.run&&q();p.botoes=()=>[preso()];
+  p.diz=()=>{if(av&&av[3]>Date.now())return av;av=null;if(ED.run)return d();
+    mem.viu=mem2;const s=guia(g());gu=BC.dica||i===0?s[0]:'';
+    if(ED.arma&&ED.arma!=='ramo')return ['Agora toque no <b>+</b> onde a peça vai ficar.','normal'];if(ED.arma==='ramo')return ['Toque no contato que vai ganhar um <b>paralelo</b>.','normal'];
+    if(i===5&&!mem2)return null;
+    const er=!s[0]&&L.erro(ED.P);if(er&&(L.texto(ED.P)!==op.ini))return [er,'normal'];
+    if(!s[0])return i===5&&!tem('na','Recuado')&&!tem('nf','Recuado')?null:[s[1],'feliz'];
+    return i===0||i===5||BC.dica||ED.sel||(L.texto(ED.P)!==op.ini)?[s[1],'normal']:null}});
+/* ---------- laço ---------- */
+let ant=0,tUi=0;
+function ui(){gu='';const e=ED.run?E:null;BC.olha(E,true);if(ED.pisca!==gu)ED.pisca=gu;ED.desenha(e);$('fL').textContent='NA '+(bt.L?'fechado: 1':'aberto: 0');$('fP').textContent='NF '+(bt.P?'aberto: 0':'fechado: 1');const bR=$('bR');bR.textContent=ED.run?'Editar':'Carregar';bR.classList.toggle('ed',ED.run);bR.classList.toggle('pi',!ED.run&&gu===''&&BC.passo>=0&&!L.erro(ED.P)&&op.ini!==L.texto(ED.P));$('cR').textContent=ED.run?'RUN':'STOP';$('cR').className=ED.run?'on':'';ENT.concat(SAI).forEach(t=>{$('d'+t).classList.toggle('on',!!v()[t])})}
+function quadro(t){requestAnimationFrame(quadro);const dt=Math.min(.1,(t-ant)/1000||0);ant=t;sobra+=dt;while(sobra>=.01){passo(.01);sobra-=.01}
+  if(t-tUi>120){tUi=t;ui()}if(pronto3)MQ.desenha(v(),dt)}
+ED.monta($('redes'),$('painel'),x=>{if(x==='run')av=['Em <b>RUN</b> só dá para olhar. Toque em <b>Editar</b> para mexer.','normal',0,Date.now()+3500];else av=null;ui()});
+try{MQ.monta($('cv'));pronto3=true;$('vMsg').hidden=true}catch(e){$('vMsg').textContent='Este aparelho não abriu o 3D. Tente em outro navegador.';MQ.zera=()=>{};MQ.sim=(b)=>{b.Recuado=true}}
+const livre=()=>{arma([r('')],TUDO,TT);ED.carrega(ED.P,TUDO,TT,true)};
+const a0=PASSOS.map(p=>p.arma);PASSOS.forEach((p,i)=>p.arma=()=>{a0[i]();if(scrollY>10)scrollTo({top:0,behavior:'smooth'});op.ini=L.texto(ED.P)});
+BC.monta({nome:'Ladder',passos:PASSOS,muda:()=>ui(),som:m=>mudo=m,livre,
+  livreFala:'CLP livre! Todas as peças, quantas redes quiser. Monte e toque em <b>Carregar</b>.',livreBotoes:()=>[preso()],
+  livreDiz:()=>av&&av[3]>Date.now()?av:MQ.preso?['<b>Caixa presa</b> no empurrador. Falta intertravar com o <b>Recuado</b>.','alerta','ruim']:ED.arma?['Agora toque no <b>+</b> onde a peça vai ficar.','normal']:ED.run?['Em <b>RUN</b>. Caixas no caixote: <b>'+MQ.caixote+'</b>. Passaram direto: <b>'+MQ.passou+'</b>.','normal']:null,
+  fim:{fala:'Boa, {n}! Você programou uma máquina inteira em Ladder.',titulo:'O que levar daqui',
+   itens:['<b>NA</b> passa quando o endereço está em 1. <b>NF</b> passa quando está em 0.','<b>Contato de selo:</b> a própria saída, em paralelo com o Liga, segura a rede ligada.','<b>Parada:</b> o botão é NF e já manda 1. No programa, o contato NA é quem passa com 1.','<b>TON</b> atrasa o ligar. <b>CTU</b> conta acionamentos.','<b>Intertravamento</b> evita um movimento bater no outro.','<b>Emergência</b> de verdade não depende só do programa: usa relé ou CLP de segurança.'],
+   cert:{titulo:'Laboratório de Ladder',texto:'programou uma esteira em Ladder no simulador: partida com selo, parada, temporizador TON, intertravamento e contador CTU.'},
+   prox:{nome:'Robô industrial',url:'laboratorios/robotica.html'}}});
+requestAnimationFrame(quadro);
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f125d56c27d24f99a3ac41567d6e7537"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

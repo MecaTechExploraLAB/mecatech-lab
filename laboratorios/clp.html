@@ -24,7 +24,7 @@
 </div></main>
 <script src="../js/config.js"></script>
 <script src="../js/sessao.js?v=6" defer></script>
-<script src="../js/aprendizado.js?v=15"></script>
+<script src="../js/aprendizado.js?v=16"></script>
 <script src="../js/pino.js?v=1"></script>
 <script src="../js/bancada.js?v=4"></script>
 <script src="../js/clp-logica.js?v=12"></script>
@@ -133,7 +133,7 @@ BC.monta({nome:'CLP',passos:PASSOS,muda:()=>{if(!pronto){pronto=true}calc()},som
   fim:{fala:'Boa, {n}! Você ligou o CLP e ainda atendeu um chamado.',titulo:'O que levar daqui',
    itens:['<b>Entrada</b> é o que o CLP sente: botão e sensor. Aqui, 24 V.','<b>Saída</b> é o que o CLP comanda: lâmpada, contatora, válvula.','<b>1M</b> é a volta das entradas. <b>1L e 2L</b> alimentam as saídas.','<b>NA</b> deixa passar quando aperta. <b>NF</b> corta quando aperta, por isso é usado na parada.','<b>Para achar defeito,</b> siga as luzes: RUN, depois entrada, depois saída.'],
    cert:{titulo:'Laboratório de CLP',texto:'energizou um CLP, ligou botão e lâmpada, testou o contato NF e encontrou um fio solto no simulador.'},
-   prox:{nome:'Robô industrial',url:'laboratorios/robotica.html'}}});
+   prox:{nome:'Ladder',url:'laboratorios/ladder.html'}}});
 function diag(){const n={ok:'✓',aviso:'•',erro:'✕',perigo:'✕',dica:'•'};MTA.ajuda('Diagnóstico','<ul class="mta-placa" style="list-style:none;padding:0;display:grid;gap:8px">'+CL.diagnosticar(fio.wires,st,res).map(x=>'<li><b>'+n[x.nivel]+'</b> '+x.texto.replace(/ ?(Corrija a ligação e )?[Uu]se "Reiniciar bancada"\.?/,' Corrija e toque em Consertar.')+'</li>').join('')+'</ul>')}
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f125d56c27d24f99a3ac41567d6e7537"}'></script><!-- End Cloudflare Web Analytics -->
