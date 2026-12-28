@@ -9,7 +9,7 @@
   W.tira = function () { W.cx = W.cx.filter(function (c) { if (c.f === 'esteira' && Math.abs(c.x - XP) < 1) { cena.remove(c.g); return false; } return true; }); W.preso = false; };
   /* v = tabela do CLP; escreve Sensor e Recuado, lê Motor e Empurra */
   W.sim = function (v, dt) {
-    var alvo = v.Motor && !W.preso ? VEL : 0; W.vel += Math.max(-9 * dt, Math.min(9 * dt, alvo - W.vel)); if (W.preso) W.vel = 0;
+    if (!!v.Empurra !== W.ar) { W.ar = !!v.Empurra; sopra(W.ar ? -1.86 : -.9); } var alvo = v.Motor && !W.preso ? VEL : 0; W.vel += Math.max(-9 * dt, Math.min(9 * dt, alvo - W.vel)); if (W.preso) W.vel = 0;
     W.val = Math.max(0, Math.min(1, W.val + (v.Empurra ? dt : -dt) / .12)); var ant = W.pos;
     if (W.val >= 1) W.pos = Math.min(1, W.pos + 1.7 * dt); else if (W.val <= 0) W.pos = Math.max(0, W.pos - 1 * dt); else if (W.pos > .03 && W.pos < 1) W.pos = Math.min(1, W.pos + (v.Empurra ? 0 : 1.7) * dt);
     var pf = ZP + .02 + CUR * W.pos, dx = W.vel * dt, av = W.pos > ant, det = false; W.gira += dx; W.corrida += dx;
@@ -29,6 +29,8 @@
     W.falta -= dx; if (W.falta <= 0) { nova(-3.5); W.falta += W.passo; }
     v.Sensor = det; v.Recuado = W.pos < .03;
   };
+  /* vapor de ar saindo do cilindro */
+  function sopra(z) { if (!el.pf) return; el.pf.forEach(function (p, i) { p.t = -i * .03; p.position.set(XP, 1.26, z); p.vx = (i % 3 - 1) * .5; p.vy = .5 + (i % 2) * .35; p.vz = (z < -1.5 ? -.3 : .1); }); }
   function luz(cor, x, y, z, r, h) { var m = new T.Mesh(new T.CylinderGeometry(r, r, h, 18), new T.MeshBasicMaterial({ color: cor })), c = new T.Color(cor), ap = c.clone().multiplyScalar(.32), br = new T.Mesh(new T.SphereGeometry(r * 1.9, 14, 10), new T.MeshBasicMaterial({ color: cor, transparent: true, opacity: .28, depthWrite: false })); m.position.set(x, y, z); br.position.copy(m.position); cena.add(m, br); return function (on) { m.material.color.copy(on ? c : ap); br.visible = !!on; }; }
   W.monta = function (tela) {
     cv = tela; R = new T.WebGLRenderer({ canvas: cv, antialias: true }); R.shadowMap.enabled = true; cena = new T.Scene(); cena.background = new T.Color(0xDCE8F4); cam = new T.PerspectiveCamera(30, 2, .1, 60);
@@ -59,6 +61,10 @@
     cena.add(m.fim());
     el.verm = luz(C.VM, 2.1, 1.8, -1.5, .19, .31); el.verd = luz(0x21C063, 2.1, 1.48, -1.5, .19, .31); el.led = luz(0xFFD23F, XS, 1.84, .05, .03, .03);
     var p = M.placa('MecaTech LAB', 3.1, .62, '#0B1F45', '#ffffff'); p.position.set(.45, 2.45, -2.83); cena.add(p); el.nome = p; p = M.placa('CLP', .62, .3, '#0068C9', '#ffffff'); p.position.set(-1.55, 1.6, -2.21); cena.add(p); p = M.placa('SENSOR', .56, .17, '#FF8A1F', '#0B1F45'); p.position.set(XS - .02, 2.0, .02); cena.add(p); p = M.placa('BOAS', .7, .2, '#ffffff', '#0B1F45'); p.position.set(XP, .2, 2.142); cena.add(p); p = M.placa('MecaTech', .84, .24, '#ffffff', '#0068C9'); p.position.set(-3.52, 1.4, .672); cena.add(p);
+    /* ventilador do motor, exaustor da parede e sopro de ar */
+    m = M.novo(); [0, 1, 2].forEach(function (k) { m.add('b', [.03, .27, .06], C.AM, 0, 0, 0, { x: k * PI / 3, e: .008 }); }); el.vent = m.fim(false); el.vent.position.set(2.33, .62, .62); cena.add(el.vent);
+    m = M.novo().add('t', [.4, .05, 24], C.NV, 0, 0, .02, { e: .012 }).add('c', [.4, .4, .02, 24], C.PT, 0, 0, -.03, { x: PI / 2, e: 0 }); var ex = m.fim(false); ex.position.set(3.25, 2.3, -2.78); cena.add(ex); m = M.novo(); [0, 1, 2, 3].forEach(function (k) { m.add('b', [.12, .34, .02], C.CZ, Math.sin(k * PI / 2) * .18, Math.cos(k * PI / 2) * .18, 0, { z: -k * PI / 2, y: .5, e: .008 }); }); m.add('c', [.07, .07, .06, 14], C.AM, 0, 0, .02, { x: PI / 2, e: .008 }); el.exa = m.fim(false); el.exa.position.set(3.25, 2.3, -2.74); cena.add(el.exa);
+    el.pf = [0, 1, 2, 3, 4, 5].map(function () { var p = new T.Mesh(new T.SphereGeometry(.075, 10, 8), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })); p.t = 9; p.visible = false; cena.add(p); return p; });
     /* feixe */
     el.feixe = new T.Mesh(new T.CylinderGeometry(.013, .03, .7, 8), new T.MeshBasicMaterial({ color: 0xFF3B2F, transparent: true, opacity: .75 })); el.feixe.position.set(XS, 1.27, 0); cena.add(el.feixe);
     /* correia, haste e caixa */
@@ -71,8 +77,10 @@
   W.tam = function () { var p = cv.parentNode, w = p.clientWidth, h = p.clientHeight; if (!w || !h) return; R.setPixelRatio(Math.min(window.devicePixelRatio || 1, lento > 1 ? 1 : 2)); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
   W.desenha = function (v, dt) {
     if (dt > .045 && dt < .3) { if ((el.ruim = (el.ruim || 0) + 1) > 50 && lento < 2) { lento++; el.ruim = 0; if (lento === 1) R.shadowMap.autoUpdate = false; else W.tam(); } } else if (el.ruim) el.ruim -= .5;
-    W.cx.forEach(function (c) { c.g.position.set(c.x, c.y, c.z); c.g.rotation.x = c.f === 'rampa' ? .41 : 0; c.g.rotation.z = c.f === 'fora' ? -Math.min(1, (c.x - 3.45) * 2) : 0; });
+    W.cx.forEach(function (c) { c.g.position.set(c.x, c.y + (c.f === 'esteira' && W.vel > .1 ? Math.abs(Math.sin(W.gira * 13 + c.x * 5)) * .007 : 0), c.z); c.g.rotation.x = c.f === 'rampa' ? .41 : 0; c.g.rotation.z = c.f === 'fora' ? -Math.min(1, (c.x - 3.45) * 2) : 0; });
     el.cor.position.x = W.gira % .5 - .1; el.haste.position.set(XP, 1.14, ZP + CUR * W.pos); el.verm(v.Vermelha); el.verd(v.Verde); el.led(v.Sensor); el.feixe.scale.y = v.Sensor ? .42 : 1; el.feixe.position.y = v.Sensor ? 1.48 : 1.27;
+    el.vent.rotation.x += W.vel * dt * 22; el.exa.rotation.z -= dt * 2.4;
+    el.pf.forEach(function (p) { p.t += dt; var k = p.t / .55; p.visible = k > 0 && k < 1; if (p.visible) { p.position.x += p.vx * dt; p.position.y += p.vy * dt; p.position.z += p.vz * dt; p.scale.setScalar(.6 + k * 1.9); p.material.opacity = .75 * (1 - k); } });
     az += (alvoAz - az) * .15; var a = cam.aspect, d = a > 1.75 ? 9.6 : a > 1.3 ? 9.6 * 1.75 / a : 13, s = .1 + az; cam.position.set(.35 + Math.sin(s) * d, 1.0 + d * .4, .1 + Math.cos(s) * d * .92); el.nome.visible = cv.clientWidth > 560; cam.lookAt(.35, cv.clientWidth > 560 ? 1.0 : .78, -.1); R.render(cena, cam);
   };
 })();
