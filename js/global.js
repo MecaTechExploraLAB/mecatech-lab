@@ -31,7 +31,7 @@
   var burger = el('button', { 'class': 'mt-burger', type: 'button', 'aria-label': 'Abrir menu', 'aria-expanded': 'false', 'aria-controls': 'mtNav' }, '<span></span>');
   var nav = el('nav', { 'class': 'mt-nav', id: 'mtNav', 'aria-label': 'Navegação principal' });
   /* menu do computador: as divisoes, cada uma com a sua cor */
-  [['lab.html', 'LAB', '#0D3A82', 'lab', 'lab'], ['plantao.html', 'PLANTÃO', '#121A2E', 'plantao', 'pl'], ['aulas.html', 'AULAS', '#FF7A70', 'aulas', 'au'], ['play.html', 'PLAY', '#8FD3FF', 'play', 'py'], ['kids.html', 'KIDS', '#fff', 'kids', 'kd'], ['praca/', 'MUNDO 3D', '#0E7F73', 'mundo3d', 'm3']].forEach(function (p) {
+  [['aulas.html', 'AULAS', '#FF7A70', 'aulas', 'au'], ['lab.html', 'LAB', '#0D3A82', 'lab', 'lab'], ['kids.html', 'KIDS', '#fff', 'kids', 'kd'], ['play.html', 'PLAY', '#8FD3FF', 'play', 'py'], ['plantao.html', 'PLANTÃO', '#121A2E', 'plantao', 'pl'], ['praca/', 'MUNDO 3D', '#0E7F73', 'mundo3d', 'm3']].forEach(function (p) {
     var a = el('a', { 'class': 'mt-mu m-' + p[3], href: ROOT + p[0], style: '--b:' + p[2] }, '<img src="' + ROOT + 'imagens/nome-' + p[3] + '.svg?v=1" alt="' + p[1] + '">');
     if (p[4] === current) a.setAttribute('aria-current', 'page');
     nav.appendChild(a);
@@ -44,11 +44,11 @@
   /* menu do celular: um cartao por assunto. [endereco, nome, desenho, pagina] */
   var MENU = [
     ['O que você quer fazer?', '#0B1F45', [
-      ['lab.html', 'LAB', '<rect x="2.500" y="4" width="19" height="13" rx="2.500"/><path d="M5.500 11h3l2-4 3 7 2-3h3M8 21h8M12 17v4"/>', 'lab', '--b:#0D3A82;--t:#8CCBFF'],
-      ['plantao.html', 'PLANTÃO', '<path d="M6 17v-5a6 6 0 0 1 12 0v5M4 20h16M12 3V1.500M4.500 6L3 5M19.500 6L21 5"/>', 'pl', '--b:#121A2E;--t:#FFC53D'],
       ['aulas.html', 'AULAS', '<rect x="2.500" y="6" width="19" height="13" rx="3"/><path d="M10 10v5l4.500-2.500zM8 2.500l4 3.500 4-3.500"/>', 'au', '--b:#FF7A70;--t:#0B1F45'],
-      ['play.html', 'PLAY', '<rect x="2.500" y="7" width="19" height="11" rx="5"/><path d="M8 10.500v4M6 12.500h4M15.500 11.500h.1M18 13.500h.1"/>', 'py', '--b:#8FD3FF;--t:#0B1F45'],
+      ['lab.html', 'LAB', '<rect x="2.500" y="4" width="19" height="13" rx="2.500"/><path d="M5.500 11h3l2-4 3 7 2-3h3M8 21h8M12 17v4"/>', 'lab', '--b:#0D3A82;--t:#8CCBFF'],
       ['kids.html', 'KIDS', '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13v1M15 13v1M9.500 17h5M12 3.500h.1"/>', 'kd', '--b:#FFD957;--t:#0B1F45'],
+      ['play.html', 'PLAY', '<rect x="2.500" y="7" width="19" height="11" rx="5"/><path d="M8 10.500v4M6 12.500h4M15.500 11.500h.1M18 13.500h.1"/>', 'py', '--b:#8FD3FF;--t:#0B1F45'],
+      ['plantao.html', 'PLANTÃO', '<path d="M6 17v-5a6 6 0 0 1 12 0v5M4 20h16M12 3V1.500M4.500 6L3 5M19.500 6L21 5"/>', 'pl', '--b:#121A2E;--t:#FFC53D'],
       ['praca/', 'MUNDO 3D', '<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>', 'm3', '--b:#0E7F73;--t:#FFFFFF']]],
     ['Laboratórios', '#0068C9', [
       ['laboratorios/circuitos.html', 'Circuitos', '<path d="M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 4H9c0-2 0-3-1-4z"/>', 'circuitos'],
@@ -58,8 +58,8 @@
       ['laboratorios/clp.html', 'CLP', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9v.1M11 9v.1M15 9v.1M3 13h18M7 16v.1M11 16v.1"/>', 'clp'],
       ['laboratorios/robotica.html', 'Robô 3D', '<path d="M4 21h8M8 21v-6l-2-5 8-5 4 5M18 10v3M16 15v-2h4v2"/><circle cx="6" cy="10" r="1.500"/><circle cx="14" cy="5" r="1.500"/>', 'robotica']]],
     ['Mais', '#465672', [
-      ['index.html', 'Início', '<path d="M3 11l9-8 9 8M6 9v11h12V9M10 20v-6h4v6"/>', 'inicio'],
       [HOTMART, 'Loja', '<path d="M5 8h14l-1 13H6zM9 8V6.500a3 3 0 0 1 6 0V8"/>', ''],
+      ['index.html', 'Início', '<path d="M3 11l9-8 9 8M6 9v11h12V9M10 20v-6h4v6"/>', 'inicio'],
       ['produtos/index.html', 'Projetos e TCC', '<path d="M6 3h9l4 4v14H6zM14.500 3v5H19M9.500 13h6M9.500 17h6"/>', 'produtos'],
       ['professores.html', 'Escolas e empresas', '<path d="M2 9l10-5 10 5-10 5zM6 11.500V17q6 4 12 0v-5.500"/>', 'professores']]]];
   var pn = el('nav', { 'class': 'mt-pn', id: 'mtPn', 'aria-label': 'Menu' }, MENU.map(function (g, i) {
@@ -102,23 +102,19 @@
   window.mtChip();
 
   /* rodapé */
-var css = el('style', {}, '.mt-ft,.mt-dir{max-width:1180px;margin:0 auto;padding:0 16px}.mt-ft .ln{display:flex;align-items:center;justify-content:space-between;gap:12px}.mt-ft b{font-size:18px;color:#fff}.mt-ft nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:20px 0 22px}.mt-ft nav a{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border:3px solid #5C8BD0;border-radius:14px;background:#14305F;color:#fff;text-decoration:none;font:700 16px/1.15 Barlow,sans-serif;transition:background .15s}.mt-ft nav a:hover{background:#1D4280}.mt-ft nav svg{width:25px;height:25px;flex:none;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mt-rd{display:flex;gap:10px}.mt-rd a{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;border:2px solid #fff;color:#fff}.mt-rd svg{width:23px;height:23px}.mt-ft a:focus-visible{outline:3px solid #5CC3FF;outline-offset:2px}.mt-dir p{margin:0;border-top:1px solid #33507F;padding-top:14px;color:#C9D6E8;font-size:14px;line-height:1.5}@media(min-width:700px){.mt-ft nav{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:350px){.mt-ft,.mt-dir{padding:0 12px}.mt-ft b{font-size:16px}.mt-rd{gap:6px}.mt-rd a{width:44px;height:44px}.mt-ft nav{gap:8px}.mt-ft nav a{padding:6px 8px;gap:7px;font-size:13.5px}.mt-ft nav svg{width:21px;height:21px}}');
+var css = el('style', {}, '.mt-ft,.mt-dir{max-width:1180px;margin:0 auto;padding:0 16px}.mt-ft .ln{display:flex;align-items:center;justify-content:space-between;gap:12px}.mt-ft b{font-size:18px;color:#fff}.mt-ft .mai{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:20px 0 22px}.mt-ft .mai a{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border:3px solid #0B1F45;border-radius:14px;background:#fff;color:#0B1F45;text-decoration:none;font:700 16px/1.15 Barlow,sans-serif;transition:background .15s}.mt-ft .mai a:hover{background:#DCEBFA}.mt-ft .mai svg{width:25px;height:25px;flex:none;fill:none;stroke:#0068C9;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mt-rd{display:flex;gap:10px}.mt-rd a{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;border:2px solid #fff;color:#fff}.mt-rd svg{width:23px;height:23px}.mt-ft a:focus-visible{outline:3px solid #5CC3FF;outline-offset:2px}.mt-dir p{margin:0;border-top:1px solid #33507F;padding-top:14px;color:#C9D6E8;font-size:14px;line-height:1.5}.mt-ft .mus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:20px 0 0}.mt-ft .mus a{display:flex;align-items:center;justify-content:center;height:54px;border:3px solid #fff;border-radius:14px;background:var(--b);transition:transform .15s}.mt-ft .mus a:hover{transform:translateY(-3px)}.mt-ft .mus img{display:block;height:27px;width:auto}.mt-ft .mus .m-kids img{height:31px}@media(min-width:700px){.mt-ft .mus{grid-template-columns:repeat(6,minmax(0,1fr))}}@media(min-width:700px) and (max-width:1000px){.mt-ft .mus{grid-template-columns:repeat(3,minmax(0,1fr))}}.mt-ft .mai{padding-top:10px}.mt-ft .mai a[href*="/loja/"]{background:#FF8A1F}.mt-ft .mai a[href*="/loja/"] svg{stroke:#0B1F45}@media(min-width:700px){.mt-ft .mai{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:350px){.mt-ft,.mt-dir{padding:0 12px}.mt-ft b{font-size:16px}.mt-rd{gap:6px}.mt-rd a{width:44px;height:44px}.mt-ft .mai{gap:8px}.mt-ft .mai a{padding:6px 8px;gap:7px;font-size:13.5px}.mt-ft .mai svg{width:21px;height:21px}}');
   document.head.appendChild(css);
   var footer = el('footer', { 'class': 'mt-footer' });
+  var MUNDOS = [['aulas.html', 'AULAS', '#FF7A70', 'aulas'], ['lab.html', 'LAB', '#0D3A82', 'lab'], ['kids.html', 'KIDS', '#fff', 'kids'], ['play.html', 'PLAY', '#8FD3FF', 'play'], ['plantao.html', 'PLANTÃO', '#121A2E', 'plantao'], ['praca/', 'MUNDO 3D', '#0E7F73', 'mundo3d']];
   var ATALHOS = [
-    ['lab.html', 'Laboratórios', '#5DB4FF', '<rect x="2.5" y="4" width="19" height="13" rx="2.5"/><path d="M5.5 11h3l2-4 3 7 2-3h3M8 21h8M12 17v4"/>'],
-    ['plantao.html', 'Plantão', '#FFD23F', '<path d="M6 17v-5a6 6 0 0 1 12 0v5M4 20h16M12 3V1.5M4.5 6L3 5M19.5 6L21 5"/>'],
-    ['aulas.html', 'Aulas', '#FF9A92', '<rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M10 10v5l4.5-2.5zM8 2.5l4 3.5 4-3.5"/>'],
-    ['play.html', 'PLAY', '#FF9B40', '<rect x="2.5" y="7" width="19" height="11" rx="5"/><path d="M8 10.5v4M6 12.5h4M15.5 11.5h.1M18 13.5h.1"/>'],
-    ['kids.html', 'KIDS', '#FF9AC8', '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13v1M15 13v1M9.5 17h5M12 3.5h.1"/>'],
-    ['praca/', 'Mundo 3D', '#3FD9C6', '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>'],
-    ['produtos/index.html', 'Projetos e TCC', '#8CF0B4', '<path d="M6 3h9l4 4v14H6zM14.5 3v5H19M9.5 13h6M9.5 17h6"/>'],
     ['https://mecatechexploralab.github.io/loja/', 'Loja', '#FFD23F', '<path d="M5 8h14l-1 13H6zM9 8V6.5a3 3 0 0 1 6 0V8"/>'],
+    ['produtos/index.html', 'Projetos e TCC', '#8CF0B4', '<path d="M6 3h9l4 4v14H6zM14.5 3v5H19M9.5 13h6M9.5 17h6"/>'],
     ['professores.html', 'Escolas e empresas', '#5DB4FF', '<path d="M2 9l10-5 10 5-10 5zM6 11.5V17q6 4 12 0v-5.5"/>'],
     ['privacidade.html', 'Privacidade', '#C9D6E8', '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>']];
+  var mu = MUNDOS.map(function (m) { return '<a class="m-' + m[3] + '" href="' + ROOT + m[0] + '" style="--b:' + m[2] + '"><img src="' + ROOT + 'imagens/nome-' + m[3] + '.svg?v=1" alt="' + m[1] + '" loading="lazy"></a>'; }).join('');
   var lk = ATALHOS.map(function (l) { var f = /^https/.test(l[0]); return '<a href="' + (f ? l[0] : ROOT + l[0]) + '"' + (f ? ' target="_blank" rel="noopener noreferrer"' : '') + ' style="--c:' + l[2] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + l[3] + '</svg>' + l[1] + '</a>'; }).join('');
   var rd = REDES.map(function (l) { return '<a class="' + l[1].toLowerCase() + '" href="' + l[0] + '" target="_blank" rel="noopener noreferrer" aria-label="' + l[1] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + l[2] + '</svg></a>'; }).join('');
-  footer.innerHTML = '<div class="mt-ft"><div class="ln"><b>MecaTechExplora</b><div class="mt-rd">' + rd + '</div></div><nav aria-label="Rodapé">' + lk + '</nav></div>' +
+  footer.innerHTML = '<div class="mt-ft"><div class="ln"><b>MecaTechExplora</b><div class="mt-rd">' + rd + '</div></div><nav class="mus" aria-label="Mundos do MecaTech">' + mu + '</nav><nav class="mai" aria-label="Mais">' + lk + '</nav></div>' +
     '<div class="mt-dir"><p>No ar desde 2025. © 2025-' + new Date().getFullYear() + ' MecaTechExplora. Todos os direitos reservados.</p></div>';
   document.body.appendChild(footer);
 })();

@@ -5,14 +5,10 @@
   'use strict';
   var RAIZ = new URL('../', document.currentScript.src).href, REDES = [['https://www.youtube.com/@mecatechexplora', 'YouTube', '<rect x="2" y="5" width="20" height="14" rx="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9v6l5-3z" fill="currentColor"/>'], ['https://www.instagram.com/mecatechexplora', 'Instagram', '<rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16.8" cy="7.2" r="1.3" fill="currentColor"/>'], ['https://www.tiktok.com/@mecatechexplora', 'TikTok', '<path d="M14 4v11a4 4 0 1 1-4-4M14 4c.4 3 2.5 4.700 5 4.800" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>']];
   /* botoes do rodape: [endereco, nome, cor do icone, desenho] */
+  var MUNDOS = [['aulas.html', 'AULAS', '#FF7A70', 'aulas'], ['lab.html', 'LAB', '#0D3A82', 'lab'], ['kids.html', 'KIDS', '#fff', 'kids'], ['play.html', 'PLAY', '#8FD3FF', 'play'], ['plantao.html', 'PLANTÃO', '#121A2E', 'plantao'], ['praca/', 'MUNDO 3D', '#0E7F73', 'mundo3d']];
   var ATALHOS = [
-    ['index.html#laboratorios', 'Laboratórios', '#5DB4FF', '<rect x="2.5" y="4" width="19" height="13" rx="2.5"/><path d="M5.5 11h3l2-4 3 7 2-3h3M8 21h8M12 17v4"/>'],
-    ['index.html#jogos', 'Plantão', '#FFD23F', '<path d="M6 17v-5a6 6 0 0 1 12 0v5M4 20h16M12 3V1.5M4.5 6L3 5M19.5 6L21 5"/>'],
-    ['aulas.html', 'Aulas', '#FF9A92', '<rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M10 10v5l4.5-2.5zM8 2.5l4 3.5 4-3.5"/>'],
-    ['play/', 'PLAY', '#FF9B40', '<rect x="2.5" y="7" width="19" height="11" rx="5"/><path d="M8 10.5v4M6 12.5h4M15.5 11.5h.1M18 13.5h.1"/>'],
-    ['kids.html', 'KIDS', '#FF9AC8', '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13v1M15 13v1M9.5 17h5M12 3.5h.1"/>'],
-    ['produtos/index.html', 'Projetos e TCC', '#8CF0B4', '<path d="M6 3h9l4 4v14H6zM14.5 3v5H19M9.5 13h6M9.5 17h6"/>'],
     ['https://mecatechexploralab.github.io/loja/', 'Loja', '#FFD23F', '<path d="M5 8h14l-1 13H6zM9 8V6.5a3 3 0 0 1 6 0V8"/>'],
+    ['produtos/index.html', 'Projetos e TCC', '#8CF0B4', '<path d="M6 3h9l4 4v14H6zM14.5 3v5H19M9.5 13h6M9.5 17h6"/>'],
     ['professores.html', 'Escolas e empresas', '#5DB4FF', '<path d="M2 9l10-5 10 5-10 5zM6 11.5V17q6 4 12 0v-5.5"/>'],
     ['privacidade.html', 'Privacidade', '#C9D6E8', '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>']];
   var o, at = -1, feito = false, livre = false, mudo = false, fEl, fImg, fP, act, dots, fimEl, chave = '', tDica = 0, kb = '', perg = false, preso = null;
@@ -62,7 +58,7 @@
     monta: function (op) {
       o = op; document.body.classList.add('bc');
       var bar = document.createElement('header'); bar.className = 'bc-bar';
-      bar.innerHTML = '<a class="bt vol" href="' + (o.volta ? o.volta[1] : RAIZ + 'index.html#laboratorios') + '" aria-label="Voltar' + (o.volta ? '' : ' ao LAB') + '">' + svg('<path d="M14 5l-7 7 7 7" stroke-width="4"/>') + (o.volta ? o.volta[0] : 'LAB') + '</a><div class="nm"><h1>' + o.nome + '</h1><div class="dots" role="img"></div></div><button type="button" class="bt ico" id="bcSom" aria-label="Desligar o som">' + svg(SOM + '<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>') + '</button>';
+      bar.innerHTML = '<a class="bt vol" href="' + (o.volta ? o.volta[1] : RAIZ + 'lab.html') + '" aria-label="Voltar' + (o.volta ? '' : ' ao LAB') + '">' + svg('<path d="M14 5l-7 7 7 7" stroke-width="4"/>') + (o.volta ? o.volta[0] : 'LAB') + '</a><div class="nm"><h1>' + o.nome + '</h1><div class="dots" role="img"></div></div><button type="button" class="bt ico" id="bcSom" aria-label="Desligar o som">' + svg(SOM + '<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>') + '</button>';
       document.body.insertBefore(bar, document.body.firstChild);
       var c = $('.bc-corpo'), pal = $('.bc-palco');
       fEl = document.createElement('div'); fEl.className = 'bc-fala'; fEl.setAttribute('role', 'status'); fEl.setAttribute('aria-live', 'polite'); fEl.innerHTML = '<div class="cara"></div><p></p>'; c.insertBefore(fEl, pal); fImg = fEl.firstChild; fP = fEl.lastChild;
@@ -75,7 +71,7 @@ c.after(BC.rodape());
     },
     rodape: function () {
       var pe = document.createElement('footer'); pe.className = 'bc-pe';
-      pe.innerHTML = '<div class="ln"><b>MecaTechExplora</b><div class="rd">' + REDES.map(function (r) { return '<a class="' + r[1].toLowerCase() + '" href="' + r[0] + '" target="_blank" rel="noopener noreferrer" aria-label="' + r[1] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + r[2] + '</svg></a>'; }).join('') + '</div></div><nav aria-label="Rodapé">' + ATALHOS.map(function (l) { var f = /^https/.test(l[0]); return '<a href="' + (f ? l[0] : RAIZ + l[0]) + '"' + (f ? ' target="_blank" rel="noopener noreferrer"' : '') + ' style="--c:' + l[2] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + l[3] + '</svg>' + l[1] + '</a>'; }).join('') + '</nav><p>No ar desde 2025. © 2025-' + new Date().getFullYear() + ' MecaTechExplora. Todos os direitos reservados.</p>'; return pe; },
+      pe.innerHTML = '<div class="ln"><b>MecaTechExplora</b><div class="rd">' + REDES.map(function (r) { return '<a class="' + r[1].toLowerCase() + '" href="' + r[0] + '" target="_blank" rel="noopener noreferrer" aria-label="' + r[1] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + r[2] + '</svg></a>'; }).join('') + '</div></div><nav class="mus" aria-label="Mundos do MecaTech">' + MUNDOS.map(function (m) { return '<a class="m-' + m[3] + '" href="' + RAIZ + m[0] + '" style="--b:' + m[2] + '"><img src="' + RAIZ + 'imagens/nome-' + m[3] + '.svg?v=1" alt="' + m[1] + '" loading="lazy"></a>'; }).join('') + '</nav><nav class="mai" aria-label="Mais">' + ATALHOS.map(function (l) { var f = /^https/.test(l[0]); return '<a href="' + (f ? l[0] : RAIZ + l[0]) + '"' + (f ? ' target="_blank" rel="noopener noreferrer"' : '') + ' style="--c:' + l[2] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + l[3] + '</svg>' + l[1] + '</a>'; }).join('') + '</nav><p>No ar desde 2025. © 2025-' + new Date().getFullYear() + ' MecaTechExplora. Todos os direitos reservados.</p>'; return pe; },
     /* aro e seta da dica */
     aro: function (g, x, y, r) { var e = document.createElementNS('http://www.w3.org/2000/svg', 'circle'), a = { cx: x, cy: y, r: r || 23, fill: 'none', stroke: '#FF8A1F', 'stroke-width': 5, 'class': 'aro' }; for (var k in a) e.setAttribute(k, a[k]); g.appendChild(e); },
     seta: function (g, a, b, r) { var e = document.createElementNS('http://www.w3.org/2000/svg', 'path'), q = { d: 'M' + a.x + ' ' + a.y + 'L' + b.x + ' ' + b.y, fill: 'none', stroke: '#FF8A1F', 'stroke-width': 5, 'stroke-dasharray': '3 11', 'stroke-linecap': 'round' }; for (var k in q) e.setAttribute(k, q[k]); g.appendChild(e); BC.aro(g, b.x, b.y, r); },

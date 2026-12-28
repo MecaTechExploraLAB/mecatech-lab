@@ -61,6 +61,7 @@ $('diag').onclick=()=>{if(ocup)return;clique();$('folha').dataset.solta='1';
  folha('<h2>Qual é o defeito?</h2><p>Se errar, você troca a peça à toa e perde tempo.</p>'+DG.map((d,i)=>`<button class="op" type="button" data-i="${i}" ${erros.has(i)?'disabled':''}><span>${d[0]}</span>${erros.has(i)?'<em>não era</em>':''}</button>`).join('')+'<button class="fechar" type="button">Investigar mais</button>');
  $('folha').querySelectorAll('.op').forEach(b=>b.onclick=()=>resp(+b.dataset.i));$('folha').querySelector('.fechar').onclick=fecha};
 function resp(i){const d=DG[i];fecha();ocup=true;$('pal').classList.add('roda');scrollTo({top:0});
+ if(!d[1]&&K.ajuste){ocup=false;$('pal').classList.remove('roda');nota('Achou: '+d[0].toLowerCase()+'.','pista');gasta(20,0,1400);return K.ajuste({el:$('folha'),folha,fecha,tom,bip,roda:f=>{ocup=true;$('pal').classList.add('roda');rodar(null,1,()=>{ocup=false;$('pal').classList.remove('roda');f()})}},vence)}
  if(!d[1]){gasta(30,0,1400);return espera(30,()=>{ocup=false;$('pal').classList.remove('roda');vence()})}
  erros.add(i);if(K.video&&erros.size>1)$('tv').hidden=false;gasta(d[1],d[2],2400);rodar(null,0,()=>{ocup=false;$('pal').classList.remove('roda');pinta(-1);nota('Trocou à toa: '+d[0].toLowerCase()+'.','erro');delete $('folha').dataset.solta;
   folha(`<h2>${K.denovo}</h2><div class="leit mau">+${hrs(d[1])}<small>e ${rs(d[2])} em peça</small></div><p>${d[3]}</p><button class="bt" type="button">Voltar para a máquina</button>`);$('folha').querySelector('.bt').onclick=fecha})}
@@ -78,7 +79,7 @@ function vence(){evt('terminou');window.__mtLab=K.lab+' (fim)';[523,659,784,1047
  <div class="canal"><b>Já pegou um defeito desses?</b><p>Conta nos comentários do canal. O próximo plantão pode ser o seu.</p><a class="bt c" href="https://www.youtube.com/@mecatechexplora?sub_confirmation=1" ${fora}>Seguir no YouTube</a></div>
  <p style="margin-top:18px"><a class="bt" href="${K.guia[0]}" target="_blank" rel="noopener">${K.guia[1]}</a></p>
  <nav class="redes" aria-label="MecaTech">${REDES}</nav>
- <p class="peq">${rec&&rec<min?'Seu melhor tempo: '+hrs(rec)+'. ':''}Seu prejuízo foi de ${rs(grana)}. Tempos, valores e medidas são exemplos. Simulação educativa: na máquina real, siga o bloqueio e as normas da sua fábrica. Caso adaptado de um defeito real.</p>`;scrollTo(0,0);
+ <p class="peq">${rec&&rec<min?'Seu melhor tempo: '+hrs(rec)+'. ':''}Seu prejuízo foi de ${rs(grana)}. Tempos, valores e medidas são exemplos. Simulação educativa: na máquina real, siga o bloqueio e as normas da sua fábrica.${K.inventado?'':' Caso adaptado de um defeito real.'}</p>`;scrollTo(0,0);
  $('dnv').onclick=comeca}
 function comeca(){evt('começou');min=grana=mMin=mGr=0;feitas=new Set;erros=new Set;$('tv').hidden=true;ocup=false;window.__mtLab=K.lab;$('notas').innerHTML='';$('dica').hidden=false;$('ini').hidden=$('fim').hidden=true;$('jogo').hidden=false;document.querySelectorAll('.pin').forEach(p=>p.classList.remove('visto'));mostra();pinta(-1);scrollTo(0,0)}
 for(const id in PARTES){const p=PARTES[id],b=document.createElement('button');b.type='button';b.className='pin';b.id='p-'+id;b.style.left=p.x+'%';b.style.top=p.y+'%';b.innerHTML=`<span>${p.n}</span>`;b.onclick=()=>abre(id);$('pal').append(b)}

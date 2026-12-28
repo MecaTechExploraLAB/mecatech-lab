@@ -62,7 +62,7 @@
   }
   function estante() {
     var c = document.querySelector('.bc-corpo'), f = feitos(), sv = function (p) { return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
-    var bar = document.createElement('header'); bar.className = 'bc-bar'; bar.innerHTML = '<a class="bt vol" href="../index.html#laboratorios" aria-label="Voltar a explorar">' + sv('<path d="M14 5l-7 7 7 7"/>') + 'Explorar</a><div class="nm"><h1>Comandos elétricos</h1></div><span style="width:46px"></span>'; document.body.insertBefore(bar, document.body.firstChild);
+    var bar = document.createElement('header'); bar.className = 'bc-bar'; bar.innerHTML = '<a class="bt vol" href="../lab.html" aria-label="Voltar a explorar">' + sv('<path d="M14 5l-7 7 7 7"/>') + 'Explorar</a><div class="nm"><h1>Comandos elétricos</h1></div><span style="width:46px"></span>'; document.body.insertBefore(bar, document.body.firstChild);
     c.innerHTML = '<div class="bc-fala"><div class="cara">' + PINO.tecnico('feliz') + '</div><p>Escolha uma peça. Eu mostro <b>como funciona</b> e <b>que defeito ela dá</b>. Começando? Siga a ordem.</p></div><nav class="pecas" aria-label="Peças">' + L.map(function (p, i) { return '<a href="#' + p.id + '"><svg viewBox="0 0 48 48" aria-hidden="true">' + p.ic + '</svg><span><b>' + (i + 1) + '. ' + p.nome + '</b><small>' + p.ds + '</small></span>' + (f[p.id] ? '<i aria-label="Concluído">✓</i>' : '') + '</a>'; }).join('') + '</nav>';
     c.after(BC.rodape());
   }
