@@ -58,11 +58,20 @@
     certEl.querySelector('#mta-nome').textContent = nome || '';
     f.hidden = !!nome; certEl.querySelector('#mta-nome').hidden = !nome;
     certEl.querySelector('#mta-act').hidden = !nome;
-    if (nome) { var m = certEl.querySelector('#mta-msg'); if (m) m.textContent = ''; gerarCartao(nome, ultimo); }
+    certEl.classList.toggle('img', false);
+    if (nome) {
+      var m = certEl.querySelector('#mta-msg'); if (m) m.textContent = '';
+      gerarCartao(nome, ultimo).then(function (b) {
+        if (!b) return; var im = certEl.querySelector('#mta-img'); if (im.src) URL.revokeObjectURL(im.src);
+        im.alt = 'Certificado de ' + nome + ': ' + ultimo.titulo + '. ' + ultimo.texto; im.src = URL.createObjectURL(b); certEl.classList.add('img');
+      });
+    }
   }
 
-  /* cartão do certificado para compartilhar (imagem 1080x1350, desenhada no próprio aparelho) */
-  var FONTE = '"Chakra Petch", Arial, sans-serif', cartaoCache = { chave: '', blob: null, pronto: null };
+  /* certificado em imagem (1080x1350 em dobro, para imprimir bem), desenhado no próprio aparelho */
+  var T1 = 'CertT, "Chakra Petch", Arial, sans-serif', T2 = 'CertB, Barlow, Arial, sans-serif', cartaoCache = { chave: '', blob: null, pronto: null }, fontesOk = null;
+  /* QR Code que leva ao site (33x33, uma linha por número) */
+  var QR = '1fce5327f|104f31941|17576385d|17510e15d|175573a5d|10564cc41|1fd55557f|1515f00|17ccc847c|7239f26d|67ef0c94|1c2191d9d|a776a5b8|140d27a4b|de5250c2|c35e3cdc|107b6a5b1|1d9b5726d|c6eecc36|14bb90bfe|eedc95ba|1e212e241|1052a19de|11b27789d|1077eb5f1|1d07917|1fc960b56|105080f1c|175cfa5f9|175552b9b|1756e4f68|104142e14|1fd4e97a2';
   function caminho(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function linhas(c, txt, larg, max) {
     var ps = String(txt).split(/\s+/), out = [], at = '';
@@ -71,34 +80,49 @@
     if (out.length > max) { out = out.slice(0, max); out[max - 1] = out[max - 1].replace(/\s*\S*$/, '') + '…'; }
     return out;
   }
+  function fontes() {
+    if (fontesOk) return fontesOk;
+    var L = [['CertT', 'chakra-petch-latin-700-normal', '700'], ['CertB', 'barlow-latin-500-normal', '500'], ['CertB', 'barlow-latin-700-normal', '700']];
+    return fontesOk = Promise.race([Promise.all(L.map(function (q) { try { var f = new FontFace(q[0], 'url(' + RAIZ + 'play/assets/' + q[1] + '.woff2)', { weight: q[2] }); return f.load().then(function (x) { document.fonts.add(x); }).catch(function () { }); } catch (e) { return null; } })), new Promise(function (r) { setTimeout(r, 4000); })]);
+  }
   function carregaLogo() { return new Promise(function (res) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { res(null); }; i.src = RAIZ + 'imagens/logo.svg'; setTimeout(function () { res(null); }, 2500); }); }
   function desenhaCartao(logo, nome, d) {
-    var cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350; var c = cv.getContext('2d');
-    var g = c.createLinearGradient(0, 0, 0, 1350); g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, '#C3D0E0'); c.fillStyle = g; c.fillRect(0, 0, 1080, 1350);
-    var rg = c.createRadialGradient(900, 120, 10, 900, 120, 700); rg.addColorStop(0, 'rgba(30,155,255,.10)'); rg.addColorStop(1, 'rgba(30,155,255,0)'); c.fillStyle = rg; c.fillRect(0, 0, 1080, 1350);
-    c.strokeStyle = '#0B1F45'; c.lineWidth = 8; caminho(c, 40, 40, 1000, 1270, 36); c.stroke();
-    c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-    var y0 = 150; if (logo) c.drawImage(logo, 80, 88, 84, 84);
-    c.textAlign = 'left'; c.font = '700 54px ' + FONTE; c.fillStyle = '#0B1F45'; c.fillText('MecaTech ', logo ? 182 : 80, y0); var w1 = c.measureText('MecaTech ').width; c.fillStyle = '#0068C9'; c.fillText('LAB', (logo ? 182 : 80) + w1, y0);
-    c.textAlign = 'center'; c.fillStyle = '#0068C9'; c.font = '700 28px ' + FONTE; if ('letterSpacing' in c) c.letterSpacing = '8px'; c.fillText('CERTIFICADO DE CONCLUSÃO', 540, 300); if ('letterSpacing' in c) c.letterSpacing = '0px';
-    c.fillStyle = '#0B1F45'; c.font = '700 66px ' + FONTE; var tl = linhas(c, d.titulo, 880, 3), y = 392; tl.forEach(function (l) { c.fillText(l, 540, y); y += 78; });
-    y = Math.max(y + 30, 650); c.fillStyle = '#465672'; c.font = '500 30px ' + FONTE; c.fillText('Certificamos que', 540, y); y += 100;
-    var tam = 100; do { c.font = '700 ' + tam + 'px ' + FONTE; tam -= 4; } while (c.measureText(nome).width > 900 && tam > 40);
-    c.fillStyle = '#0068C9'; c.fillText(nome, 540, y); y += 76;
-    c.fillStyle = '#0B1F45'; c.font = '500 32px ' + FONTE; linhas(c, d.texto, 860, 4).forEach(function (l) { c.fillText(l, 540, y); y += 46; });
-    y += 22; c.fillStyle = '#0B1F45'; c.font = '700 30px ' + FONTE; c.fillText(dataHora(d.quando), 540, y);
-    var sy = Math.min(y + 80, 1190); c.strokeStyle = '#ff6a00'; c.lineWidth = 5; c.beginPath(); c.arc(540, sy, 38, 0, 6.2832); c.stroke();
-    c.beginPath(); c.moveTo(522, sy + 2); c.lineTo(535, sy + 15); c.lineTo(560, sy - 14); c.stroke();
-    c.fillStyle = '#465672'; c.font = '500 26px ' + FONTE; c.fillText('Laboratórios virtuais gratuitos · Canal MecaTechExplora', 540, 1250);
-    c.fillStyle = '#0068C9'; c.font = '700 28px ' + FONTE; c.fillText(RAIZ.replace(/^https?:\/\//, '').replace(/\/$/, ''), 540, 1284);
+    var S = 2, cv = document.createElement('canvas'); cv.width = 1080 * S; cv.height = 1350 * S; var c = cv.getContext('2d'); c.scale(S, S);
+    var N = '#0B1F45', A = '#0068C9', M = '#51627F', y;
+    var tx = function (t, x, yy, f, cor, al) { c.font = f; c.fillStyle = cor; c.textAlign = al || 'center'; c.fillText(t, x, yy); };
+    c.textBaseline = 'alphabetic'; c.fillStyle = '#F3F7FC'; c.fillRect(0, 0, 1080, 1350);
+    caminho(c, 34, 34, 1012, 1282, 26); c.fillStyle = '#fff'; c.fill();
+    /* faixa do topo */
+    c.save(); caminho(c, 34, 34, 1012, 1282, 26); c.clip(); var g = c.createLinearGradient(420, 40, 1040, 240); g.addColorStop(0, N); g.addColorStop(1, '#0056A8'); c.fillStyle = g; c.fillRect(34, 34, 1012, 206); c.restore();
+    c.font = '700 66px ' + T1; var w1 = c.measureText('MecaTech ').width, w2 = c.measureText('LAB').width, tot = (logo ? 156 : 0) + w1 + w2, x0 = 540 - tot / 2;
+    if (logo) c.drawImage(logo, x0, 73, 128, 128);
+    x0 += logo ? 156 : 0; tx('MecaTech ', x0, 146, '700 66px ' + T1, '#fff', 'left'); tx('LAB', x0 + w1, 146, '700 66px ' + T1, '#5CC3FF', 'left');
+    tx('uma divisão do MecaTechExplora', x0 + 3, 186, '500 26px ' + T2, '#D6E6F8', 'left');
+    c.strokeStyle = A; c.lineWidth = 4; caminho(c, 34, 34, 1012, 1282, 26); c.stroke();
+    /* título */
+    tx('CERTIFICADO', 540, 336, '700 78px ' + T1, N); tx('de treino em laboratório virtual', 540, 378, '500 30px ' + T2, M);
+    var tl, tam = 46; do { c.font = '700 ' + tam + 'px ' + T1; tl = linhas(c, d.titulo, 880, 9); tam -= 2; } while (tl.length > 2 && tam > 30);
+    y = tl.length > 1 ? 452 : 476; tl.forEach(function (l) { tx(l, 540, y, '700 ' + (tam + 2) + 'px ' + T1, N); y += 52; });
+    tx('Certificamos que', 540, 588, '500 30px ' + T2, N);
+    tam = 82; do { c.font = '700 ' + tam + 'px ' + T1; tam -= 3; } while (c.measureText(nome).width > 880 && tam > 30);
+    tx(nome, 540, 680, '700 ' + (tam + 3) + 'px ' + T1, A);
+    c.strokeStyle = '#8495AD'; c.lineWidth = 2; c.beginPath(); c.moveTo(150, 712); c.lineTo(930, 712); c.stroke();
+    /* o que a pessoa fez */
+    c.font = '500 31px ' + T2; var tt = linhas(c, d.texto, 850, 5); y = 772 + (5 - tt.length) * 14; tt.forEach(function (l) { tx(l, 540, y, '500 31px ' + T2, N); y += 42; });
+    tx(d.quando.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }), 540, 1002, '700 30px ' + T2, N);
+    /* assinatura e QR Code */
+    tx('MecaTech LAB', 300, 1150, '700 36px ' + T1, N); c.strokeStyle = N; c.lineWidth = 2; c.beginPath(); c.moveTo(110, 1168); c.lineTo(490, 1168); c.stroke(); tx('assinatura institucional', 300, 1198, '500 23px ' + T2, M);
+    var q = 4.6, qx = 800 - 16.5 * q, qy = 1032; c.fillStyle = N; QR.split('|').forEach(function (h, r) { var b = parseInt(h, 16).toString(2).padStart(33, '0'); for (var k = 0; k < 33; k++) if (b[k] === '1') c.fillRect(qx + k * q, qy + r * q, q + .15, q + .15); });
+    tx('treine de graça também', 800, 1214, '700 23px ' + T2, A);
+    tx('Treino livre e gratuito. É um registro de participação: não é diploma nem habilitação', 540, 1262, '500 21px ' + T2, M); tx('técnica, e não substitui os treinamentos de segurança exigidos por norma.', 540, 1288, '500 21px ' + T2, M);
     return cv;
   }
   function gerarCartao(nome, d) {
-    var chave = nome + '|' + d.titulo;
+    var chave = nome + '|' + d.titulo + '|' + d.texto;
     if (cartaoCache.chave === chave && cartaoCache.pronto) return cartaoCache.pronto;
     cartaoCache.chave = chave; cartaoCache.blob = null;
     cartaoCache.pronto = (async function () {
-      try { if (document.fonts && document.fonts.load) await document.fonts.load('700 60px "Chakra Petch"'); } catch (e) { }
+      await fontes();
       var logo = await carregaLogo(), cv;
       var paraBlob = function (cvs) { return new Promise(function (res) { try { cvs.toBlob(function (b) { res(b); }, 'image/png'); } catch (e) { res(null); } }); };
       cv = desenhaCartao(logo, nome, d); var b = await paraBlob(cv);
@@ -111,6 +135,7 @@
     var ig = (window.MT_CONFIG && window.MT_CONFIG.instagram) || '';
     return 'Concluí o "' + ultimo.titulo + '" no MecaTech LAB! Laboratórios virtuais gratuitos de eletrônica e automação, direto no celular. Teste você também: ' + RAIZ + '?conv=1\n\n' + (ig ? 'Marque ' + ig + ' ' : '') + '#eletrica #automacaoindustrial #mecatronica #comandoseletricos';
   }
+  function baixar(blob) { var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = 'certificado-mecatech-lab.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }
   function aviso(t) { var m = certEl.querySelector('#mta-msg'); if (m) m.textContent = t; }
   async function compartilharCartao(btn) {
     var nome = MTA.completo() || nomeCert; if (!nome) return;
@@ -125,7 +150,7 @@
         await navigator.share({ files: [arq], text: texto, title: 'MecaTech LAB' });
         aviso('A legenda já foi copiada. Se precisar, cole no Instagram e marque o MecaTech.');
       } else {
-        var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = 'certificado-mecatech-lab.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+        baixar(blob);
         aviso('Imagem salva no aparelho e legenda copiada. Publique no Instagram e cole a legenda.');
       }
       if (window.MTSessao && MTSessao.compartilhou) MTSessao.compartilhou(ultimo.titulo);
@@ -138,14 +163,16 @@
     ultimo = { titulo: op.titulo, texto: op.texto, quando: op.quando || new Date() };
     if (!certEl) {
       certEl = document.createElement('div'); certEl.id = 'mta-cert'; certEl.setAttribute('role', 'dialog'); certEl.setAttribute('aria-modal', 'true');
-      certEl.innerHTML = '<div class="mta-card"><p class="mta-k">CERTIFICADO DE CONCLUSÃO</p><h2 id="mta-t"></h2><p class="mta-c">MecaTech LAB · laboratórios virtuais gratuitos</p>' +
+      var est = document.createElement('style'); est.textContent = '#mta-img{display:none;width:auto;max-width:100%;max-height:max(260px,calc(100dvh - 235px));margin:0 auto;border-radius:10px;box-shadow:0 4px 20px #0b1f4526}#mta-cert.img #mta-img{display:block}#mta-cert.img .mta-card{padding:14px}#mta-cert.img .mta-card>:not(#mta-img):not(.mta-act):not(#mta-msg){display:none}@media print{@page{size:A4 portrait;margin:0}#mta-cert.img .mta-card{border:0!important;box-shadow:none!important;padding:0;width:100%}#mta-img{width:100%!important;max-height:none!important;box-shadow:none;border-radius:0}#mta-msg{display:none}}'; document.head.appendChild(est);
+      certEl.innerHTML = '<div class="mta-card"><img id="mta-img" alt=""><p class="mta-k">CERTIFICADO</p><h2 id="mta-t"></h2><p class="mta-c">MecaTech LAB · laboratórios virtuais gratuitos</p>' +
         '<p>Certificamos que</p><div class="mta-nome" id="mta-nome"></div>' +
         '<form id="mta-f" hidden><label for="mta-in">Como você quer que seu nome apareça no certificado?</label><input id="mta-in" maxlength="60" autocomplete="off"><button class="btn btn-primary" type="submit">Gerar certificado</button><p id="mta-e" role="alert"></p></form>' +
         '<p id="mta-txt"></p><p><b id="mta-data"></b></p><div class="mta-sel" aria-hidden="true">✓</div>' +
-        '<div class="mta-act" id="mta-act"><button class="btn" id="mta-x" type="button">Fechar</button><button class="btn" id="mta-p" type="button">Imprimir</button><button class="btn btn-primary" id="mta-sh" type="button">Compartilhar certificado</button></div><p id="mta-msg" role="status" style="min-height:1.3em;font-size:13px;color:var(--mt-mut);margin:10px 0 0"></p></div>';
+        '<div class="mta-act" id="mta-act"><button class="btn" id="mta-x" type="button">Fechar</button><button class="btn" id="mta-p" type="button">Imprimir</button><button class="btn" id="mta-b" type="button">Salvar imagem</button><button class="btn btn-primary" id="mta-sh" type="button">Compartilhar certificado</button></div><p id="mta-msg" role="status" style="min-height:1.3em;font-size:13px;color:var(--mt-mut);margin:10px 0 0"></p></div>';
       document.body.appendChild(certEl);
       certEl.querySelector('#mta-x').onclick = function () { certEl.classList.remove('on'); };
       certEl.querySelector('#mta-p').onclick = function () { window.print(); };
+      certEl.querySelector('#mta-b').onclick = function () { gerarCartao(MTA.completo() || nomeCert, ultimo).then(function (b) { if (b) { baixar(b); aviso('Certificado salvo no aparelho.'); } else aviso('Não consegui gerar a imagem aqui.'); }); };
       certEl.querySelector('#mta-sh').onclick = function () { compartilharCartao(this); };
       certEl.querySelector('#mta-f').addEventListener('submit', function (e) {
         e.preventDefault(); var v = certEl.querySelector('#mta-in').value.replace(/\s+/g, ' ').trim();
