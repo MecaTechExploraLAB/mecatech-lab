@@ -28,7 +28,7 @@
     try { if (!kid && sessionStorage.getItem('mt_sessao') === '1') { V = JSON.parse(localStorage.getItem('mt_visitante') || 'null'); if (V && V.adm) { fim = true; } if (V) return; }
       V = { id: anonimo(kid ? 'Visitante KIDS' : 'Visitante') }; sessionStorage.setItem('mt_anon' + K, V.id); } catch (e) {}
   }
-  var NOMES = { index: 'Início', multimetro: 'Multímetro', circuitos: 'Circuitos', comandos: 'Comandos elétricos', gnd: 'GND', robotica: 'Robótica industrial', clp: 'CLP', motor: 'Motor trifásico', componentes: 'Componentes', diagnostico: 'Diagnóstico',
+  var NOMES = { index: 'Início', multimetro: 'Multímetro', circuitos: 'Circuitos', comandos: 'Comandos elétricos', gnd: 'GND', robotica: 'Robótica industrial', clp: 'CLP', ladder: 'Ladder', motor: 'Motor trifásico', componentes: 'Componentes', diagnostico: 'Diagnóstico',
     lab: 'LAB', plantao: 'PLANTÃO', aulas: 'AULAS', play: 'PLAY', fabrica: 'Fábrica 3D', praca: 'MUNDO 3D', professores: 'Professores', produtos: 'Projetos', privacidade: 'Privacidade', 'plantao-2': 'Plantão 2 garra', 'plantao-3': 'Plantão 3 CNC', 'plantao-4': 'Plantão 4 fuso', 'plantao-5': 'Plantão 5 cilindro' };
   if (/\/laboratorios\/plantao\.html$/.test(cam)) pg = 'plantao-1';
   if (/\/play\/$/.test(cam)) pg = 'missao';
