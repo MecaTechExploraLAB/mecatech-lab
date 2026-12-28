@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Parque das Invenções do Pino | MecaTech KIDS</title>
+<meta name="description" content="Jogo grátis do Mecatroninha: monte máquinas malucas, engrenagens gigantes, o robô dançarino e sorvetes.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#9adaff">
+<link rel="icon" href="../imagens/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="jogo.css?v=1">
+</head>
+<body>
+<canvas id="tela"></canvas>
+<div id="ini"><div><img class="mk" src="../imagens/mecatech-kids.svg" alt="MecaTech KIDS"><h1>Parque das <i>Invenções</i></h1></div><p hidden>Este aparelho não conseguiu abrir o jogo. Tente em outro navegador.</p><div><button id="bJogar" disabled aria-label="Jogar"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 6l30 18-30 18z" fill="#fff" stroke="#0B1F45" stroke-width="5" stroke-linejoin="round"/></svg></button><a class="b" href="../kids.html">Voltar a explorar</a></div></div>
+<div id="hud" hidden>
+<div id="topo"><a class="b" href="../kids.html" aria-label="Voltar a explorar"><svg viewBox="0 0 48 48" fill="none" stroke="#0B1F45" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M30 8L14 24l16 16"/></svg></a><button id="bSom"><svg viewBox="0 0 48 48" fill="none" stroke="#0B1F45" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18v12h8l11 9V9L15 18z" fill="#0B1F45"/><path d="M33 17q6 7 0 14M38 11q11 13 0 26"/></svg></button></div>
+<div id="dirt"><button id="bAlb" aria-label="Figurinhas"><img alt=""><span id="nA"></span></button><div id="bPar"><img alt=""><span id="nP"></span></div><div id="en"><img alt=""><span><i></i></span></div></div>
+<div id="joy"><i></i></div>
+<button id="bPulo" aria-label="Pular"><svg viewBox="0 0 48 48" fill="none" stroke="#0B1F45" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M24 42V8M10 21L24 7l14 14"/></svg></button>
+<button id="bAcao" hidden></button>
+<div id="fTop"><div><button id="bX" aria-label="Voltar ao parque"><svg viewBox="0 0 48 48" fill="none" stroke="#0B1F45" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M30 8L14 24l16 16"/></svg></button><button id="bVoz" aria-label="Ouvir de novo"><svg viewBox="0 0 48 48" fill="none" stroke="#0B1F45" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18v12h8l11 9V9L15 18z" fill="#0B1F45"/><path d="M33 17q6 7 0 14M38 11q11 13 0 26"/></svg></button></div><div id="fer" hidden><button id="bMag" aria-label="Montar uma surpresa"><svg viewBox="0 0 48 48" fill="none" stroke="#0B1F45" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 41L29 20" stroke-width="7"/><path d="M34 5v8M43 15h-8M41 27l-5-5M21 7l5 5"/></svg></button><button id="bVas" aria-label="Limpar tudo"><svg viewBox="0 0 48 48" fill="none" stroke="#0B1F45" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M41 6L27 22M17 20l12 11-6 12L5 38z" fill="#FFC83D"/></svg></button></div></div>
+<div id="seq" hidden></div><div id="ban" hidden></div><div id="figN"></div>
+</div>
+<div id="alb" hidden><div><header>Figurinhas<button id="albX" aria-label="Fechar"><svg viewBox="0 0 48 48" fill="none" stroke="#0B1F45" stroke-width="8" stroke-linecap="round"><path d="M10 10l28 28M38 10L10 38"/></svg></button></header><div id="albL"></div><div id="albC"></div></div></div>
+<script src="../js/vendor/three.min.js"></script>
+<script src="../fabrica/molde.js?v=9"></script>
+<script src="mundo.js?v=1"></script>
+<script src="maquinas.js?v=1"></script>
+<script>document.fonts.ready.then(function(){var s=document.createElement('script');s.src='jogo.js?v=1';document.body.append(s)})</script>
+<!-- tempo de uso --><script src="../js/config.js" defer></script><script src="../js/sessao.js?v=7" defer></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f125d56c27d24f99a3ac41567d6e7537"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
