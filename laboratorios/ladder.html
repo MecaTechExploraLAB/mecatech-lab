@@ -70,25 +70,17 @@ function roda(){audio();const e=L.erro(ED.P);if(e){av=[e,'surpreso','ruim',Date.
 function passo(dt){fisico();const a={...v()};if(ED.run)L.varre(ED.P,E,dt);MQ.sim(v(),dt);const b=v();
   if(a.Motor!==b.Motor&&(a.Motor||b.Motor)){bate(b.Motor?260:200,.2);toc(b.Motor?3200:2600,.03,.12,1)};if(b.Empurra&&!a.Empurra)toc(2600,.28,.09,1);if(a.Empurra&&!b.Empurra)toc(1700,.22,.06,1);
   if(ED.run)vigia(dt)}
-/* bronca do Pino: apertou o Liga e nada mexeu. Segue a energia e diz onde ela parou */
-function bronca(){const P=ED.P,sai=[],lig=new Set();L.cada(P,e=>{if(['bob','set'].includes(e.t)){lig.add(e.g);sai.push(e.g)}});
-  if(!lig.has('Motor'))return '<b>Ô, meu parceiro!</b> Apertou o Liga e nada andou. Cadê a bobina do <b>Motor</b>?'+(sai.length?' Você colocou a bobina '+(sai[0]==='Ligada'||sai[0]==='Aux'?'da memória <b>'+sai[0]+'</b>.':'do <b>'+sai[0]+'</b>.'):'');
-  if(!tem('na','Liga')&&!tem('nf','Liga'))return '<b>Assim não vai!</b> Ninguém no programa está olhando o botão <b>Liga</b>. Pode apertar o dia todo.';
-  const onde=S=>{for(const e of S){if(e._i&&!e._o)return e.t==='par'?onde(e.r[0])||e:e}return null};
-  for(const R of [...P.redes].reverse().filter(R=>R.o.some(o=>o.g==='Motor')).concat(P.redes)){const e=onde(R.s);if(!e)continue;
-    if(e.t==='ton')return '<b>Calma!</b> O <b>TON</b> ainda está contando. O Motor só liga quando o tempo acabar.';
-    if(e.t==='na'&&/M|Q/.test(L.TAGS[e.g])&&!lig.has(e.g))return '<b>Olha isso:</b> o contato espera <b>'+e.g+'</b>, mas nenhuma bobina liga ela. Nunca vai passar energia.';
-    if(e.t==='na')return '<b>Parou aqui:</b> o contato NA do <b>'+e.g+'</b> está em 0 e não deixa a energia passar. Siga a linha azul.';
-    if(e.t==='nf')return '<b>Parou aqui:</b> o contato NF do <b>'+e.g+'</b> está cortando, porque '+e.g+' já está em 1. Siga a linha azul.'}
-  return '<b>Nada andou!</b> Siga a linha verde e veja onde ela vira azul. É ali que a energia parou.'}
+/* bronca do Pino: apertou o Liga e a esteira não andou. Genérica de propósito: vale para qualquer programa */
+const BRONCA=['<b>Ô, meu parceiro!</b> Apertou o Liga e a esteira nem se mexeu.','<b>Assim não roda!</b> Apertou o Liga e nada de esteira.','<b>Para tudo!</b> Com essa lógica a esteira não anda.'];let nB=0;
+const bronca=()=>BRONCA[nB++%3]+' Veja até onde a linha verde chega e confira a bobina.';
 /* o que já aconteceu desde que carregou */
 function vigia(dt){const b=v(),m=mem;
   if(b.Motor&&b.Liga)m.puls=1;if(m.puls&&!b.Motor&&!b.Liga)m.soltou=1;
   if(b.Motor&&!b.Liga)m.selo=(m.selo||0)+dt;if(m.selo>.6&&bt.P&&!b.Motor)m.parou=1;if(bt.P&&b.Motor)m.naopara=(m.naopara||0)+dt;if(m.parou&&!bt.P&&!b.Motor)m.fica=(m.fica||0)+dt;if(m.parou&&!bt.P&&b.Motor)m.fica=0;
   if(bt.L&&!b.Motor)m.naoparte=(m.naoparte||0)+dt;
   if(bt.L)m.apertou=1;
-  if(b.Motor){m.br=null;m.nada=0;if(!m.apertou&&(m.solo=(m.solo||0)+dt)>.5&&BC.passo>=0)m.br='<b>Epa, partiu sozinha!</b> Ninguém apertou o Liga e a esteira andou. Isso machuca gente. Reveja o contato do <b>Liga</b>.'}
-  else if(bt.L&&!b.Sensor&&!b.Empurra&&b.Recuado&&!(BC.passo<0&&(b.Verde||b.Vermelha||b.Ligada||b.Aux))){m.nada=(m.nada||0)+dt;if(m.nada>.35&&!m.br){m.br=bronca();toc(150,.22,.12);setTimeout(()=>toc(120,.3,.12),170)}}
+  if(b.Motor){m.br=null;m.nada=0;if(!m.apertou&&(m.solo=(m.solo||0)+dt)>.5&&BC.passo>=0)m.br='<b>Epa, partiu sozinha!</b> Ninguém apertou o Liga e a esteira andou. Isso machuca gente.'}
+  else if(bt.L&&!b.Sensor&&!b.Empurra&&b.Recuado&&!(BC.passo<0&&(b.Verde||b.Vermelha||b.Ligada||b.Aux))){m.nada=(m.nada||0)+dt;if(m.nada>.35&&!m.br&&!Object.values(E.T).some(x=>x.et>0&&!x.q)){m.br=bronca();toc(150,.22,.12);setTimeout(()=>toc(120,.3,.12),170)}}
   if(!b.Motor&&b.Vermelha)m.vOn=1;if(b.Motor&&!b.Vermelha)m.vOff=(m.vOff||0)+dt;if(b.Motor&&b.Vermelha)m.vRuim=(m.vRuim||0)+dt;
   if(b.Sensor)m.sen=(m.sen||0)+dt;else m.sen=0;if(b.Empurra&&!m.ant)m.tempo=m.sen;m.ant=b.Empurra;if(MQ.preso)m.preso=1}
 /* ---------- botões do painel ---------- */
@@ -146,7 +138,7 @@ const PASSOS=[
 let mem2=0;
 PASSOS.forEach((p,i)=>{const d=p.diz,q=p.pronto,g=p.guia,a=p.arma;
   p.arma=()=>{mem2=0;a()};p.pronto=()=>ED.run&&q();p.botoes=()=>[preso()];
-  p.diz=()=>{if(av&&av[3]>Date.now())return av;av=null;if(ED.run){const x=d();return x&&x[2]==='ruim'?x:mem.br?[mem.br+' Toque em <b>Editar</b>.','alerta','ruim']:x}
+  p.diz=()=>{if(av&&av[3]>Date.now())return av;av=null;if(ED.run){const x=d();return x&&x[2]==='ruim'?x:mem.br?[mem.br+' Toque em <b>Editar</b> e tente de novo.','alerta','ruim']:x}
     mem.viu=mem2;const s=guia(g());gu=BC.dica||i===0?s[0]:'';
     if(ED.arma&&ED.arma!=='ramo')return ['Agora toque no <b>+</b> onde a peça vai ficar.','normal'];if(ED.arma==='ramo')return ['Toque no contato que vai ganhar um <b>paralelo</b>.','normal'];
     if(i===5&&!mem2)return null;
@@ -164,7 +156,7 @@ const livre=()=>{arma([r('')],TUDO,TT);ED.carrega(ED.P,TUDO,TT,true)};
 const a0=PASSOS.map(p=>p.arma);PASSOS.forEach((p,i)=>p.arma=()=>{a0[i]();if(scrollY>10)scrollTo({top:0,behavior:'smooth'});op.ini=L.texto(ED.P)});
 BC.monta({nome:'Ladder',passos:PASSOS,muda:()=>ui(),som:m=>mudo=m,livre,
   livreFala:'CLP livre! Todas as peças, quantas redes quiser. Monte e toque em <b>Carregar</b>.',livreBotoes:()=>[preso()],
-  livreDiz:()=>av&&av[3]>Date.now()?av:MQ.preso?['<b>Caixa presa</b> no empurrador. Falta intertravar com o <b>Recuado</b>.','alerta','ruim']:ED.arma?['Agora toque no <b>+</b> onde a peça vai ficar.','normal']:ED.run&&mem.br?[mem.br+' Toque em <b>Editar</b>.','alerta','ruim']:ED.run?['Em <b>RUN</b>. Caixas no caixote: <b>'+MQ.caixote+'</b>. Passaram direto: <b>'+MQ.passou+'</b>.','normal']:null,
+  livreDiz:()=>av&&av[3]>Date.now()?av:MQ.preso?['<b>Caixa presa</b> no empurrador. Falta intertravar com o <b>Recuado</b>.','alerta','ruim']:ED.arma?['Agora toque no <b>+</b> onde a peça vai ficar.','normal']:ED.run&&mem.br?[mem.br+' Toque em <b>Editar</b> e tente de novo.','alerta','ruim']:ED.run?['Em <b>RUN</b>. Caixas no caixote: <b>'+MQ.caixote+'</b>. Passaram direto: <b>'+MQ.passou+'</b>.','normal']:null,
   fim:{fala:'Boa, {n}! Você programou uma máquina inteira em Ladder.',titulo:'O que levar daqui',
    itens:['<b>NA</b> passa quando o endereço está em 1. <b>NF</b> passa quando está em 0.','<b>Contato de selo:</b> a própria saída, em paralelo com o Liga, segura a rede ligada.','<b>Parada:</b> o botão é NF e já manda 1. No programa, o contato NA é quem passa com 1.','<b>TON</b> atrasa o ligar. <b>CTU</b> conta acionamentos.','<b>Intertravamento</b> evita um movimento bater no outro.','<b>Emergência</b> de verdade não depende só do programa: usa relé ou CLP de segurança.'],
    cert:{titulo:'Laboratório de Ladder',texto:'programou uma esteira em Ladder no simulador: partida com selo, parada, temporizador TON, intertravamento e contador CTU.'},
