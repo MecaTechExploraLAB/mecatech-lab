@@ -9,7 +9,7 @@
 <link rel="icon" href="../imagens/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/identidade.css?v=15">
 <link rel="stylesheet" href="../css/bancada.css?v=5">
-<link rel="stylesheet" href="../css/ladder.css?v=7">
+<link rel="stylesheet" href="../css/ladder.css?v=8">
 </head>
 <body class="bc" data-page="ladder">
 <main class="bc-corpo"><div class="bc-palco lad">
@@ -26,13 +26,13 @@
 <script src="../js/bancada.js?v=4"></script>
 <script src="../js/vendor/three.min.js"></script>
 <script src="../praca/molde.js"></script>
-<script src="../js/ladder-logica.js?v=2"></script>
+<script src="../js/ladder-logica.js?v=3"></script>
 <script src="../js/ladder-editor.js?v=3"></script>
-<script src="../js/ladder-maquina.js?v=3"></script>
+<script src="../js/ladder-maquina.js?v=4"></script>
 <script>
 const $=i=>document.getElementById(i),ED=LadEd,L=Ladder,MQ=LadMaq,c=(t,g)=>({t,g}),r=(t,s,o,f)=>({t,s:s||[],o:o||[],f:!!f});
 let E=L.novo(),mudo=false,ac=null,pronto3=false,av=null,mem={},op={},T0=0,sobra=0;
-const v=()=>E.v,TUDO=['na','nf','ramo','bob','set','rst','ton','tof','ctu'],TT=Object.keys(L.TAGS);
+const v=()=>E.v,TUDO=['na','nf','ramo','bob','set','rst','ton','tof','ctu'],TT=Object.keys(L.TAGS).filter(t=>t!=='Recua'&&t!=='Avançado');
 /* ---------- som ---------- */
 function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
 function toc(f,d,g,ru){if(!ac||mudo)return;try{const t=ac.currentTime,G=ac.createGain();G.gain.setValueAtTime(g,t);G.gain.exponentialRampToValueAtTime(.0001,t+d);G.connect(ac.destination);
@@ -59,7 +59,7 @@ function bate(f,g){if(!ac||mudo)return;const o=ac.createOscillator(),q=ac.create
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 ED.som=()=>{audio();toc(620,.05,.06)};
 /* ---------- CLP ---------- */
-const ENT=['Liga','Para','Sensor','Recuado'],SAI=['Motor','Empurra','Verde','Vermelha'];
+const ENT=['Liga','Para','Sensor','Recuado','Avançado'],SAI=['Motor','Empurra','Verde','Vermelha','Recua'];
 $('cI').innerHTML='I0'+ENT.map((t,i)=>`<i id="d${t}">.${i}</i>`).join('');$('cQ').innerHTML='Q0'+SAI.map((t,i)=>`<i id="d${t}" class="q">.${i}</i>`).join('');
 function fisico(){v().Liga=!!bt.L;v().Para=!bt.P}
 const bt={L:0,P:0};
@@ -67,8 +67,8 @@ function para(){ED.run=false;E=L.novo();fisico();MQ.sim(v(),0);ED.desenha(null)}
 function editar(){para();av=null;ui()}
 function roda(){audio();const e=L.erro(ED.P);if(e){av=[e,'surpreso','ruim',Date.now()+7000];ui();return}
   ED.sel=ED.arma=null;ED.run=true;E=L.novo();fisico();mem={};MQ.zera(op);av=null;const d=L.repetida(ED.P);if(d)av=['A bobina <b>'+d+'</b> aparece em duas redes. No CLP só a <b>última</b> manda. Junte tudo numa rede só.','surpreso','ruim',Date.now()+9000];toc(520,.08,.07);setTimeout(()=>toc(780,.1,.07),90);ui();ED.mostra()}
-function passo(dt){fisico();const a={...v()};if(ED.run)L.varre(ED.P,E,dt);MQ.sim(v(),dt);const b=v();
-  if(a.Motor!==b.Motor&&(a.Motor||b.Motor)){bate(b.Motor?260:200,.2);toc(b.Motor?3200:2600,.03,.12,1)};if(b.Empurra&&!a.Empurra)toc(2600,.28,.09,1);if(a.Empurra&&!b.Empurra)toc(1700,.22,.06,1);
+function passo(dt){fisico();const a={...v()},ar=MQ.ar;if(ED.run)L.varre(ED.P,E,dt);MQ.sim(v(),dt);const b=v();
+  if(a.Motor!==b.Motor&&(a.Motor||b.Motor)){bate(b.Motor?260:200,.2);toc(b.Motor?3200:2600,.03,.12,1)};if(MQ.ar!==ar&&ar!==undefined)MQ.ar?toc(2600,.28,.09,1):toc(1700,.22,MQ.duplo?.09:.06,1);
   if(ED.run)vigia(dt)}
 /* bronca do Pino: apertou o Liga e a esteira não andou. Genérica de propósito: vale para qualquer programa */
 const BRONCA=['<b>Ô, meu parceiro!</b> Apertou o Liga e a esteira nem se mexeu.','<b>Assim não roda!</b> Apertou o Liga e nada de esteira.','<b>Para tudo!</b> Com essa lógica a esteira não anda.'];let nB=0;
@@ -152,11 +152,11 @@ function quadro(t){requestAnimationFrame(quadro);const dt=Math.min(.1,(t-ant)/10
   if(t-tUi>120){tUi=t;ui()}somMaq(dt);if(pronto3)MQ.desenha(v(),dt)}
 ED.monta($('redes'),$('painel'),x=>{if(x==='run')av=['Em <b>RUN</b> só dá para olhar. Toque em <b>Editar</b> para mexer.','normal',0,Date.now()+3500];else av=null;ui()});
 try{MQ.monta($('cv'));pronto3=true;$('vMsg').hidden=true}catch(e){$('vMsg').textContent='Este aparelho não abriu o 3D. Tente em outro navegador.';MQ.zera=()=>{};MQ.sim=(b)=>{b.Recuado=true}}
-const livre=()=>{arma([r('')],TUDO,TT);ED.carrega(ED.P,TUDO,TT,true)};
-const a0=PASSOS.map(p=>p.arma);PASSOS.forEach((p,i)=>p.arma=()=>{a0[i]();if(scrollY>10)scrollTo({top:0,behavior:'smooth'});op.ini=L.texto(ED.P)});
+const livre=()=>{MQ.duplo=true;document.body.classList.add('duplo');arma([r('')]);ED.carrega(ED.P,TUDO,Object.keys(L.TAGS),true)};
+const a0=PASSOS.map(p=>p.arma);PASSOS.forEach((p,i)=>p.arma=()=>{MQ.duplo=false;document.body.classList.remove('duplo');a0[i]();if(scrollY>10)scrollTo({top:0,behavior:'smooth'});op.ini=L.texto(ED.P)});
 BC.monta({nome:'Ladder',passos:PASSOS,muda:()=>ui(),som:m=>mudo=m,livre,
-  livreFala:'CLP livre! Todas as peças, quantas redes quiser. Monte e toque em <b>Carregar</b>.',livreBotoes:()=>[preso()],
-  livreDiz:()=>av&&av[3]>Date.now()?av:MQ.preso?['<b>Caixa presa</b> no empurrador. Falta intertravar com o <b>Recuado</b>.','alerta','ruim']:ED.arma?['Agora toque no <b>+</b> onde a peça vai ficar.','normal']:ED.run&&mem.br?[mem.br+' Toque em <b>Editar</b> e tente de novo.','alerta','ruim']:ED.run?['Em <b>RUN</b>. Caixas no caixote: <b>'+MQ.caixote+'</b>. Passaram direto: <b>'+MQ.passou+'</b>.','normal']:null,
+  livreFala:'CLP livre! Aqui o cilindro é <b>duplo solenoide</b>: Empurra avança, Recua volta. Ele fica onde você mandou.',livreBotoes:()=>[preso()],
+  livreDiz:()=>av&&av[3]>Date.now()?av:MQ.preso?['<b>Caixa presa</b> no empurrador. Falta intertravar com o <b>Recuado</b>.','alerta','ruim']:ED.arma?['Agora toque no <b>+</b> onde a peça vai ficar.','normal']:ED.run&&v().Empurra&&v().Recua?['<b>Empurra e Recua ligados juntos!</b> A válvula não troca de lado. Mande um de cada vez.','surpreso','ruim']:ED.run&&mem.br?[mem.br+' Toque em <b>Editar</b> e tente de novo.','alerta','ruim']:ED.run?['Em <b>RUN</b>. Caixas no caixote: <b>'+MQ.caixote+'</b>. Passaram direto: <b>'+MQ.passou+'</b>.','normal']:null,
   fim:{fala:'Boa, {n}! Você programou uma máquina inteira em Ladder.',titulo:'O que levar daqui',
    itens:['<b>NA</b> passa quando o endereço está em 1. <b>NF</b> passa quando está em 0.','<b>Contato de selo:</b> a própria saída, em paralelo com o Liga, segura a rede ligada.','<b>Parada:</b> o botão é NF e já manda 1. No programa, o contato NA é quem passa com 1.','<b>TON</b> atrasa o ligar. <b>CTU</b> conta acionamentos.','<b>Intertravamento</b> evita um movimento bater no outro.','<b>Emergência</b> de verdade não depende só do programa: usa relé ou CLP de segurança.'],
    cert:{titulo:'Laboratório de Ladder',texto:'programou uma esteira em Ladder no simulador: partida com selo, parada, temporizador TON, intertravamento e contador CTU.'},
