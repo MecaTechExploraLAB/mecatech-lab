@@ -3,8 +3,8 @@
   'use strict';
   var L = Ladder, G = 32, WC = 60, WB = 116, VD = '#0B8A43', AZ = '#2F6FD0', NV = '#0B1F45', ED = window.LadEd = { P: null, run: false, sel: null, arma: null, pal: [], tags: [], pisca: null };
   var cxR, cxP, mapa, muda = function () { }, hist = [], E = null, ultR = '', ultP = '';
-  var PECA = { na: 'Contato NA', nf: 'Contato NF', bob: 'Bobina', set: 'Set', rst: 'Reset', ton: 'Atraso ao ligar', tof: 'Atraso ao desligar', ctu: 'Contador', ramo: 'Em paralelo', linha: 'Puxar linha' };
-  var IC = { na: '<path d="M2 14h13M15 5v18M27 5v18M27 14h13"/>', nf: '<path d="M2 14h13M15 5v18M27 5v18M27 14h13M12 23 30 5"/>', bob: '<path d="M2 14h9M31 14h9M16 4q-10 10 0 20M26 4q10 10 0 20"/>', ramo: '<path d="M2 7h38M9 7v14h8M25 21h8V7M17 16v10M25 16v10"/>', linha: '<path d="M2 6h38M9 6v15h12M26 14q-5 7 0 14M33 14q5 7 0 14M38 21h3"/>' };
+  var PECA = { na: 'Contato NA', nf: 'Contato NF', bob: 'Bobina', set: 'Set', rst: 'Reset', ton: 'Atraso ao ligar', tof: 'Atraso ao desligar', ctu: 'Contador', ramo: 'Em paralelo', linha: 'Puxar linha', sobe: 'Puxar linha' };
+  var IC = { na: '<path d="M2 14h13M15 5v18M27 5v18M27 14h13"/>', nf: '<path d="M2 14h13M15 5v18M27 5v18M27 14h13M12 23 30 5"/>', bob: '<path d="M2 14h9M31 14h9M16 4q-10 10 0 20M26 4q10 10 0 20"/>', ramo: '<path d="M2 7h38M9 7v14h8M25 21h8V7M17 16v10M25 16v10"/>', linha: '<path d="M2 5h38M14 5v19M7 17l7 7 7-7"/>', sobe: '<path d="M2 5h38M4 23h24V6M21 13l7-7 7 7"/>' };
   ['set:S', 'rst:R'].forEach(function (q) { q = q.split(':'); IC[q[0]] = IC.bob + '<text x="21" y="19" text-anchor="middle">' + q[1] + '</text>'; });
   ['ton:TON', 'tof:TOF', 'ctu:CTU'].forEach(function (q) { q = q.split(':'); IC[q[0]] = '<path d="M1 14h5M36 14h5M6 3h30v22H6z"/><text x="21" y="18.500" text-anchor="middle" style="font-size:12px">' + q[1] + '</text>'; });
   function saida(t) { return t === 'bob' || t === 'set' || t === 'rst'; }
@@ -43,17 +43,17 @@
   function bob(b, x, y) { var c = x + WC / 2, v = ED.run && b._v, k = ED.run ? (v ? VD : AZ) : NV; return caixa(b, x, y, WC, 48, 22, rot(b, c, y) + fio(x, y, c - 15, y, b._i) + '<path d="M' + (c - 9) + ' ' + (y - 14) + 'q-13 14 0 28M' + (c + 9) + ' ' + (y - 14) + 'q13 14 0 28" fill="none" stroke="' + k + '" stroke-width="' + (v ? 4 : 3) + '"/>' + (b.t === 'bob' ? '' : '<text x="' + c + '" y="' + (y + 6) + '" class="nb">' + (b.t === 'set' ? 'S' : 'R') + '</text>') + fio(c + 15, y, x + WC, y, b._i), PECA[b.t] + ' ' + (b.g || 'sem endereço')); }
   function vazia(O, x, y) { var c = x + WC / 2, i = reg({ k: 'v', O: O, i: 0 }), s = ED.sel, on = s && s.k === 'v' && s.O === O, ar = ED.arma && saida(ED.arma); return '<g class="vao sa' + (on ? ' on' : '') + (ar ? ' ar' : '') + '" data-i="' + i + '" role="button" tabindex="0" aria-label="Colocar bobina aqui"><rect x="' + (x - 4) + '" y="' + (y - 26) + '" width="70" height="52" fill="transparent"/><path d="M' + x + ' ' + y + 'h13M' + (c - 9) + ' ' + (y - 14) + 'q-13 14 0 28M' + (c + 9) + ' ' + (y - 14) + 'q13 14 0 28" class="gh"/><path d="M' + (c - 5) + ' ' + y + 'h10M' + c + ' ' + (y - 5) + 'v10"/></g>'; }
   function rede(R, n) {
-    var m = medS(R.s), y = m.up + 6, r = serie(R.s, 12, y, true), x = r.x, h = r.h, D = R.d || [], lx = 0, gx = D.map(function (l) { for (var a = 14, j = 0; j < l.i; j++) a += G + med(R.s[j]).w; return a; });
+    var m = medS(R.s), y = m.up + 6, r = serie(R.s, 12, y, true), x = r.x, h = r.h, D = R.d || [], gx = D.map(function (l) { for (var a = 14, j = 0; j < l.i; j++) a += G + med(R.s[j]).w; return a; });
     D.forEach(function (l, i) { x = Math.max(x, gx[i] + medS(l.s).w); }); if (x > r.x) h += fio(r.x, y, x, y, R._o); var alt = y + m.dn, no = Math.max(1, R.o.length), mais = !ED.run && ED.arma && saida(ED.arma) && R.o.length && R.o.length < 3;
     R.o.forEach(function (b, i) { var yy = y + i * 72; if (i) h += fio(x, yy - 72, x, yy, R._o); h += bob(b, x, yy); });
     if (!R.o.length && !ED.run) h += vazia(R.o, x, y);
     if (mais) { var ym = y + no * 72 - 14; h += fio(x, ym - 58, x, ym) + vao(x + 20, ym, { k: 'v', O: R.o, i: R.o.length }); no += .6; }
     alt = Math.max(alt, y + (no - 1) * 72 + 28) + 4; 
-    D.forEach(function (l, i) { var ml = medS(l.s), yl = alt + ml.up + 2, q = serie(l.s, gx[i], yl, l._i); h += fio(gx[i], ant0(i), gx[i], yl, l._i) + q.h + fio(q.x, yl, x, yl, l._o); l.o.forEach(function (b) { h += bob(b, x, yl); }); if (!l.o.length && !ED.run) { h += vazia(l.o, x, yl); if (l.i < R.s.length) { h += '<g class="jt" data-i="' + reg({ k: 'j', l: l, R: R }) + '" role="button" tabindex="0" aria-label="Juntar em cima"><rect x="' + (x + WC + 4) + '" y="' + (yl - 15) + '" width="76" height="30" rx="8"/><text x="' + (x + WC + 42) + '" y="' + (yl + 5) + '">Juntar ↑</text></g>'; lx = 84; } } l._y = yl; alt = yl + Math.max(ml.dn, 28) + 4; });
+    D.forEach(function (l, i) { var ml = medS(l.s), yl = alt + ml.up + 2, q = serie(l.s, gx[i], yl, l._i); h += fio(gx[i], ant0(i), gx[i], yl, l._i) + q.h + (l.o.length || ED.run ? fio(q.x, yl, x, yl, l._o) : ''); l.o.forEach(function (b) { h += bob(b, x, yl); }); l._y = yl; alt = yl + Math.max(ml.dn, 28) + 4; });
     function ant0(i) { return i && D[i - 1].i === D[i].i ? D[i - 1]._y : y; }
-    var w = x + WC + 14 + lx;
+    var w = x + WC + 14;
     h = '<path d="M12 4V' + alt + '" stroke="' + (ED.run ? VD : NV) + '" stroke-width="4"/>' + h;
-    return '<svg viewBox="0 0 ' + w + ' ' + alt + '" style="width:' + Math.round(w * Math.max(.84, Math.min(innerWidth > 1100 && innerHeight > 720 ? 1.35 : 1.12, (cxR.clientWidth - 18) / w))) + 'px" fill="none" role="group" aria-label="Rede ' + n + '">' + h + '</svg>';
+    return '<svg viewBox="0 0 ' + w + ' ' + alt + '" style="width:' + Math.round(w * Math.max(.84, Math.min(innerWidth > 1100 && innerHeight > 720 ? 1.35 : 1, (cxR.clientWidth - 18) / w))) + 'px" fill="none" role="group" aria-label="Rede ' + n + '">' + h + '</svg>';
   }
   ED.desenha = function (est) {
     E = est; mapa = []; if (!ED.P) return;
@@ -75,9 +75,9 @@
       else if (e.t === 'ctu') h = '<p>Contar até (PV)</p><div>' + [2, 3, 5, 10].map(function (v) { return ch('pv:' + v, v, e.pv === v); }).join('') + '</div><p>Zerar com (R)</p><div>' + ED.tags.filter(function (t) { return t !== 'Verde'; }).map(function (t) { return ch('t:' + t, t, e.g === t); }).join('') + '</div>';
       else h = '<p>' + PECA[e.t] + (ct ? ' de quem?' : ': liga o quê?') + '</p><div>' + ED.tags.filter(function (t) { return ct || !/I/.test(L.TAGS[t]); }).map(function (t) { return ch('t:' + t, t + '<small>' + L.TAGS[t] + '</small>', e.g === t); }).join('') + '</div>';
       h += '<div class="ac">' + (ct && ED.pal.indexOf('nf') >= 0 ? ch('troca', e.t === 'na' ? 'Trocar para NF' : 'Trocar para NA') : '') + (ct && ED.pal.indexOf('ramo') >= 0 ? ch('p:ramo', 'Colocar em paralelo') : '') + ch('apaga', 'Apagar', 0, 'ap') + ch('ok', 'Pronto', 0, 'pr') + '</div>';
-    } else h = '<div class="pc' + (ED.pal.length > 6 ? ' td' : '') + '">' + ED.pal.map(function (t) { return ch('p:' + t, '<svg viewBox="0 0 42 28" aria-hidden="true">' + IC[t] + '</svg><small>' + PECA[t] + (t === 'na' ? '<u>passa com 1</u>' : t === 'nf' ? '<u>passa com 0</u>' : t === 'set' ? '<u>liga e fica</u>' : t === 'rst' ? '<u>desliga</u>' : t === 'ramo' ? '<u>selo</u>' : t === 'linha' ? '<u>para baixo</u>' : '') + '</small>', ED.arma === t); }).join('') + (hist.length ? ch('desfaz', '<svg viewBox="0 0 42 28" aria-hidden="true"><path d="M14 5 7 12l7 7M7 12h18a7 7 0 0 1 0 14"/></svg><small>Desfazer</small>') : '') + '</div>';
+    } else h = '<div class="pc' + (ED.pal.length > 6 ? ' td' : '') + '">' + ED.pal.map(function (t) { return ch('p:' + t, '<svg viewBox="0 0 42 28" aria-hidden="true">' + IC[t] + '</svg><small>' + PECA[t] + (t === 'na' ? '<u>passa com 1</u>' : t === 'nf' ? '<u>passa com 0</u>' : t === 'set' ? '<u>liga e fica</u>' : t === 'rst' ? '<u>desliga</u>' : t === 'ramo' ? '<u>selo</u>' : t === 'linha' ? '<u>para baixo</u>' : t === 'sobe' ? '<u>para cima</u>' : '') + '</small>', ED.arma === t); }).join('') + (hist.length ? ch('desfaz', '<svg viewBox="0 0 42 28" aria-hidden="true"><path d="M14 5 7 12l7 7M7 12h18a7 7 0 0 1 0 14"/></svg><small>Desfazer</small>') : '') + '</div>';
     if (!ED.run && s && s.k === 'v' && s.S && !s.S.length && dono(s.S)) h += '<div class="ac">' + ch('tira', 'Tirar o paralelo', 0, 'ap') + '</div>';
-    if (!ED.run && s && s.k === 'v' && linhaDe(s.S || s.O)) h += '<div class="ac">' + (linhaDe(s.S || s.O)[0].o.length || linhaDe(s.S || s.O)[0].i >= linhaDe(s.S || s.O)[1].s.length ? '' : ch('junta', 'Juntar em cima')) + ch('tiral', 'Tirar a linha', 0, 'ap') + '</div>';
+    if (!ED.run && s && s.k === 'v' && linhaDe(s.S || s.O)) h += '<div class="ac">' + ch('tiral', 'Tirar a linha', 0, 'ap') + '</div>';
     if (h !== ultP) { var a = document.activeElement, k = a && cxP.contains(a) && a.getAttribute('data-k'); ultP = h; cxP.innerHTML = h; if (k) { var f = [].filter.call(cxP.querySelectorAll('.ch'), function (b) { return b.getAttribute('data-k') === k; })[0] || cxP.querySelector('.ch'); if (f) f.focus({ preventScroll: true }); } }
   }
   /* ---------- edição ---------- */
@@ -88,8 +88,16 @@
   function topo(S) { return S && ED.P.redes.filter(function (R) { return R.s === S; })[0]; }
   function linhaDe(S) { var r = null; ED.P.redes.forEach(function (R) { (R.d || []).forEach(function (l) { if (l.s === S || l.o === S) r = [l, R]; }); }); return r; }
   function aj(S, i, rem, add) { var R = topo(S); if (R) (R.d || []).forEach(function (l) { if (l.i > i) l.i = l.i >= i + rem ? l.i + add - rem : i + add; }); }
-  function nega(o) { ED.arma = null; ED.ruim = o; clearTimeout(nega.t); nega.t = setTimeout(function () { ED.ruim = null; muda(); }, 2600); }
-  function junta(l, R) { if (l.i >= R.s.length) return nega({ S: l.s, i: 0 }); guarda(); R.d.splice(R.d.indexOf(l), 1); var i = l.i, n = R.s.length - i, u = R.s[i], v = !l.s.length; if (n === 1 && u.t === 'par' && u.r.length < 4) u.r.push(l.s); else { aj(R.s, i, n, 1); R.s.splice(i, n, { t: 'par', r: [R.s.slice(i), l.s] }); } ED.arma = null; ED.sel = v ? { k: 'v', S: l.s, i: 0 } : null; }
+  function nega(o) { ED.arma = null; ED.ruimT = ''; ED.ruim = o; clearTimeout(nega.t); nega.t = setTimeout(function () { ED.ruim = null; muda(); }, 2600); }
+  /* a ponta da linha de baixo sobe reto e fecha em paralelo com o que está em cima dela */
+  function sobe(o) {
+    var q = o && linhaDe(o.S || o.O), t = [], l, R; if (!q) { ED.P.redes.forEach(function (N) { (N.d || []).forEach(function (a) { if (!a.o.length) t.push([a, N]); }); }); if (t.length === 1) q = t[0]; }
+    if (!q || q[0].o.length || q[0].i >= q[1].s.length) { nega(o || {}); ED.ruimT = q ? (q[0].o.length ? 'bob' : 'nada') : 'sem'; return; }
+    l = q[0]; R = q[1]; guarda(); R.d.splice(R.d.indexOf(l), 1); var i = l.i, n = 0, a = 0, b = medS(l.s).w - G, u = R.s[i], v = !l.s.length;
+    do { a += G + med(R.s[i + n]).w; n++; } while (a < b && i + n < R.s.length);
+    if (n === 1 && u.t === 'par' && u.r.length < 4) u.r.push(l.s); else { aj(R.s, i, n, 1); R.s.splice(i, n, { t: 'par', r: [R.s.slice(i, i + n), l.s] }); }
+    ED.arma = null; ED.sel = v ? { k: 'v', S: l.s, i: 0 } : null;
+  }
   function puxa(o) { var R = topo(o.S), i = o.i, q = R ? null : linhaDe(o.S), x = o.S, d; if (q) { R = q[1]; i = q[0].i; } else while (!R && x && (d = dono(x))) { i = d[1].indexOf(d[0]) + (o.i && o.i === o.S.length ? 1 : 0); x = d[1]; R = topo(x); if (!R && (q = linhaDe(x))) { R = q[1]; i = q[0].i; } } if (!R || !R.s.length || (R.d || []).length > 2) return nega(o); guarda(); var l = { i: i, s: [], o: [] }; R.d = R.d || []; R.d.push(l); R.d.sort(function (a, b) { return b.i - a.i; }); ED.arma = null; ED.sel = { k: 'v', S: l.s, i: 0 }; }
   function selo(o) { var S = o.S, j = o.i < S.length ? o.i : o.i - 1, e = S && S[j]; if (!e) return nega(o); if (e.t === 'par') { if (e.r.length > 2) return nega(o); guarda(); var n = []; e.r.push(n); ED.arma = null; ED.sel = { k: 'v', S: n, i: 0 }; } else if (!ramo(e)) nega(o); }
   function poe(t, o) { guarda(); var e = cria(t); if (o.S) aj(o.S, o.i, 0, 1); (o.O || o.S).splice(o.i, 0, e); ED.arma = null; ED.sel = { k: 'e', e: e }; }
@@ -103,18 +111,19 @@
     var s = ED.sel, e = s && s.k === 'e' && s.e, q = k.split(':'), v = q[1];
     if (k === 'desfaz') { ED.P = JSON.parse(hist.pop()); ED.sel = ED.arma = null; }
     else if (k === 'tira') { guarda(); e = dono(s.S); limpa(s.S, e[0], e[1]); ED.sel = null; }
-    else if (k === 'junta') { e = linhaDe(s.S || s.O); junta(e[0], e[1]); }
     else if (k === 'tiral') { guarda(); e = linhaDe(s.S || s.O); e[1].d.splice(e[1].d.indexOf(e[0]), 1); ED.sel = null; }
     else if (k === 'ok') ED.sel = null; else if (k === 'apaga') apaga(e); else if (k === 'troca') { guarda(); e.t = e.t === 'na' ? 'nf' : 'na'; }
     else if (q[0] === 'pt') { guarda(); e.pt = +v; ED.sel = null; } else if (q[0] === 'pv') { guarda(); e.pv = +v; }
     else if (q[0] === 't') { guarda(); if (e.t === 'ctu' && e.g === v) e.g = null; else e.g = v; ED.sel = null; }
+    else if (v === 'sobe') sobe(s && s.k === 'v' ? s : null);
     else if (v === 'ramo' || v === 'linha') { if (e && v === 'ramo') ramo(e); else if (s && s.k === 'v' && s.S) (v === 'ramo' ? selo : puxa)(s); else { ED.arma = ED.arma === v ? null : v; ED.sel = null; } }
     else { var ok = s && s.k === 'v' && !!s.O === saida(v), l = vaos().filter(function (o) { return !!o.O === saida(v) && !(o.O && o.O.length); }); if (!ok && saida(v) && s && s.k === 'v' && s.S) { var fO = topo(s.S) || (linhaDe(s.S) || [])[0]; if (fO && !fO.o.length) { s = { k: 'v', O: fO.o, i: 0 }; ok = true; } } if (ok) poe(v, s); else if (l.length === 1 && !(saida(v) && ED.livre && ED.P.redes.length > 1)) poe(v, l[0]); else { ED.arma = ED.arma === v ? null : v; ED.sel = null; } }
     ED.som && ED.som(); ED.desenha(E); muda(); ED.mostra();
   }
   function clicaR(o) {
     if (ED.run) { muda('run'); return; }
-    if (o.k === 'j') junta(o.l, o.R);
+    var li = ED.arma && saida(ED.arma) && o.S && linhaDe(o.S);
+    if (li && !li[0].o.length) poe(ED.arma, { k: 'v', O: li[0].o, i: 0 });
     else if (o.k === 'e') { if (ED.arma === 'ramo' && (o.e.t === 'na' || o.e.t === 'nf')) ramo(o.e); else { ED.arma = null; ED.sel = ED.sel && ED.sel.e === o.e ? null : o; } }
     else if ((ED.arma === 'ramo' || ED.arma === 'linha') && o.S) (ED.arma === 'ramo' ? selo : puxa)(o);
     else if (ED.arma && ED.arma !== 'ramo' && ED.arma !== 'linha' && saida(ED.arma) === !!o.O) poe(ED.arma, o); else { ED.arma = null; ED.sel = o; }

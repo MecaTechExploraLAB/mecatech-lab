@@ -33,7 +33,7 @@
       if (er || (!R.s.length && !L.outs(R).length && !(R.d || []).length)) return; algo = true; var n = '<b>Rede ' + (i + 1) + ':</b> ', bl = false;
       var s = function (S) { S.forEach(function (e) { if (er) return; if (e.t === 'par') e.r.forEach(function (x) { if (!x.length) er = er || n + 'falta o contato no paralelo. Vazio, ele vira um fio direto.'; s(x); }); else if (L.bloco(e)) bl = true; else if (!e.g) er = n + 'tem contato sem endereço. Toque nele e escolha.'; }); }; s(R.s); (R.d || []).forEach(function (l) { s(l.s); });
       L.outs(R).forEach(function (b) { if (!er && !b.g) er = n + 'a bobina está sem endereço. Toque nela e escolha.'; });
-      if (!er && !R.o.length && !bl && !(R.d || []).length) er = n + 'falta a <b>bobina</b> no fim.'; if (!er && (R.d || []).some(function (l) { return !l.o.length; })) er = n + 'a linha de baixo ficou solta. Coloque uma <b>bobina</b> ou toque em <b>Juntar em cima</b>.';
+      if (!er && !R.o.length && !bl && !(R.d || []).length) er = n + 'falta a <b>bobina</b> no fim.'; if (!er && (R.d || []).some(function (l) { return !l.o.length; })) er = n + 'a linha de baixo ficou solta. Coloque uma <b>bobina</b> ou <b>puxe para cima</b>.';
     });
     return er || (algo ? null : 'O programa está vazio. Coloque o primeiro contato.');
   };
