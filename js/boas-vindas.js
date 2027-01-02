@@ -18,7 +18,8 @@
   var pulou = false; try { pulou = sessionStorage.getItem('mt_pulou') === '1'; } catch (e) {}
   if (ehAdm()) { if (!MTA.dados()) entrarAdm(); else saudar(); return; }
   if (MTA.dados()) { saudar(); return; }
-  if (pulou) return;
+  /* a janela do nome não aparece mais sozinha: só abre com ?entrar no endereço */
+  if (pulou || !/[?&]entrar\b/.test(location.search)) return;
   /* nova entrada: esquece quem usou antes neste aparelho e cadastra de novo */
   try { localStorage.removeItem('mt_visitante'); } catch (e) {}
 
