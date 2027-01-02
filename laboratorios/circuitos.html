@@ -7,7 +7,7 @@
 <meta name="description" content="Monte seu primeiro circuito elétrico no simulador 3D: pilha, chave, resistor e LED. Queime o LED sem gastar nada e aprenda. Grátis, no celular.">
 <link rel="icon" href="../imagens/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/identidade.css?v=15">
-<link rel="stylesheet" href="../css/bancada.css?v=6">
+<link rel="stylesheet" href="../css/bancada.css?v=7">
 <style>
 .mm{position:relative;height:calc(100svh - 262px);min-height:330px;max-height:640px;background:#93a7bd;overflow:hidden}
 .mm canvas{position:absolute;inset:0;display:block;touch-action:pan-y;outline-offset:-4px}
@@ -27,8 +27,8 @@
 <script src="../js/pino.js?v=1"></script>
 <script src="../js/bancada.js?v=4"></script>
 <script src="../js/vendor/three.min.js"></script>
-<script src="../js/bancada3d.js?v=1"></script>
-<script src="../js/circuitos-cena.js?v=1"></script>
+<script src="../js/bancada3d.js?v=6"></script>
+<script src="../js/circuitos-cena.js?v=2"></script>
 <script>
 const OPT=[100,330,1000,10000],FM={100:'100 Ω',330:'330 Ω',1000:'1 kΩ',10000:'10 kΩ'};
 /* T = todos os terminais (a conta usa todos); comCh = a chave esta na bancada */
@@ -96,7 +96,7 @@ const PASSOS=[
 /* aros e setas da dica, por cima do 3D */
 let ua='';function dica(){if(!al)return;let h='';const P=id=>C3.tela(...fio.pos[id].alvo),aro=(p,q,c)=>h+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${q}" fill="none" stroke="#fff" stroke-width="7" opacity=".75"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${q}" fill="none" stroke="${c||'#FF6A00'}" stroke-width="4" class="${c?'':'aro'}"/>`,seta=(a,b)=>{const d=`M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${b.x.toFixed(1)} ${b.y.toFixed(1)}`;h+=`<path d="${d}" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".6"/><path d="${d}" stroke="#FF6A00" stroke-width="4.5" stroke-dasharray="2 10" stroke-linecap="round"/>`;aro(a,17);aro(b,17)};
  if(fio.sel&&fio.pos[fio.sel])aro(P(fio.sel),16,'#0068C9');if(fio.drag&&fio.drag.alvo)aro(P(fio.drag.alvo),18,'#1E9E4A');
- if(BC.dica&&!fio.drag&&!burned&&!cur.short){const k=BC.passo;if(k<2&&k>=0){const f=LOOP.find(f=>!tem(...f));if(f&&!cur.lit)seta(P(f[0]),P(f[1]))}else if(k===2)aro(C3.tela(4.9,1.6,-2.6),34)}
+ if(BC.dica&&!fio.drag&&!burned&&!cur.short){const k=BC.passo;if(k<2&&k>=0){const f=LOOP.find(f=>!tem(...f));if(f&&!cur.lit)seta(P(f[0]),P(f[1]))}else if(k===2){const q=C3.chave3d().position;aro(C3.tela(q.x,1.6,q.z-.3),34)}}
  if(h!==ua){ua=h;al.innerHTML=h}}
 function parte(){const pal=document.getElementById('mm'),naChave=p=>comCh&&C3.toca(p,C3.chave3d())&&!fio.perto(p);
  try{C3=CircuitosCena(pal,{cor,muda:()=>calc(),quadro:()=>dica(),toque:audio,encaixe:()=>tique(520,.2),solta:()=>tique(300,.15),
