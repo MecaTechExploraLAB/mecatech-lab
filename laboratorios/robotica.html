@@ -18,11 +18,11 @@
 <script src="../js/bancada.js?v=4"></script>
 <script src="../js/vendor/three.min.js"></script>
 <script src="../js/vendor/OrbitControls.js"></script>
-<script src="../js/robo-cinematica.js?v=12"></script>
+<script src="../js/robo-cinematica.js?v=13"></script>
 <script src="../js/robo-modelo.js?v=13"></script>
 <script>
 const K=RoboCin,$=i=>document.getElementById(i),AX=['A1','A2','A3','A4','A5','A6'],XYZ=['X','Y','Z'];
-let q=K.HOME.slice(),en=false,speed=60,mov=null,prog=null,jog=null,ct=null,pts=[],fimProg=false,V=null,grip=K.newGrip(),pc=K.newPiece(),alarme='',viuAl=false,rearm=false,aviso='',pegou=false,soltou=false,lim='',sel='A1',mudo=false,ac=null,pronto=false,vista=0;
+let zAl=0,q=K.HOME.slice(),en=false,speed=60,mov=null,prog=null,jog=null,ct=null,pts=[],fimProg=false,V=null,grip=K.newGrip(),pc=K.newPiece(),alarme='',viuAl=false,rearm=false,aviso='',pegou=false,soltou=false,lim='',sel='A1',mudo=false,ac=null,pronto=false,vista=0;
 const mx=[0,0,0,0,0,0];let q0=q.slice();const RD=K.fk(K.HOME).R,ALVO=[600,150,600];
 const S0=RoboModelo.cena({labels:true}),M=S0.model;
 
@@ -35,18 +35,18 @@ function bipe(){if(!ac||mudo)return;[0,.28].forEach(d=>{const o=ac.createOscilla
 const livreMov=()=>en&&!mov&&!prog;
 function anda(n,d){return v=>{audio();if(!v){jog=null;ct=null;return}if(!livreMov())return;const i=AX.indexOf(n);jog=i>=0?{i,d}:{c:XYZ.indexOf(n),d};if(i<0){const f=K.fk(q);ct={p:f.tcp.slice(),R:f.R}}}}
 function passoJog(dt){lim='';
-  if(jog.i!==undefined){const i=jog.i,l=K.LIM[i],n=q.slice(),v=Math.max(l[0],Math.min(l[1],q[i]+jog.d*speed*.6*dt));if(v===q[i]){lim='Fim do eixo '+AX[i];return}n[i]=v;const e=K.check(n);if(e){lim='Perto do piso';return}q=n}
+  if(jog.i!==undefined){const i=jog.i,l=K.LIM[i],n=q.slice(),v=Math.max(l[0],Math.min(l[1],q[i]+jog.d*speed*.6*dt));if(v===q[i]){lim='Fim do eixo '+AX[i];return}n[i]=v;const e=K.check(n);if(e){lim=/PISO/.test(e)?'Perto do piso':'Perto da base';return}q=n}
   else{const p=ct.p.slice();p[jog.c]+=jog.d*speed*2*dt;const r=K.ik(p,ct.R,q);if(!r.q){lim='Fora do alcance';return}let m=0;for(let k=0;k<6;k++)m=Math.max(m,Math.abs(r.q[k]-q[k]));if(m>420*dt||K.check(r.q)){lim='O braço não chega assim';return}ct.p=p;q=r.q}}
 function leva(to,ok,dur){const m=Math.max(...to.map((v,i)=>Math.abs(v-q[i])));if(m<.01){ok&&ok();return}mov={a:q.slice(),b:to.slice(),t:0,d:dur||Math.max(.5,m/90),ok}}
 function reta(p,ok,dur){const a=K.fk(q).tcp.slice();mov={reta:1,a,b:p,t:0,d:dur||1.1,ok}}
 const em=(x,y,z)=>K.ik([x,y,z],RD,K.HOME).q;
 function passo(dt){
-  const pq=q.slice(),pg=grip.gw;
-  if(mov){const m=mov;m.t+=dt;const s=Math.min(1,m.t/m.d),e=s*s*(3-2*s);if(m.reta){const r=K.ik(m.a.map((v,i)=>v+(m.b[i]-v)*e),RD,q);if(r.q)q=r.q}else q=m.a.map((v,i)=>v+(m.b[i]-v)*e);if(s>=1){mov=null;m.ok&&m.ok()}}
+  const pq=q.slice(),pg=grip.gw;let erro='';
+  if(mov){const m=mov;m.t+=dt;const s=Math.min(1,m.t/m.d),e=s*s*(3-2*s);if(m.reta){const r=K.ik(m.a.map((v,i)=>v+(m.b[i]-v)*e),RD,q);if(r.q)q=r.q;else erro='FORA DO ALCANCE'}else q=m.a.map((v,i)=>v+(m.b[i]-v)*e);if(q.some((v,i)=>v!==pq[i]))erro=K.check(q)||'';if(!erro&&s>=1){mov=null;m.ok&&m.ok()}}
   else if(jog&&en)passoJog(dt);
   if(en){const a=pc.att;K.gripStep(grip,dt,pc,q);if(!a&&pc.att)pegou=true}
-  K.pieceStep(pc,dt);const c=K.collide(q,grip.gw,pc);aviso=c.level===1?c.msg:'';
-  if(c.level===2&&!alarme&&!(pc.fall&&/PEÇA$/.test(c.msg))){q=pq;grip.gw=pg;mov=prog=jog=ct=null;en=false;alarme=c.msg;viuAl=true;bipe()}
+  K.pieceStep(pc,dt);const c=erro?{level:2,msg:erro}:K.collide(q,grip.gw,pc);aviso=c.level===1?c.msg:'';
+  if(c.level===2&&!alarme&&!(pc.fall&&/PEÇA$/.test(c.msg))){q=pq;grip.gw=pg;mov=prog=jog=ct=null;en=false;alarme=c.msg;viuAl=true;zAl=K.fk(q).tcp[2];bipe()}
   soltou=pegou&&!pc.att&&!pc.fall&&Math.hypot(pc.c[0]-K.PEC.dest[0],pc.c[1]-K.PEC.dest[1])<50;
   for(let i=0;i<6;i++)mx[i]=Math.max(mx[i],Math.abs(q[i]-q0[i]));
   RoboModelo.aplicar(M,q,grip.gw,pc);servo((jog&&en&&!lim)||(mov&&pq.some((v,i)=>Math.abs(v-q[i])>.02)));
@@ -86,9 +86,9 @@ const PASSOS=[
   arma:()=>zera({en:1,pts:PROG()}),botoes:()=>en?prog||fimProg?[]:[['Executar o programa',executa,{cl:'lar'}]]:[bHab()],pronto:()=>fimProg&&soltou,
   diz:()=>bateu()||(prog?['Ponto <b>'+prog.i+' de 6</b>: '+pts[prog.i-1].n+'.','normal']:null),
   ok:'<b>Isso é programar um robô:</b> gravar pontos e a garra em cada um. Depois ele repete sozinho.'},
- {fala:'E se alguém gravar um ponto errado? <b>Desça até a mesa</b> e veja a proteção.',dica:'Segure Descer. Quando o alarme tocar, toque em Rearmar.',
-  arma:()=>zera({en:1,q:em(640,300,400),v:40}),botoes:()=>en?[J('Z',-1,'Descer')]:[bHab()],pronto:()=>viuAl&&rearm,
-  diz:()=>alarme?['<b>Alarme de colisão!</b> Ele parou a poucos milímetros. Agora <b>rearme</b>.','alerta','ruim']:aviso?['Está <b>perto da mesa</b>...','surpreso']:null,
+ {fala:'E se alguém gravar um ponto errado? <b>Desça até a mesa</b> e veja a proteção.',dica:'Segure Descer. Quando o alarme tocar, toque em Rearmar e depois segure <b>Subir</b>.',
+  arma:()=>zera({en:1,q:em(640,300,400),v:40}),botoes:()=>en?[rearm?J('Z',1,'Subir'):J('Z',-1,'Descer')]:[bHab()],pronto:()=>viuAl&&rearm&&en&&!jog&&K.fk(q).tcp[2]>=zAl+60,
+  diz:()=>alarme?['<b>Alarme de colisão!</b> Ele parou a poucos milímetros. Agora <b>rearme</b>.','alerta','ruim']:rearm?['Rearmado, mas ainda está <b>encostado na mesa</b>. Segure <b>Subir</b> e afaste.','normal']:aviso?['Está <b>perto da mesa</b>...','surpreso']:null,
   ok:'Alarme se trata assim: <b>olhe a causa</b>, rearme e afaste devagar. Nunca rearme no susto.'}];
 const VEL=[30,60,100],VI=['pad','frente','lado','topo'];
 let tick='';
