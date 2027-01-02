@@ -3,14 +3,7 @@
    A pagina chama BC.olha(estado) sempre que a bancada muda. O simulador nao precisa saber nada da casca. */
 (function () {
   'use strict';
-  var RAIZ = new URL('../', document.currentScript.src).href, REDES = [['https://www.youtube.com/@mecatechexplora', 'YouTube', '<rect x="2" y="5" width="20" height="14" rx="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9v6l5-3z" fill="currentColor"/>'], ['https://www.instagram.com/mecatechexplora', 'Instagram', '<rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16.8" cy="7.2" r="1.3" fill="currentColor"/>'], ['https://www.tiktok.com/@mecatechexplora', 'TikTok', '<path d="M14 4v11a4 4 0 1 1-4-4M14 4c.4 3 2.5 4.700 5 4.800" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>']];
-  /* botoes do rodape: [endereco, nome, cor do icone, desenho] */
-  var MUNDOS = [['aulas.html', 'AULAS', '#FF7A70', 'aulas'], ['lab.html', 'LAB', '#0D3A82', 'lab'], ['kids.html', 'KIDS', '#fff', 'kids'], ['play.html', 'PLAY', '#8FD3FF', 'play'], ['plantao.html', 'PLANTÃO', '#121A2E', 'plantao'], ['praca/', 'MUNDO 3D', '#0E7F73', 'mundo3d']];
-  var ATALHOS = [
-    ['https://mecatechexploralab.github.io/loja/', 'Loja', '#FFD23F', '<path d="M5 8h14l-1 13H6zM9 8V6.5a3 3 0 0 1 6 0V8"/>'],
-    ['produtos/index.html', 'Projetos e TCC', '#8CF0B4', '<path d="M6 3h9l4 4v14H6zM14.5 3v5H19M9.5 13h6M9.5 17h6"/>'],
-    ['professores.html', 'Escolas e empresas', '#5DB4FF', '<path d="M2 9l10-5 10 5-10 5zM6 11.5V17q6 4 12 0v-5.5"/>'],
-    ['privacidade.html', 'Privacidade', '#C9D6E8', '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>']];
+  var RAIZ = new URL('../', document.currentScript.src).href;
   var o, at = -1, feito = false, livre = false, mudo = false, fEl, fImg, fP, act, dots, fimEl, chave = '', tDica = 0, kb = '', perg = false, preso = null;
   var SOM = '<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>';
   function $(s) { return document.querySelector(s); }
@@ -70,8 +63,11 @@ c.after(BC.rodape());
       vai(0);
     },
     rodape: function () {
-      var pe = document.createElement('footer'); pe.className = 'bc-pe';
-      pe.innerHTML = '<div class="ln"><b>MecaTechExplora</b><div class="rd">' + REDES.map(function (r) { return '<a class="' + r[1].toLowerCase() + '" href="' + r[0] + '" target="_blank" rel="noopener noreferrer" aria-label="' + r[1] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + r[2] + '</svg></a>'; }).join('') + '</div></div><nav class="mus" aria-label="Mundos do MecaTech">' + MUNDOS.map(function (m) { return '<a class="m-' + m[3] + '" href="' + RAIZ + m[0] + '" style="--b:' + m[2] + '"><img src="' + RAIZ + 'imagens/nome-' + m[3] + '.svg?v=1" alt="' + m[1] + '" loading="lazy"></a>'; }).join('') + '</nav><nav class="mai" aria-label="Mais">' + ATALHOS.map(function (l) { var f = /^https/.test(l[0]); return '<a href="' + (f ? l[0] : RAIZ + l[0]) + '"' + (f ? ' target="_blank" rel="noopener noreferrer"' : '') + ' style="--c:' + l[2] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + l[3] + '</svg>' + l[1] + '</a>'; }).join('') + '</nav><p>No ar desde 2025. © 2025-' + new Date().getFullYear() + ' MecaTechExplora. Todos os direitos reservados. <a href="' + RAIZ + 'termos.html" style="color:inherit;text-decoration:underline">Termos de uso</a></p>'; return pe; },
+      /* o rodape de todas as telas mora em rodape.js */
+      var pe = document.createElement('footer'); pe.className = 'mtr';
+      if (window.MTRodape) setTimeout(window.MTRodape, 0); else { var e = document.createElement('script'); e.src = RAIZ + 'js/rodape.js?v=1'; document.head.appendChild(e); }
+      return pe;
+    },
     /* aro e seta da dica */
     aro: function (g, x, y, r) { var e = document.createElementNS('http://www.w3.org/2000/svg', 'circle'), a = { cx: x, cy: y, r: r || 23, fill: 'none', stroke: '#FF8A1F', 'stroke-width': 5, 'class': 'aro' }; for (var k in a) e.setAttribute(k, a[k]); g.appendChild(e); },
     seta: function (g, a, b, r) { var e = document.createElementNS('http://www.w3.org/2000/svg', 'path'), q = { d: 'M' + a.x + ' ' + a.y + 'L' + b.x + ' ' + b.y, fill: 'none', stroke: '#FF8A1F', 'stroke-width': 5, 'stroke-dasharray': '3 11', 'stroke-linecap': 'round' }; for (var k in q) e.setAttribute(k, q[k]); g.appendChild(e); BC.aro(g, b.x, b.y, r); },
