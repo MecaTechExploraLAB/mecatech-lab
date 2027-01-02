@@ -7,8 +7,8 @@ var AZ=0x0068C9,CL=0x5CC3FF,LA=0xFF8A1F,NV=0x24406E,AM=0xFFC83D,BR=0xF9FBFE,CZ=0
 var X=24,ZE=-6,YE=1.08,ZB=-8.55,IN=X-3.2,SA=X+3.2;W.X2=X;
 var K=W.cel2={modo:'auto',chave:1,travaEl:0,pecas:[],feitas:0,ref:0,cav:0,cabo:0,bolo:0,puxa:0,chips:[],motivo:'',cor:2,giro:0,usina:0};
 /* robô de dois elos, igual ao da célula 1 */
-function robo(cena,x,z){var G=new T.Group();G.position.set(x,0,z);cena.add(G);G.add(M.novo().add('c',[.62,.72,.8,20],AZ,0,.9,0).add('r',[.9,.9,.8,.2],AZ,0,1.4,0).fim());var a=1.95,b=1.95,A=new T.Group(),B=new T.Group(),H=new T.Group();A.position.y=1.65;G.add(A);
- A.add(M.novo().add('r',[a+.5,.5,.46,.22],AZ,a/2,0,0).add('c',[.34,.34,.7,18],NV,0,0,0,{x:PI/2}).add('c',[.3,.3,.66,18],NV,a,0,0,{x:PI/2}).fim());B.position.x=a;A.add(B);B.add(M.novo().add('r',[b+.36,.38,.36,.17],AZ,b/2,0,0).add('c',[.24,.24,.54,18],NV,b,0,0,{x:PI/2}).fim());H.position.x=b;B.add(H);
+function robo(cena,x,z){var G=new T.Group();G.position.set(x,0,z);cena.add(G);var a=1.95,b=1.95,A=new T.Group(),B=new T.Group(),H=new T.Group();A.position.y=1.65;G.add(A);
+ B.position.x=a;A.add(B);H.position.x=b;B.add(H);W.robo(G,A,B,H,a,b);
  H.add(M.novo().add('c',[.13,.13,.3],CZ,0,-.24,0).add('b',[1.2,.16,.34],NV,0,-.46,0).fim());var d=[-1,1].map(function(s){var g=M.novo().add('b',[.12,.44,.26],CZ,0,-.2,0).add('b',[.06,.12,.28],PR,-s*.06,-.36,0,{e:.01}).fim();g.position.set(s*.52,-.54,0);H.add(g);return g});
  var R={f:PI/2,r:1.4,h:2.5,g:0};R.pose=function(){G.rotation.y=R.f;var h=R.h+.94-1.65,q=Math.min(a+b-.02,Math.hypot(R.r,h)),t1=Math.atan2(h,R.r)+Math.acos((a*a+q*q-b*b)/(2*a*q)),t2=Math.atan2(h-a*Math.sin(t1),R.r-a*Math.cos(t1));A.rotation.z=t1;B.rotation.z=t2-t1;H.rotation.z=-t2;var o=R.g?.455:.62;d[0].position.x=-o;d[1].position.x=o};return R}
 W.monta2=function(k){var c=k.c,cx=k.cx,poe=k.poe,cena=k.cena,placa=k.placa,i;
@@ -45,7 +45,7 @@ W.monta2=function(k){var c=k.c,cx=k.cx,poe=k.poe,cena=k.cena,placa=k.placa,i;
  /* cerca e portão */
  [[-5.4,-2.7,-1,-2.7],[1,-2.7,5.4,-2.7],[-5.4,-5.1,-5.4,-2.7],[5.4,-5.1,5.4,-2.7],[-5.4,-9,-5.4,-6.9],[5.4,-9,5.4,-6.9],[-5.4,-9,-2.8,-9],[2.8,-9,5.4,-9]].forEach(function(q){k.cerca(X+q[0],q[1],X+q[2],q[3])});
  var gp=W.portao();gp=gp.fim();poe(gp,X-.95,0,-2.7);var cg={a:X-1,b:X+1,c:0,d:9,e:-2.78,f:-2.62,v:false};W.cols.push(cg);
- c.add('c',[.85,1,.5,20],CE,X,.25,ZE).add('b',[1.9,.12,1.9],NV,X,.08,ZE);k.col(X,4.5,ZE,1.5,9,1.5,false);var R=robo(cena,X,ZE);
+ c.add('c',[.85,1,.5,30],0xDCE2EA,X,.25,ZE).add('r',[2.3,2.3,.12,.16],NV,X,.08,ZE,{x:PI/2});k.col(X,4.5,ZE,1.5,9,1.5,false);var R=robo(cena,X,ZE);
  /* sensor da entrada (este não dá defeito) */
  c.add('b',[.1,.9,.1],CE,IN+.15,.75,ZE+.86).add('b',[.24,.3,.22],AZ,IN+.15,YE+.26,ZE+.86);
  /* ---- painel ---- */

@@ -35,4 +35,11 @@ W.pessoa=gente;function gente(cor,cap,cabelo,solto){var g=new T.Group(),m=M.novo
  .add('s',[.23],PE,0,1.6,0).add('s',[.035,1],0x0B1F45,-.085,1.62,.215,{e:0}).add('s',[.035,1],0x0B1F45,.085,1.62,.215,{e:0}).add('t',[.07,.014,10,2.6],0x8a3b2a,0,1.555,.2,{e:0,z:Math.PI+.27});
  if(cap)m.add('c',[.2,.27,.2],cap,0,1.77,0).add('c',[.3,.3,.03],cap,0,1.68,.04);else m.add('s',[.245],cabelo,0,1.67,-.05).add('s',[.12],cabelo,0,1.75,-.25);
  g.add(m.fim());if(solto)g.userData.b=[-1,1].map(function(s){var p=M.novo().add('c',[.075,.08,.52],cor,0,-.26,0).add('s',[.1],PE,0,-.56,0).fim();p.position.set(s*.32,1.3,0);g.add(p);return p});return g}
+/* robô com as cores do robô do LAB: branco, azul-escuro, disco com o logo e anel azul-claro */
+W.robo=function(G,A,B,H,a,b){var RB=0xDCE2EA,RN=0x0E2450,RD=0x0A6AD0,PI=Math.PI,Z={x:PI/2},an=new T.MeshBasicMaterial({color:0x7FD6FF});
+ function anel(g,f){var m=M.novo();f(m);var o=m.fim(false);o.traverse(function(q){if(q.isMesh){q.material=an;q.castShadow=q.receiveShadow=false}});g.add(o)}
+ function junta(g,m,x,r,l,lg){m.add('c',[r,r,l,26],RN,x,0,0,Z);[-1,1].forEach(function(s){m.add('c',[r*.66,r*.66,.03,26],RD,x,0,s*(l/2+.012),{x:PI/2,e:0});if(lg){var q=W.logo(r*.86);q.position.set(x,0,s*(l/2+.034));if(s<0)q.rotation.y=PI;g.add(q)}});anel(g,function(n){[-1,1].forEach(function(s){n.add('t',[r*.8,r*.055+.006,30],0x7FD6FF,x,0,s*(l/2+.006),{e:0})})})}
+ var m=M.novo();m.add('c',[.6,.74,.5,30],RB,0,.74,0).add('c',[.64,.64,.1,30],RN,0,1.04,0).add('c',[.62,.62,.16,30],RB,0,1.17,0);[-1,1].forEach(function(s){m.add('r',[.7,.86,.11,.24],RB,0,1.55,s*.27)});G.add(m.fim());anel(G,function(n){n.add('t',[.7,.024,40],0x7FD6FF,0,.99,0,{e:0,x:PI/2})});
+ m=M.novo();m.add('r',[a+.34,.44,.36,.2],RB,a/2,0,0).add('r',[a*.42,.15,.02,.04],RN,a*.5,0,.185,{e:0}).add('r',[a*.42,.15,.02,.04],RN,a*.5,0,-.185,{e:0});junta(A,m,0,.31,.68,1);junta(A,m,a,.31,.62,1);A.add(m.fim());[-1,1].forEach(function(s){var q=W.marca(.62,1);q.position.set(a*.5,0,s*.199);if(s<0)q.rotation.y=PI;A.add(q)});
+ m=M.novo();m.add('r',[.78,.5,.42,.16],RB,.2,.02,0).add('c',[.24,.24,.12,26],RN,.62,0,0,{z:PI/2}).add('c',[.16,.21,b-.95,26],RB,.62+(b-.95)/2,0,0,{z:-PI/2});junta(B,m,b,.23,.52,0);B.add(m.fim());anel(B,function(n){n.add('t',[.235,.02,30],0x7FD6FF,.7,0,0,{e:0,y:PI/2})})};
 })();

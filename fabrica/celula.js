@@ -67,8 +67,8 @@ W.monta=function(cena){
  var gp=W.portao();gp=gp.fim();poe(gp,-.95,0,-2.7);var cg={a:-1,b:1,c:0,d:9,e:-2.78,f:-2.62,v:false};W.cols.push(cg);
  piso(10.6,6.2,0xFFF0B8,0,-5.8,.046);
  /* ---- robô ---- */
- c.add('c',[.85,1,.5,20],CE,0,.25,ZE).add('b',[1.9,.12,1.9],NV,0,.08,ZE);col(0,4.5,ZE,1.5,9,1.5,false);
- var RB=new T.Group();poe(RB,0,0,ZE);RB.add(M.novo().add('c',[.62,.72,.8,20],LA,0,.9,0).add('r',[.9,.9,.8,.2],LA,0,1.4,0).fim());var a1=1.95,b1=1.95,A=new T.Group(),B=new T.Group(),H=new T.Group();A.position.y=1.65;RB.add(A);A.add(M.novo().add('r',[a1+.5,.5,.46,.22],LA,a1/2,0,0).add('c',[.34,.34,.7,18],NV,0,0,0,{x:PI/2}).add('c',[.3,.3,.66,18],NV,a1,0,0,{x:PI/2}).fim());B.position.x=a1;A.add(B);B.add(M.novo().add('r',[b1+.36,.38,.36,.17],LA,b1/2,0,0).add('c',[.24,.24,.54,18],NV,b1,0,0,{x:PI/2}).fim());H.position.x=b1;B.add(H);
+ c.add('c',[.85,1,.5,30],0xDCE2EA,0,.25,ZE).add('r',[2.3,2.3,.12,.16],NV,0,.08,ZE,{x:PI/2});col(0,4.5,ZE,1.5,9,1.5,false);
+ var RB=new T.Group();poe(RB,0,0,ZE);var a1=1.95,b1=1.95,A=new T.Group(),B=new T.Group(),H=new T.Group();A.position.y=1.65;RB.add(A);B.position.x=a1;A.add(B);H.position.x=b1;B.add(H);W.robo(RB,A,B,H,a1,b1);
  H.add(M.novo().add('c',[.13,.13,.3],CZ,0,-.24,0).add('b',[1.2,.16,.34],NV,0,-.46,0).fim());var dd=[-1,1].map(function(s){var g=M.novo().add('b',[.12,.44,.26],CZ,0,-.2,0).add('b',[.06,.12,.28],PR,-s*.06,-.36,0,{e:.01}).fim();g.position.set(s*.52,-.54,0);H.add(g);return g});
  var pf=M.novo().add('c',[.075,.075,.08,6],AM,0,0,0,{x:PI/2,e:.016}).add('b',[.1,.026,.02],PR,0,0,.05,S0).fim();pf.position.set(.52,-.6,.16);H.add(pf);
  /* sensor da garra: amplificador com barrinha e parafuso pequeno (chave de borne) */
