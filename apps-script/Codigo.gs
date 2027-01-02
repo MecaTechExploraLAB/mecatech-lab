@@ -21,6 +21,7 @@ function doPost(e) {
     lock.waitLock(10000);
     var d = JSON.parse(e.postData.contents);
     if (d.tipo === 'placar') return resp(placar(d));     /* ranking do MECATECH PLAY */
+    if (d.tipo === 'certificado') return resp(certificar(d));   /* prova do MecaTech Treinamentos */
     if (d.tipo === 'ping') return resp({ ok: atualizar(planilha().getSheets()[0], d) });
     var nome = limpa(d.nome);
     if (!nome) return resp({ ok: false });               /* só o nome é obrigatório */
@@ -85,6 +86,7 @@ function codigo(v) { var s = String(v || '').toLowerCase(); return /^[a-z0-9]{6,
 
 /* doGet: sem parâmetros só confirma que está no ar; ?acao=contagem devolve o total de entradas (guardado 5 min em cache) */
 function doGet(e) {
+  if (e && e.parameter && e.parameter.acao === 'certificado') return resp(conferir(e.parameter.c));
   if (e && e.parameter && e.parameter.acao === 'ranking') return resp({ ok: true, lista: ranking() });
   if (e && e.parameter && e.parameter.acao === 'contagem') {
     var cache = CacheService.getScriptCache(), t = cache.get('total');
@@ -144,4 +146,53 @@ function ranking() {
   var l = n > 0 ? sh.getRange(2, 2, n, 3).getValues().filter(function (r) { return r[0] && Number(r[1]) > 0; }).map(function (r) { return { nome: String(r[0]), xp: Number(r[1]), tempo: Number(r[2]) }; }) : [];
   l.sort(function (a, b) { return b.xp - a.xp || a.tempo - b.tempo; }); l = l.slice(0, 50);
   cache.put('rkplay', JSON.stringify(l), 60); return l;
+}
+
+
+/* ---------- MECATECH TREINAMENTOS: certificados com código e QR Code ----------
+   Aba "Certificados" (criada sozinha, no fim): A Código | B Nome | C Curso | D Carga horária | E Acertos | F Concluído em | G Pedido
+   A prova é corrigida aqui: só ganha código quem acertou o mínimo. Para cancelar um certificado, apague a linha dele. */
+var CERT_ABA = 'Certificados', CERT_LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+var CURSOS = { pneu: { nome: 'Pneumática e Hidráulica Industrial', horas: '5 horas', minimo: 14, gabarito: [0,2,1,0,3,1,3,1,0,1,2,3,0,0,2,2,2,3,1,2] } };
+function abaCert() {
+  var ss = planilha(), sh = ss.getSheetByName(CERT_ABA);
+  if (!sh) { sh = ss.insertSheet(CERT_ABA, ss.getSheets().length); sh.getRange(1, 1, 1, 7).setValues([['Código', 'Nome', 'Curso', 'Carga horária', 'Acertos', 'Concluído em', 'Pedido']]); }
+  return sh;
+}
+function nomeCert(v) {
+  var s = limpa(v);
+  return s.length >= 5 && /^[A-Za-zÀ-ÖØ-öø-ÿ.'’ -]+$/.test(s) && /[A-Za-zÀ-ÖØ-öø-ÿ]{2}.* .*[A-Za-zÀ-ÖØ-öø-ÿ]{2}/.test(s) ? s : '';
+}
+function certificar(d) {
+  var c = Object.prototype.hasOwnProperty.call(CURSOS, d.curso) ? CURSOS[d.curso] : null, nome = nomeCert(d.nome), ped = codigo(d.pedido), r = d.respostas;
+  if (!c || ped.length < 12 || !Array.isArray(r) || r.length !== c.gabarito.length) return { ok: false };
+  if (!nome) return { ok: false, motivo: 'nome' };
+  var ac = c.gabarito.filter(function (g, i) { return r[i] === g; }).length;
+  if (ac < c.minimo) return { ok: false, motivo: 'nota' };
+  var sh = abaCert(), n = sh.getLastRow() - 1;
+  if (n > 0) {   /* mesmo pedido enviado de novo: devolve o mesmo certificado */
+    var f = sh.getRange(2, 7, n, 1).createTextFinder(ped).matchEntireCell(true).findNext();
+    if (f) { var v = sh.getRange(f.getRow(), 1, 1, 6).getDisplayValues()[0]; return { ok: true, codigo: v[0], nome: v[1], data: v[5] }; }
+  }
+  if (n >= 20000) return { ok: false };
+  var cod = novoCodigo(sh, n), data = Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'dd/MM/yyyy'), l = sh.getLastRow() + 1;
+  sh.getRange(l, 1, 1, 7).setNumberFormat('@').setValues([[cod, nome, c.nome, c.horas, ac + '/' + c.gabarito.length, data, ped]]);
+  return { ok: true, codigo: cod, nome: nome, data: data };
+}
+function novoCodigo(sh, n) {
+  for (var t = 0; t < 5; t++) {
+    var b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Math.random()), s = 'MT';
+    for (var i = 0; i < 8; i++) s += CERT_LETRAS.charAt((b[i] + 256) % 32);
+    if (n < 1 || !sh.getRange(2, 1, n, 1).createTextFinder(s).matchEntireCell(true).findNext()) return s;
+  }
+  throw new Error('codigo');
+}
+function conferir(v) {
+  var c = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!/^MT[A-Z2-9]{8}$/.test(c)) return { ok: true, achou: false };
+  var sh = planilha().getSheetByName(CERT_ABA), n = sh ? sh.getLastRow() - 1 : 0;
+  var f = n > 0 ? sh.getRange(2, 1, n, 1).createTextFinder(c).matchEntireCell(true).findNext() : null;
+  if (!f) return { ok: true, achou: false };
+  var l = sh.getRange(f.getRow(), 1, 1, 6).getDisplayValues()[0];
+  return { ok: true, achou: true, codigo: l[0], nome: l[1], curso: l[2], horas: l[3], data: l[5] };
 }
