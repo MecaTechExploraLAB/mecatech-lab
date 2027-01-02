@@ -242,8 +242,8 @@
   /* ================= 8. MICRO FIM DE CURSO ================= */
   CMD.reg({
     id: 'fimdecurso', nome: 'Micro fim de curso', ds: 'Para a máquina antes de bater', ic: '<rect x="8" y="6" width="22" height="26" rx="3"/><path d="M19 32l11 7"/><circle cx="33" cy="40" r="4"/><path d="M15 14h8M15 21h8"/>',
-    novo: function () { return { c: 2, x: 40, dir: 0, fc: true, bateu: false, parou: 0 }; },
-    act: { vai: function (s) { if (!(s.fc && s.x >= 286)) { s.dir = 1; s.bateu = false; } }, volta: function (s) { s.dir = -1; s.bateu = false; }, fc: function (s) { s.fc = !s.fc; } },
+    novo: function () { return { c: 2, x: 40, dir: 0, fc: true, bateu: false, parou: 0, dentro: false }; },
+    act: { vai: function (s) { if (!(s.fc && s.x >= 286)) { s.dir = 1; s.bateu = false; } }, volta: function (s) { s.dir = -1; s.bateu = false; }, fc: function (s) { s.fc = !s.fc; }, dentro: function (s) { s.dentro = !s.dentro; } },
     tick: function (s, dt) { if (s.c !== 2 || !s.dir) return false; s.x += s.dir * 85 * dt; if (s.dir < 0 && s.x <= 40) { s.x = 40; s.dir = 0; return true; } if (s.dir > 0) { if (s.fc && s.x >= 288) { s.x = 288; s.dir = 0; s.parou = 1; return true; } if (s.x >= 336) { s.x = 336; s.dir = 0; s.bateu = true; return true; } } return false; },
     vivo: function (s) { var e = $('carro'); if (e) e.setAttribute('transform', 'translate(' + s.x.toFixed(1) + ' 0)'); }, gira: function (s) { return s.dir; },
     des: function (s, D) {
@@ -260,10 +260,12 @@
       return h;
     },
     passos: [
-      { fala: 'O carro anda no trilho. Mande <b>avançar</b> e olhe a ponta.', dica: 'A peça amarela é o fim de curso. O carro vai empurrar a haste dela.', b: function (s) { return s.dir ? [] : [['Avançar', 'vai', { cl: 'lar' }]]; }, pronto: function (s) { return s.parou; }, diz: function (s) { return s.dir ? ['Lá vai ele...', 'normal'] : null; }, ok: 'O carro empurrou a haste, o contato <b>NF abriu</b> e o motor parou antes de bater.' },
-      { fala: 'Tem quem retire o fim de curso “para agilizar”. Faça isso e <b>avance</b>.', dica: 'Primeiro retire o fim de curso. Depois avance.', b: function (s) { return s.dir ? [] : [s.fc ? ['Retirar o FC', 'fc', { cl: 'lar' }] : null, s.x > 200 ? ['Voltar', 'volta', { cl: 'lar' }] : ['Avançar', 'vai', { cl: 'lar' }]]; }, pronto: function (s) { return s.bateu; }, diz: function (s) { return s.dir ? null : s.parou && s.fc ? ['O fim de curso salvou de novo. <b>Retire</b> e volte o carro.', 'feliz'] : !s.fc ? ['Sem proteção. Agora <b>avance</b>.', 'alerta'] : null; }, ok: '<b>Bateu.</b> Peça quebrada e máquina parada. Nunca pule um fim de curso.', humor: 'alerta' }
+      { fala: 'O carro anda no trilho. Mande <b>avançar</b> e olhe a ponta.', dica: 'A peça amarela é o fim de curso. O carro vai empurrar a haste dela.', b: function (s) { return [s.dir ? null : ['Avançar', 'vai', { cl: 'lar' }], dentro_(s)]; }, pronto: function (s) { return s.parou; }, diz: function (s) { return s.dir ? ['Lá vai ele...', 'normal'] : null; }, ok: 'O carro empurrou a haste, o contato <b>NF abriu</b> e o motor parou antes de bater.' },
+      { fala: 'Tem quem retire o fim de curso “para agilizar”. Faça isso e <b>avance</b>.', dica: 'Primeiro retire o fim de curso. Depois avance.', b: function (s) { return s.dir ? [] : [s.fc ? ['Retirar o FC', 'fc', { cl: 'lar' }] : null, s.x > 200 ? ['Voltar', 'volta', { cl: 'lar' }] : ['Avançar', 'vai', { cl: 'lar' }], dentro_(s)]; }, pronto: function (s) { return s.bateu; }, diz: function (s) { return s.dir ? null : s.parou && s.fc ? ['O fim de curso salvou de novo. <b>Retire</b> e volte o carro.', 'feliz'] : !s.fc ? ['Sem proteção. Agora <b>avance</b>.', 'alerta'] : null; }, ok: '<b>Bateu.</b> Peça quebrada e máquina parada. Nunca pule um fim de curso.', humor: 'alerta' }
     ],
-    livre: { fala: 'Brinque com o carro: com o fim de curso e sem ele.', b: function (s) { return [['Voltar', 'volta', { cl: 'lar' }], ['Avançar', 'vai', { cl: 'lar' }], [s.fc ? 'Retirar o FC' : 'Recolocar o FC', 'fc', { p: 1 }]]; }, diz: function (s) { return s.bateu ? ['<b>Bateu!</b> Sem fim de curso, nada corta o motor.', 'alerta', 'ruim'] : null; } },
+    livre: { fala: 'Brinque com o carro: com o fim de curso e sem ele.', b: function (s) { return [['Voltar', 'volta', { cl: 'lar' }], ['Avançar', 'vai', { cl: 'lar' }], [s.fc ? 'Retirar o FC' : 'Recolocar o FC', 'fc', { p: 1 }], dentro_(s)]; }, diz: function (s) { return s.bateu ? ['<b>Bateu!</b> Sem fim de curso, nada corta o motor.', 'alerta', 'ruim'] : null; } },
     fim: { fala: 'Fechou, {n}! Você passou por todas as peças de um painel.', itens: ['<b>Fim de curso</b> de segurança usa NF: abriu, parou.', '<b>Máquina parada no fim do trilho?</b> Veja se a haste está presa ou torta.', '<b>Fim de curso pulado</b> é acidente marcado.'], cert: 'parou um carro pelo micro fim de curso e viu o que acontece sem essa proteção.' }
   });
+  /* mostra o contato do micro por dentro (so no desenho 3D e com o fim de curso no lugar) */
+  function dentro_(s) { return s.fc && !CMD.sem3d ? [s.dentro ? 'Fechar o micro' : 'Ver por dentro', 'dentro', { p: 1, on: s.dentro }] : null; }
 })();
