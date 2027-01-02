@@ -3,53 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Circuito elétrico: monte pilha, resistor e LED grátis | MecaTech LAB</title>
-<meta name="description" content="Monte seu primeiro circuito elétrico no simulador: pilha, chave, resistor e LED. Queime o LED sem gastar nada e aprenda. Grátis, no celular.">
+<title>Circuito elétrico 3D: monte pilha, resistor e LED grátis | MecaTech LAB</title>
+<meta name="description" content="Monte seu primeiro circuito elétrico no simulador 3D: pilha, chave, resistor e LED. Queime o LED sem gastar nada e aprenda. Grátis, no celular.">
 <link rel="icon" href="../imagens/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/identidade.css?v=15">
 <link rel="stylesheet" href="../css/bancada.css?v=5">
+<style>
+.mm{position:relative;height:calc(100svh - 262px);min-height:330px;max-height:640px;background:#93a7bd;overflow:hidden}
+.mm canvas{position:absolute;inset:0;display:block;touch-action:pan-y;outline-offset:-4px}
+.bc-palco .mm svg{position:absolute;inset:0;width:100%;height:100%;max-height:none;pointer-events:none}
+.mm .car{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font-weight:700;color:#0B1F45}
+@media(max-width:699px){.mm{height:min(calc(100svh - 262px),110vw)}}
+@media(min-width:900px){.bc-corpo{max-width:980px}.mm{height:calc(100svh - 290px);max-height:760px}}
+</style>
 </head>
 <body class="bc" data-page="circuitos">
 <main class="bc-corpo"><div class="bc-palco">
-<svg id="stage" viewBox="0 0 456 410" role="application" aria-label="Bancada com pilha de 9 volts, chave, resistor e LED. Arraste de um terminal a outro para ligar um fio.">
-<defs>
-<linearGradient id="gBench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7FBFF"/><stop offset="1" stop-color="#D3E6F7"/></linearGradient>
-<pattern id="gGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#0B1F4514"/></pattern>
-<linearGradient id="gBl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6F8FA"/><stop offset="1" stop-color="#CBD5DF"/></linearGradient>
-<radialGradient id="gMetal" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#8b939b"/></radialGradient>
-<linearGradient id="gBat" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2d3b47"/><stop offset="1" stop-color="#151c23"/></linearGradient>
-<radialGradient id="gGlow"><stop offset="0" stop-color="#ff5a4d" stop-opacity=".95"/><stop offset="1" stop-color="#ff5a4d" stop-opacity="0"/></radialGradient>
-</defs>
-<g id="gS"></g><g id="gF"></g><g id="gL" pointer-events="none"></g><g id="gA" pointer-events="none"></g>
-</svg>
+<div class="mm" id="mm"><div class="car" id="car">Montando a bancada…</div></div>
 </div></main>
 <script src="../js/config.js"></script>
 <script src="../js/sessao.js?v=6" defer></script>
-<script src="../js/aprendizado.js?v=16"></script>
+<script src="../js/aprendizado.js?v=17"></script>
 <script src="../js/pino.js?v=1"></script>
 <script src="../js/bancada.js?v=4"></script>
-<script src="../js/fiacao.js?v=13"></script>
+<script src="../js/vendor/three.min.js"></script>
+<script src="../js/bancada3d.js?v=1"></script>
+<script src="../js/circuitos-cena.js?v=1"></script>
 <script>
-const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',svg=$('stage'),gS=$('gS'),gL=$('gL'),gA=$('gA'),FONT='Chakra,Arial,sans-serif',INK='#0B1F45';
-const E=(t,a,p,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;(p||gS).appendChild(e);return e};
-const tx=(x,y,s,sz,f,p)=>E('text',{x,y,'text-anchor':'middle','font-size':sz,'font-weight':700,fill:f||INK,'font-family':FONT},p,s);
-const OPT=[100,330,1000,10000],FM={100:'100 Ω',330:'330 Ω',1000:'1 kΩ',10000:'10 kΩ'},BD={100:[1,0,1],330:[3,3,1],1000:[1,0,2],10000:[1,0,3]},COR=['#111','#7a3b12','#d33','#f08a24'];
+const OPT=[100,330,1000,10000],FM={100:'100 Ω',330:'330 Ω',1000:'1 kΩ',10000:'10 kΩ'};
 /* T = todos os terminais (a conta usa todos); comCh = a chave esta na bancada */
-const T=[['bp',48,56,'+'],['bm',96,56,'−'],['s1',288,156,''],['s2',412,156,''],['r1',50,344,''],['r2',194,344,''],['la',288,354,'+'],['lk',412,354,'−']].map(([id,x,y,s])=>({id,x,y,s}));
-let G={},fio,R=330,sw=true,comCh=false,burned=false,burnI=0,wires=[],cur={r:{iL:0}},mudo=false,pronto=false,off=0,perg=0,erro=0;const showSw=()=>comCh;
-function term(t){const {x,y}=t;E('rect',{x:x-19,y:y-19,width:38,height:38,rx:7,fill:'#5B6878',stroke:INK,'stroke-width':1.5});E('circle',{cx:x,cy:y,r:14,fill:'url(#gMetal)',stroke:'#20262b','stroke-width':2});E('path',{d:'M'+(x-8)+' '+(y+4)+'l16 -8',stroke:'#39424C','stroke-width':3.5,'stroke-linecap':'round'});if(t.s)tx(x,y-25,t.s,24,INK,gL).setAttribute('style','paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round')}
-function cena(){
-  gS.textContent='';gL.textContent='';G={};
-  E('rect',{x:-600,width:1656,height:410,fill:'url(#gBench)'});E('rect',{x:-600,width:1656,height:410,fill:'url(#gGrid)'});
-  E('rect',{x:18,y:32,width:108,height:178,rx:10,fill:'url(#gBat)'});E('rect',{x:18,y:32,width:108,height:50,rx:10,fill:'#3a4753'});tx(72,150,'9V',38,'#f9c823');tx(72,182,'Alcalina',12,'#9fb0bd');
-  E('rect',{x:262,y:14,width:178,height:66,rx:10,fill:'#10231A',stroke:INK,'stroke-width':2.5});tx(351,33,'CORRENTE NO LED',13,'#8CF0B4');G.i=tx(351,66,'0 mA',27,'#8CF0B4');
-  if(comCh){const g=E('g',{role:'button',tabindex:0,'aria-label':'Chave liga e desliga',style:'cursor:pointer'});E('rect',{x:262,y:96,width:178,height:92,rx:12,fill:'url(#gBl)',stroke:INK,'stroke-width':2.5},g);tx(351,118,'CHAVE',13,'#3A4B66',g);G.lvb=E('path',{stroke:INK,'stroke-width':15,'stroke-linecap':'round',fill:'none'},g);G.lv=E('path',{stroke:'#FF9B40','stroke-width':9,'stroke-linecap':'round',fill:'none'},g);
-    E('rect',{x:308,y:100,width:86,height:84,fill:'transparent'},g);g.onclick=()=>chave();g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chave()}}}
-  E('rect',{x:22,y:298,width:200,height:92,rx:12,fill:'url(#gBl)',stroke:INK,'stroke-width':2.5});G.rt=tx(122,384,'',18);E('path',{d:'M50 344H194',stroke:'#8b939b','stroke-width':6});E('rect',{x:80,y:326,width:84,height:36,rx:12,fill:'#d9c7a0',stroke:INK,'stroke-width':2.5});G.bd=[0,1,2].map(i=>E('rect',{x:94+i*18,y:327,width:9,height:34}));E('rect',{x:148,y:327,width:7,height:34,fill:'#C9A13B'});
-  E('rect',{x:262,y:300,width:178,height:92,rx:12,fill:'url(#gBl)',stroke:INK,'stroke-width':2.5});tx(350,382,'LED',18);E('path',{d:'M335 292V330Q335 354 316 354H288M365 292V330Q365 354 384 354H412',stroke:'#8b939b','stroke-width':6,fill:'none'});
-  G.hal=E('circle',{cx:350,cy:252,r:84,fill:'url(#gGlow)',opacity:0});E('path',{d:'M318 290V250a32 32 0 0 1 64 0V290Z',fill:'#8c1c28',stroke:INK,'stroke-width':3});G.led=E('path',{d:'M318 290V250a32 32 0 0 1 64 0V290Z',fill:'#ff6a5c',opacity:0});E('rect',{x:311,y:286,width:78,height:13,rx:5,fill:'#8c1c28',stroke:INK,'stroke-width':3});E('ellipse',{cx:338,cy:242,rx:7,ry:12,fill:'#ffffff66'});G.x=E('path',{d:'M334 240l32 34m0 -34l-32 34',stroke:'#111','stroke-width':7,'stroke-linecap':'round',opacity:0});
-  const vis=T.filter(t=>comCh||t.id[0]!=='s');vis.forEach(term);fio.setTerminals(vis);
-}
+const T=['bp','bm','s1','s2','r1','r2','la','lk'].map(id=>({id}));
+let C3=null,al=null,fio,R=330,sw=true,comCh=false,burned=false,burnI=0,wires=[],cur={r:{iL:0}},mudo=false,pronto=false,off=0,perg=0,erro=0;const showSw=()=>comCh;
+function cena(){C3.arma(comCh)}
 function solve(swap){
   const par={},f=x=>{if(par[x]===undefined)par[x]=x;return par[x]===x?x:(par[x]=f(par[x]))},u=(a,b)=>{par[f(a)]=f(b)};
   const ids=T.map(t=>t.id);ids.forEach(f);
@@ -77,24 +62,24 @@ function solve(swap){
 }
 
 const mA=a=>a<.0095?(a*1000).toFixed(1).replace('.',',')+' mA':Math.round(a*1000)+' mA';
-function clique(){if(mudo)return;try{const c=clique.c||(clique.c=new (window.AudioContext||window.webkitAudioContext)()),o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=180;g.gain.setValueAtTime(.05,c.currentTime);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.05);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.06)}catch(e){}}
+let ac=null;function audio(){if(mudo)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function tique(f,v){if(mudo||!ac||ac.state!=='running')return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.4,t+.03);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+.05);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.06)}
+const clique=()=>{audio();tique(900,.2)};
 function chave(){sw=!sw;clique();calc()}
 function calc(){
-  if(!pronto)return;wires=fio.wires;let r=solve(false);if(!burned&&r.iL>.03){burned=true;burnI=r.iL;r=solve(false)}
+  if(!pronto)return;wires=fio.wires;let r=solve(false);if(!burned&&r.iL>.03){burned=true;burnI=r.iL;r=solve(false);tique(120,.35)}
   const lit=!burned&&r.iL>.0005,short=r.iB>1;cur={r,lit,short,rev:!lit&&!burned&&!short&&solve(true).iL>.0005};
-  if(G.lv){const d='M296 156L'+(sw?'404 156':'388 116');G.lv.setAttribute('d',d);G.lvb.setAttribute('d',d)}
-  G.bd.forEach((e,i)=>e.setAttribute('fill',COR[BD[R][i]]));G.rt.textContent=FM[R];G.i.textContent=burned?'queimou':mA(r.iL);const b=lit?Math.min(1,Math.sqrt(r.iL/.02)):0;G.led.setAttribute('opacity',b);G.hal.setAttribute('opacity',b);G.x.setAttribute('opacity',burned?1:0);
-  if(comCh&&!sw&&!lit)off=1;dica();BC.olha(cur,!fio.drag);
+  const b=lit?Math.max(.16,Math.min(1,Math.sqrt(r.iL/.02))):0;C3.estado({mA:burned?'0':r.iL<.0095?(r.iL*1000).toFixed(1).replace('.',','):''+Math.round(r.iL*1000),R,b,queimou:burned,sw});fio.cores();
+  if(comCh&&!sw&&!lit)off=1;BC.olha(cur,!fio.drag);dica();
 }
-function cor(w){const p={},f=x=>{while(p[x]!==undefined&&p[x]!==x)x=p[x];return x};fio.wires.forEach(q=>{const a=f(q[0]),b=f(q[1]);if(a!==b)p[a]=b});const r=f(w[0]);return f('bp')===r?'#E5342B':f('bm')===r?'#5B6878':'#FF9B40'}
-const caminho=(a,b,i)=>{const k=26+.2*Math.hypot(a.x-b.x,a.y-b.y)+(i%3)*6;return 'M'+a.x+' '+a.y+'C'+a.x+' '+(a.y+k)+' '+b.x+' '+(b.y+k)+' '+b.x+' '+b.y};
+function cor(w){const p={},f=x=>{while(p[x]!==undefined&&p[x]!==x)x=p[x];return x};fio.wires.forEach(q=>{const a=f(q[0]),b=f(q[1]);if(a!==b)p[a]=b});const r=f(w[0]);return f('bp')===r?0xB3151A:f('bm')===r?0x1f2226:0xE8750C}
 const tem=(a,b)=>fio.wires.some(w=>(w[0]===a&&w[1]===b)||(w[0]===b&&w[1]===a));
 function carrega(o){comCh=!!o.ch;R=o.r||330;sw=o.sw!==false;burned=false;off=0;perg=0;erro=0;fio.wires=(o.w||[]).map(w=>w.slice());fio.sel=null;fio.bloqueado=!!o.preso;cena();calc()}
 const LOOP=[['bp','r1'],['r2','la'],['lk','bm']],LCH=[['bp','s1'],['s2','r1'],['r2','la'],['lk','bm']];
 const mal=()=>burned?['<b>Queimou!</b> Passaram '+mA(burnI)+' e esse LED aguenta uns 30 mA.'+(R===330?' Faltou o resistor no caminho.':''),'alerta','ruim']:cur.short?['<b>Curto!</b> O + foi direto no −, sem nada no caminho. Toque nesse fio para tirar.','alerta','ruim']:null;
 const bTroca=()=>burned?['Trocar o LED',()=>{burned=false;if(BC.passo===3)R=10000;else fio.wires=BC.passo===0?LOOP.slice(0,2).map(w=>w.slice()):[];fio.render();calc()},{cl:'lar'}]:null;
 const PASSOS=[
- {fala:'Pilha boa, LED bom, e nada acende. <b>Falta um fio</b>: do <b>− do LED</b> até o <b>− da pilha</b>.',dica:'Arraste de um parafuso até o outro. Também vale tocar em um e depois no outro.',mostra:1,
+ {fala:'Pilha boa, LED bom, e nada acende. <b>Falta um fio</b>: do <b>− do LED</b> até o <b>− da pilha</b>.',dica:'Arraste de um parafuso até o outro. O fio se arruma sozinho.',mostra:1,
   arma:()=>carrega({w:LOOP.slice(0,2)}),botoes:()=>[bTroca()],pronto:r=>r.lit,diz:()=>mal()||(fio.wires.length>2?['Esse fio não fechou o caminho. <b>Toque nele</b> para tirar e tente de novo.','surpreso']:fio.wires.length<2?['Ops, tirou um fio que estava certo. Toque em <b>Dica</b> para ver onde ele vai.','surpreso']:null),ok:'<b>Acendeu!</b> A corrente sai do +, passa por tudo e volta ao −. Sem volta, nada funciona.',humor:'surpreso'},
  {fala:'Agora você monta: <b>+ da pilha</b>, resistor, <b>+ do LED</b>, e o − do LED de volta na pilha.',dica:'Três fios: pilha no resistor, resistor no + do LED, − do LED no − da pilha.',
   arma:()=>carrega({}),botoes:()=>[bTroca()],pronto:r=>r.lit&&LOOP.some(w=>w&&tem('lk','bm')||tem('lk','r1')||tem('lk','r2')),
@@ -108,8 +93,16 @@ const PASSOS=[
   arma:()=>{carrega({w:[['bp','r1'],['r2','lk'],['la','bm']],preso:1});perg=1},botoes:()=>[],pronto:()=>false,
   diz:()=>{if(perg===1){perg=2;setTimeout(()=>BC.botoes([['Resistor queimado',()=>{erro=Date.now()+4500;calc();setTimeout(calc,4600)}],['LED invertido',()=>{fio.bloqueado=false;fio.wires=LOOP.map(w=>w.slice());fio.render();fio.bloqueado=true;calc();BC.certo()}]]),0)}return erro>Date.now()?['O resistor está bom. Olhe o caminho: a corrente chega no <b>−</b> do LED.','surpreso','ruim']:null},
   ok:'<b>LED invertido.</b> Desvirei e acendeu. LED só deixa passar para um lado.',humor:'surpreso'}];
-function dica(){gA.replaceChildren();if(!BC.dica||fio.drag||burned||cur.short)return;const p=fio.pos,k=BC.passo;if(k<2&&k>=0){const f=LOOP.find(f=>!tem(...f));if(f&&!cur.lit){const [a,b]=k===0?f:f;BC.seta(gA,p[a],p[b],22)}}else if(k===2)BC.aro(gA,351,146,46)}
-fio=new Fiacao(svg,{layer:$('gF'),onChange:()=>calc(),max:14,raio:29,fino:7,cor,caminho});const rn=fio.render.bind(fio);fio.render=()=>{rn();if(pronto)dica()};
+/* aros e setas da dica, por cima do 3D */
+let ua='';function dica(){if(!al)return;let h='';const P=id=>C3.tela(...fio.pos[id].alvo),aro=(p,q,c)=>h+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${q}" fill="none" stroke="#fff" stroke-width="7" opacity=".75"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${q}" fill="none" stroke="${c||'#FF6A00'}" stroke-width="4" class="${c?'':'aro'}"/>`,seta=(a,b)=>{const d=`M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${b.x.toFixed(1)} ${b.y.toFixed(1)}`;h+=`<path d="${d}" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".6"/><path d="${d}" stroke="#FF6A00" stroke-width="4.5" stroke-dasharray="2 10" stroke-linecap="round"/>`;aro(a,17);aro(b,17)};
+ if(fio.sel&&fio.pos[fio.sel])aro(P(fio.sel),16,'#0068C9');if(fio.drag&&fio.drag.alvo)aro(P(fio.drag.alvo),18,'#1E9E4A');
+ if(BC.dica&&!fio.drag&&!burned&&!cur.short){const k=BC.passo;if(k<2&&k>=0){const f=LOOP.find(f=>!tem(...f));if(f&&!cur.lit)seta(P(f[0]),P(f[1]))}else if(k===2)aro(C3.tela(4.9,1.6,-2.6),34)}
+ if(h!==ua){ua=h;al.innerHTML=h}}
+function parte(){const pal=document.getElementById('mm'),naChave=p=>comCh&&C3.toca(p,C3.chave3d())&&!fio.perto(p);
+ try{C3=CircuitosCena(pal,{cor,muda:()=>calc(),quadro:()=>dica(),toque:audio,encaixe:()=>tique(520,.2),solta:()=>tique(300,.15),
+  pode:(p,tq)=>!!(fio&&((!fio.bloqueado&&(fio.perto(p,tq)||fio.sobre(p,tq)>=0))||naChave(p))),
+  pega:(p,tq)=>{if(naChave(p)){chave();return true}const q=fio.baixa(p,tq);dica();return q==='arrasta'?{move:x=>{fio.move(x);dica()},solta:()=>fio.solta()}:q==='fio'?true:null}})}catch(e){console.warn(e);location.replace('circuitos-simples.html');return}
+ fio=C3.fios;document.getElementById('car').remove();al=document.createElementNS('http://www.w3.org/2000/svg','svg');al.setAttribute('aria-hidden','true');pal.appendChild(al);
 BC.monta({nome:'Circuitos',passos:PASSOS,muda:()=>{pronto=true;calc()},som:m=>mudo=m,
   livre:()=>carrega({ch:1}),livreFala:'Bancada livre! Ligue do seu jeito e troque o resistor. Toque num fio para tirar.',
   livreBotoes:()=>[bTroca()||[sw?'Desligar a chave':'Ligar a chave',chave,{cl:'lar',larga:1}]].concat(OPT.map(v=>[FM[v],()=>{R=v;calc()},{p:1,on:v===R}])),
@@ -117,7 +110,8 @@ BC.monta({nome:'Circuitos',passos:PASSOS,muda:()=>{pronto=true;calc()},som:m=>mu
   fim:{fala:'Muito bom, {n}! Todo circuito grande começa assim.',titulo:'O que levar daqui',
    itens:['<b>Tensão (V)</b> empurra. <b>Corrente (A)</b> é o que passa. <b>Resistência (Ω)</b> segura.','<b>Lei de Ohm:</b> V = R × I.','<b>LED sempre com resistor,</b> e com o + do lado do +.','<b>Não acendeu?</b> Siga o caminho do + até o − e ache onde ele para.'],
    cert:{titulo:'Laboratório de Circuitos Elétricos',texto:'fechou um circuito, montou um LED com resistor, usou a chave, escolheu o resistor certo e achou um LED invertido no simulador.'},
-   prox:{nome:'Multímetro',url:'laboratorios/multimetro.html'}}});
+   prox:{nome:'Comandos elétricos',url:'laboratorios/comandos.html'}}})}
+Promise.race([Promise.all([document.fonts.load('700 40px Chakra'),document.fonts.load('700 40px Barlow')]),new Promise(k=>setTimeout(k,2500))]).catch(()=>{}).then(()=>requestAnimationFrame(parte));
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f125d56c27d24f99a3ac41567d6e7537"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
