@@ -230,21 +230,29 @@ function usos(t, junta) {
   return o;
 }
 function maiores(o, n) { return Object.keys(o).map(function (k) { return [k, o[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, n); }
+/* os números do topo são fórmulas: viram sozinhos quando muda o dia, também no celular */
+function numeros(r, aba) {
+  var f = "'" + aba + "'!F2:F", h = "'" + aba + "'!H2:H", d = 'TEXT(TODAY();"dd/mm/yyyy")&" *"', d7 = 'ARRAYFORMULA(TEXT(TODAY()-SEQUENCE(7;1;0);"dd/mm/yyyy")&" *")', m = 'SUMPRODUCT(SUMIF(' + f + ';' + d7 + ';' + h + '))/B4';
+  abaCert();
+  r.getRange('A4').setFormula('=COUNTIF(' + f + ';' + d + ')');
+  r.getRange('B4').setFormula('=SUMPRODUCT(COUNTIF(' + f + ';' + d7 + '))');
+  r.getRange('C4').setFormula('=COUNTIF(' + f + ';"*/*")');
+  r.getRange('D4').setFormula('=IF(B4=0;"—";IF(' + m + '<1;"menos de 1 min";ROUND(' + m + ';0)&" min"))');
+  r.getRange('E4').setFormula('=COUNTIF(' + "'" + CERT_ABA + "'!A2:A" + ';"MT*")');
+}
 function resumo() {
   var ss = planilha(), r = ss.getSheetByName(RES_ABA), v = abaVisitas(); if (!r || r.getSheetId() === v.getSheetId()) return;
   var n = v.getLastRow() - 1, L = (n > 0 ? v.getRange(2, 1, n, 12).getDisplayValues() : []).map(function (x) {
     return { nome: [x[0], x[1]].join(' ').trim(), d: dataDe(x[5]), min: x[7] === '' ? null : Number(x[7].replace(/\./g, '').replace(',', '.')), labs: x[8], extra: x[11] };
   }).filter(function (x) { return x.d; });
-  var d30 = diaMenos(29), dia = {}, top = {}, de = {}, sem = L.filter(function (x) { return x.d.dia >= diaMenos(6); });
+  var d30 = diaMenos(29), dia = {}, top = {}, de = {};
   L.forEach(function (x) {
     dia[x.d.dia] = (dia[x.d.dia] || 0) + 1; if (x.d.dia < d30) return;
     var u = usos(x.labs, true); delete u['Início']; Object.keys(u).forEach(function (k) { top[k] = (top[k] || 0) + u[k]; });
     var m = x.extra.match(/veio: ([^·]+)/), o = m ? m[1].trim() : 'Direto ou Google'; de[o] = (de[o] || 0) + 1;
   });
-  var med = sem.length ? sem.reduce(function (s, x) { return s + (x.min || 0); }, 0) / sem.length : 0;
-  var ce = ss.getSheetByName(CERT_ABA), hoje = diaMenos(0);
   r.getRange('A2').setValue('Atualizado em ' + Utilities.formatDate(new Date(), 'America/Sao_Paulo', "dd/MM 'às' HH:mm"));
-  r.getRange('A4:E4').setValues([[dia[hoje] || 0, sem.length, L.length, med < 1 ? 'menos de 1 min' : Math.round(med) + ' min', ce ? Math.max(0, ce.getLastRow() - 1) : 0]]);
+  if (!r.getRange('A4').getFormula()) numeros(r, v.getName());
   var ult = L.slice(-40).reverse().map(function (x) {
     var saiu = x.nome === 'Saiu na entrada', u = usos(x.labs, false), m = x.extra.match(/veio: ([^·]+)/); if (Object.keys(u).length > 1) delete u['Início'];
     return [x.d.sem + ' ' + x.d.curto + ' • ' + x.d.hora, saiu ? 'Alguém (saiu na entrada)' : x.nome.replace('Visitante KIDS', 'Visitante do KIDS'),
@@ -258,7 +266,7 @@ function resumo() {
     r.getRange(l, 7, q, 2).setNumberFormat('@').setValues(t);
   }
   r.getRangeList(['H17', 'H28']).setFontColor('#FFFFFF');
-  bloco(8, 7, [0, 1, 2, 3, 4, 5, 6].map(function (i) { var k = diaMenos(i), x = dataDe(k.slice(6) + '/' + k.slice(4, 6) + '/' + k.slice(0, 4) + ' 00:00'); return [i ? x.sem + ' ' + x.curto : 'hoje ' + x.curto, dia[k] || 0]; }), '');
+  bloco(8, 7, [0, 1, 2, 3, 4, 5, 6].map(function (i) { var k = diaMenos(i), x = dataDe(k.slice(6) + '/' + k.slice(4, 6) + '/' + k.slice(0, 4) + ' 00:00'); return [x.sem + ' ' + x.curto, dia[k] || 0]; }), '');
   bloco(18, 8, maiores(top, 8), ' min');
   bloco(29, 6, maiores(de, 6), '');
 }
