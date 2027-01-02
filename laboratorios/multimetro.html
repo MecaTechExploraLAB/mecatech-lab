@@ -3,176 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Simulador de multímetro | MecaTech LAB</title>
-<meta name="description" content="Aprenda a usar o multímetro na prática: meça uma pilha, ache um fio partido e acenda um LED. Simulador grátis, no celular.">
+<title>Simulador de multímetro 3D | MecaTech LAB</title>
+<meta name="description" content="Aprenda a usar o multímetro na prática: meça pilha, fonte de 24 V e tomada de 127 e 220 V e ache um fio partido. Simulador grátis, no celular.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="../imagens/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/identidade.css?v=15">
 <link rel="stylesheet" href="../css/bancada.css?v=5">
+<style>
+.mm{position:relative;height:calc(100svh - 262px);min-height:330px;max-height:640px;background:#93a7bd;overflow:hidden}
+.mm canvas{position:absolute;inset:0;display:block;touch-action:pan-y;outline-offset:-4px}
+.bc-palco .mm svg{position:absolute;inset:0;width:100%;height:100%;max-height:none;pointer-events:none}
+.mm .car{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font-weight:700;color:#0B1F45}
+@media(max-width:699px){.mm{height:min(calc(100svh - 262px),114vw)}}
+@media(min-width:900px){.bc-corpo{max-width:980px}.mm{height:calc(100svh - 290px);max-height:760px}}
+</style>
 </head>
 <body class="bc" data-page="multimetro">
-<main class="bc-corpo"><div class="bc-palco">
-<svg id="stage" role="application" aria-label="Bancada didática MecaTech Lab com multímetro amarelo, pilha de 9 volts, LED e fios para testes de tensão e continuidade">
-<defs>
-<linearGradient id="gBench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7FBFF"/><stop offset="1" stop-color="#D3E6F7"/></linearGradient>
-<pattern id="gGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#0B1F4514"/></pattern>
-<linearGradient id="gBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9c823"/><stop offset="1" stop-color="#e2a600"/></linearGradient>
-<linearGradient id="gLcd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7d5a8"/><stop offset="1" stop-color="#a6b983"/></linearGradient>
-<radialGradient id="gKnob" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#4d555c"/><stop offset="1" stop-color="#1b1f23"/></radialGradient>
-<radialGradient id="gMetal" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#8b939b"/></radialGradient>
-<linearGradient id="gBat" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2d3b47"/><stop offset="1" stop-color="#151c23"/></linearGradient>
-<radialGradient id="gGlow"><stop offset="0" stop-color="#ff5a4d" stop-opacity=".95"/><stop offset="1" stop-color="#ff5a4d" stop-opacity="0"/></radialGradient>
-</defs>
-<g id="scene"></g>
-</svg>
-</div></main>
+<main class="bc-corpo"><div class="bc-palco"><div class="mm" id="mm"><div class="car" id="car">Montando a bancada…</div></div></div></main>
 <script src="../js/config.js"></script>
 <script src="../js/sessao.js?v=6" defer></script>
-<script src="../js/aprendizado.js?v=16"></script>
+<script src="../js/aprendizado.js?v=17"></script>
 <script src="../js/pino.js?v=1"></script>
 <script src="../js/bancada.js?v=4"></script>
+<script src="../js/vendor/three.min.js"></script>
+<script src="../js/multimetro-cena.js?v=1"></script>
 <script>
-const NS='http://www.w3.org/2000/svg',svg=document.getElementById('stage'),sc=document.getElementById('scene'),FONT='Chakra,Arial,sans-serif';
-const E=(t,a,p,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;(p||sc).appendChild(e);return e};
-const SEG={'0':'abcdef','1':'bc','2':'abdeg','3':'abcdg','4':'bcfg','5':'acdfg','6':'acdefg','7':'abc','8':'abcdefg','9':'abcdfg','-':'g',O:'abcdef',L:'def'};
-const SR={a:[6,0,24,6],b:[30,5,6,24],c:[30,33,6,24],d:[6,56,24,6],e:[0,33,6,24],f:[0,5,6,24],g:[6,28,24,6]};
-const DET=[{a:-120,l:'OFF'},{a:-45,l:'V DC'},{a:25,l:'V AC'},{a:90,l:'•)))'}];
-let L,S,T,J,els,cells,dial=0,drag=null,jit=0,ac,gn,mute=false;
 const BEEP_SRC='data:audio/wav;base64,UklGRm48AABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YUo8AAAAAEoAlADfACkBdAFC/vf9rf1i/Rj9MwN9A8gDEgRdBFn7D/vE+nr6L/obBmYGsAb7BkUHcPgm+Nv3kfdG9wQJTwmZCeMJLgqI9T318/So9F707Qs3DIIMzAwXDZ/yVPIK8r/xdfHVDiAPag+1D/8Ptu9s7yHv1+6M7r4RCRJTEp4S6BLN7IPsOezu66TrpxTxFDwVhhXRFeXpmulQ6QXpu+iQF9oXJRhvGLkY/Oay5mfmHebS5XgawxoNG1gbohsT5MnjfuM04+niYR2rHfYdQB6LHivh4OCW4EvgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeD/H/8f/x//H/8fAeAB4AHgAeAB4P8f/x//H/8f/x8B4AHgAeAB4AHg/x//H/8f/x//HwHgAeAB4AHgAeC1H2ofIB/VHosewOEK4lXin+Lp4swcghw3HO0bohuo5PPkPeWI5dLl4xmZGU4ZBBm5GJHn2+cm6HDou+j7FrAWZhYbFtEVeurE6g/rWeuk6xIUxxN9EzMT6BJi7a3t9+1C7ozuKRHfEJQQShD/D0vwlvDg8CvxdfFBDvYNrA1hDRcNNPN+88nzE/Re9FgLDQvDCngKLgod9mf2sfb89kb3bwglCNoHkAdFBwX5UPma+eX5L/qGBTwF8QSnBF0E7vs4/IP8zfwY/Z4CUwIJAr4BdAHX/iH/bP+2/w==';
+let ac,gn,mute=false,jit=0,B3=null,dial=()=>B3.dial,solve=()=>B3.resolve(),erro=0,ultConn=false;
 let beepEl=null;
-
-/* V = o que aparece na bancada: m (multimetro e pontas), bat, led, w (fios) */
-let V={m:1,bat:1,led:1,w:1};
-function init(v,lay){
-  V=v||{m:1,bat:1,led:1,w:1};const p=lay?true:innerWidth<760;
-  L=p?{p,w:456,h:454,m:[10,12],bat:[274,38],led:[274,214],tray:[274,330,170,116],pb:[400,35],pr:[434,35],wr:[[[294,374],[424,374]],[[294,410],[424,410]]]}
-     :{p,w:900,h:520,m:[30,45],bat:[470,60],led:[650,70],tray:[440,290,440,200],pb:[385,110],pr:[330,110],wr:[[[490,370],[610,370]],[[670,440],[790,440]]]};
-  if(lay)Object.assign(L,lay);
-  S={r:{x:L.pr[0],y:L.pr[1]},b:{x:L.pb[0],y:L.pb[1]},w:[['#2fa35a',0],['#3b82f6',1]].map(([c,i])=>({c,e:L.wr[i].map(q=>({x:q[0],y:q[1],t:null}))}))};
-  if(!V.w)S.w=[];if(!V.m){S.r={x:-900,y:-900};S.b={x:-900,y:-800}}
-  T=[{id:'bp',x:L.bat[0]+28,y:L.bat[1]+24,s:'+',dy:-24,pil:1},{id:'bm',x:L.bat[0]+72,y:L.bat[1]+24,s:'−',dy:-24,pil:1},
-     {id:'lp',x:L.led[0]+28,y:L.led[1]+92,s:'+',dy:-20},{id:'lm',x:L.led[0]+142,y:L.led[1]+92,s:'−',dy:-20}].filter(t=>t.id[0]==='b'?V.bat:V.led);
-  J={b:[L.m[0]+80,L.m[1]+388],r:[L.m[0]+170,L.m[1]+388]};
-  svg.setAttribute('viewBox','0 0 '+L.w+' '+L.h);
-  build();render();
-}
-
-function build(){
-  sc.replaceChildren();els={p:{},c:{},wp:[],we:[]};
-  E('rect',{x:-600,width:L.w+1200,height:L.h,fill:'url(#gBench)'});
-  E('rect',{x:-600,width:L.w+1200,height:L.h,fill:'url(#gGrid)'});
-  const [tx,ty,tw,th]=L.tray;
-  if(V.w&&!L.semBandeja)E('rect',{x:tx,y:ty,width:tw,height:th,rx:14,fill:'#00000026',stroke:'#ffffff55','stroke-dasharray':'6 6'});
-  if(V.w&&!L.semBandeja)E('text',{x:tx+14,y:ty+22,fill:'#0B1F45','font-size':13,'font-family':FONT},null,'Bandeja de fios');
-  /* multímetro */
-  const m=E('g',{transform:'translate('+L.m+')',display:V.m?'inline':'none'});
-  E('rect',{width:250,height:430,rx:30,fill:'#1d2124'},m);
-  E('rect',{x:10,y:10,width:230,height:410,rx:22,fill:'url(#gBody)'},m);
-  E('text',{x:125,y:30,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#2b2300','font-family':FONT},m,'MecaTech Lab DMM-9');
-  E('rect',{x:22,y:36,width:206,height:92,rx:10,fill:'#15191b'},m);
-  E('rect',{x:28,y:41,width:194,height:82,rx:6,fill:'url(#gLcd)'},m);
-  const g=E('g',{transform:'translate(36,56)'},m);
-  cells=[0,1,2,3].map(i=>{const c=E('g',{transform:'translate('+i*42+',0) skewX(-7)'},g),s={};
-    for(const k in SR){const [x,y,w,h]=SR[k];s[k]=E('rect',{x,y,width:w,height:h,rx:2,fill:'#16210f'},c)}
-    return{s,dp:E('circle',{cx:i*42+33,cy:58,r:3.2,fill:'#16210f'},g)}});
-  const an=(x,y,sz)=>E('text',{x,y,'font-size':sz,'font-weight':700,fill:'#16210f','font-family':FONT},m);
-  els.am=an(36,53,11);els.ab=an(110,53,11);els.au=an(204,112,17);
-  E('circle',{cx:125,cy:250,r:70,fill:'#0000001f'},m);
-  DET.forEach((d,i)=>{const x=125+92*Math.sin(d.a*Math.PI/180),y=250-92*Math.cos(d.a*Math.PI/180);
-    E('text',{x,y:y+6,'text-anchor':'middle','font-size':i===3?20:17,'font-weight':700,fill:'#2b2300','font-family':FONT},m,d.l);
-    E('circle',{cx:x,cy:y,r:17,fill:'transparent','data-i':i,style:'cursor:pointer'},m)});
-  const kg=E('g',{transform:'translate(125,250)'},m);
-  els.kn=E('g',{'data-d':'knob',style:'cursor:grab;transition:transform .15s ease-out'},kg);
-  E('circle',{r:58,fill:'#0c0e0f'},els.kn);
-  E('circle',{r:55,fill:'none',stroke:'#4a5056','stroke-width':5,'stroke-dasharray':'1.5 3'},els.kn);
-  E('circle',{r:46,fill:'url(#gKnob)'},els.kn);
-  E('polygon',{points:'-5,-54 5,-54 0,-24',fill:'#f9c823'},els.kn);
-  [['COM',80],['VΩ',170]].forEach(([l,x])=>{
-    E('circle',{cx:x,cy:388,r:15,fill:'#14171a'},m);E('circle',{cx:x,cy:388,r:8,fill:'#050607',stroke:'#8a919a','stroke-width':3},m);
-    E('text',{x,y:414,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#2b2300','font-family':FONT},m,l)});
-  /* pilha */
-  const b=E('g',{transform:'translate('+L.bat+')',display:V.bat?'inline':'none'});
-  E('rect',{width:100,height:170,rx:10,fill:'url(#gBat)'},b);
-  E('rect',{width:100,height:48,rx:10,fill:'#3a4753'},b);
-  E('text',{x:50,y:116,'text-anchor':'middle','font-size':38,'font-weight':700,fill:'#f9c823','font-family':FONT},b,'9V');
-  E('text',{x:50,y:146,'text-anchor':'middle','font-size':11,fill:'#9fb0bd','font-family':FONT},b,'Alcalina');
-  /* placa do LED */
-  const d=E('g',{transform:'translate('+L.led+')',display:V.led?'inline':'none'});
-  E('rect',{width:170,height:110,rx:12,fill:'#17684a',stroke:'#0e4531','stroke-width':3},d);
-  E('path',{d:'M28 92V44H64M142 92V44H106',fill:'none',stroke:'#c9a24a','stroke-width':5,'stroke-linecap':'round','stroke-linejoin':'round'},d);
-  E('rect',{x:20,y:58,width:16,height:22,rx:3,fill:'#d9c7a0'},d);
-  E('rect',{x:20,y:62,width:16,height:3,fill:'#7a3b12'},d);E('rect',{x:20,y:68,width:16,height:3,fill:'#7a3b12'},d);
-  E('text',{x:42,y:74,'font-size':11,fill:'#fff','font-family':FONT},d,'470 Ω');
-  E('circle',{cx:85,cy:44,r:24,fill:'#e9eef0'},d);
-  els.halo=E('circle',{cx:85,cy:44,r:56,fill:'url(#gGlow)',opacity:0,style:'transition:opacity .15s'},d);
-  E('circle',{cx:85,cy:44,r:18,fill:'#8c1c28'},d);
-  els.led=E('circle',{cx:85,cy:44,r:18,fill:'#ff6a5c',opacity:0,style:'transition:opacity .15s'},d);
-  E('ellipse',{cx:79,cy:37,rx:6,ry:4,fill:'#ffffff66'},d);
-  E('text',{x:85,y:96,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#fff','font-family':FONT},d,'LED');
-  /* terminais */
-  T.forEach(t=>{const q=E('g',{});
-    E('circle',{cx:t.x,cy:t.y,r:14,fill:'url(#gMetal)',stroke:'#20262b','stroke-width':2},q);
-    E('circle',{cx:t.x,cy:t.y,r:5,fill:'#1a1f23'},q);
-    E('text',{x:t.x,y:t.y+t.dy,'text-anchor':'middle','font-size':t.pil?30:18,'font-weight':700,fill:t.pil?'#0B1F45':'#fff','font-family':FONT},q,t.s);
-    els['t'+t.id]=E('circle',{cx:t.x,cy:t.y,r:19,fill:'none',stroke:'#FF8A00','stroke-width':3,opacity:0},q)});
-  /* fios */
-  S.w.forEach((w,i)=>{
-    const u=E('path',{fill:'none',stroke:'#0d1411','stroke-width':10,'stroke-linecap':'round'}),t=E('path',{fill:'none',stroke:w.c,'stroke-width':6,'stroke-linecap':'round'});
-    els.wp[i]=[u,t];els.we[i]=[0,1].map(j=>{const q=E('g',{'data-d':'w'+i+':'+j,style:'cursor:grab'});
-      E('circle',{r:12,fill:w.c,stroke:'#0d1411','stroke-width':2},q);E('circle',{r:4.5,fill:'#e6e9ec'},q);E('circle',{r:20,fill:'transparent'},q);return q})});
-  /* cabos e pontas */
-  [['b','#1b1d21'],['r','#c62828']].forEach(([k,col])=>els.c[k]=E('path',{fill:'none',stroke:col,'stroke-width':6,'stroke-linecap':'round'}));
-  [['b','#1b1d21'],['r','#c62828']].forEach(([k,col])=>{const q=E('g',{'data-d':'p'+k,style:'cursor:grab'});
-    E('polygon',{points:'-1.6,0 1.6,0 3.2,30 -3.2,30',fill:'#cfd4da'},q);
-    E('rect',{x:-8,y:28,width:16,height:14,rx:3,fill:'#2a2e33'},q);
-    E('rect',{x:-11,y:40,width:22,height:68,rx:9,fill:col,stroke:'#ffffff30'},q);
-    E('rect',{x:-6,y:48,width:3,height:50,rx:1.5,fill:'#ffffff40'},q);
-    E('rect',{x:-20,y:-8,width:40,height:118,fill:'transparent'},q);els.p[k]=q});
-  if(!V.m)[els.c.b,els.c.r,els.p.b,els.p.r].forEach(q=>q.setAttribute('display','none'));
-  els.al=E('g',{'pointer-events':'none'});
-}
-
-const nodes=()=>[...T.map(t=>({id:t.id,x:t.x,y:t.y})),...S.w.flatMap((w,i)=>w.e.map((e,j)=>({id:'w'+i+j,x:e.x,y:e.y})))];
-function touching(p){let best=null,d=17;for(const n of nodes()){const k=Math.hypot(n.x-p.x,n.y-p.y);if(k<d){d=k;best=n.id}}return best}
-
-function solve(){
-  const par={},f=x=>{if(par[x]===undefined)par[x]=x;return par[x]===x?x:(par[x]=f(par[x]))},u=(a,b)=>{par[f(a)]=f(b)};
-  S.w.forEach((w,i)=>{if(!w.q)u('w'+i+'0','w'+i+'1');w.e.forEach((e,j)=>e.t&&u('w'+i+j,e.t))});
-  const short=f('bp')===f('bm'),lit=!short&&f('lp')===f('bp')&&f('lm')===f('bm'),Vb=short?0:lit?9.31:9.42;
-  const P=n=>n==null?null:f(n)===f('bp')?Vb:f(n)===f('bm')?0:null;
-  const tr=touching(S.r),tb=touching(S.b),tip=Math.hypot(S.r.x-S.b.x,S.r.y-S.b.y)<10;
-  const conn=tip||(tr&&tb&&f(tr)===f(tb)),pr=P(tr),pb=P(tb);
-  return{short,lit,tr,tb,conn:!!conn,volt:pr==null||pb==null?0:pr-pb};
-}
-
-function lcd(s,on){
-  const t=[];for(const c of s){if(c==='.'&&t.length)t[t.length-1].dp=1;else t.push({c,dp:0})}
-  while(t.length<4)t.unshift({c:' ',dp:0});
-  cells.forEach((cl,i)=>{const o=t[i],g=SEG[o.c]||'';for(const k in cl.s)cl.s[k].setAttribute('opacity',on?(g.includes(k)?.9:.07):0);cl.dp.setAttribute('opacity',on?(o.dp?.9:.07):0)});
-}
-
-
-function render(){
-  const r=solve();
-  els.kn.style.transform='rotate('+DET[dial].a+'deg)';
-  [['r',J.r],['b',J.b]].forEach(([k,j])=>{const p=S[k];
-    els.p[k].setAttribute('transform','translate('+p.x+','+p.y+')');
-    els.c[k].setAttribute('d','M'+j[0]+' '+j[1]+'C'+j[0]+' '+(j[1]+90)+' '+p.x+' '+(p.y+176)+' '+p.x+' '+(p.y+106))});
-  S.w.forEach((w,i)=>{const a=w.e[0],b=w.e[1],k=30+.2*Math.hypot(a.x-b.x,a.y-b.y),
-    d='M'+a.x+' '+a.y+'C'+a.x+' '+(a.y+k)+' '+b.x+' '+(b.y+k)+' '+b.x+' '+b.y;
-    els.wp[i].forEach(p=>p.setAttribute('d',d));w.e.forEach((e,j)=>els.we[i][j].setAttribute('transform','translate('+e.x+','+e.y+')'))});
-  const plugged=new Set(S.w.flatMap(w=>w.e.map(e=>e.t)));
-  T.forEach(t=>els['t'+t.id].setAttribute('opacity',(r.tr===t.id||r.tb===t.id)?1:plugged.has(t.id)?.45:0));
-  els.led.setAttribute('opacity',r.lit?1:0);els.halo.setAttribute('opacity',r.lit?.9:0);
-  let s='',am='',au='',ab='';
-  if(dial===1){const v=r.volt?r.volt+jit:0;s=Math.abs(v)<.005?'0.00':v.toFixed(2);am='DC';au='V'}
-  else if(dial===2){s='0.00';am='AC';au='V'}
-  else if(dial===3){s=r.conn?(0.2+Math.abs(jit)*6).toFixed(1):'OL';au='Ω';ab=r.conn?'•)))':''}
-  lcd(s,dial>0);els.am.textContent=am;els.au.textContent=au;els.ab.textContent=ab;
-  beep(dial===3&&r.conn);
-  alvos(r);BC.olha(r,!drag);
-}
-
 function ensureBeepEl(){
   if(beepEl)return beepEl;
   try{
@@ -196,7 +54,7 @@ function audio(){
       }
     }
     if(ac&&ac.state==='suspended'){
-      ac.resume().then(()=>{if(dial===3&&solve().conn)beep(true)}).catch(()=>{});
+      ac.resume().then(()=>{if(dial()===3&&solve().conn)beep(true)}).catch(()=>{});
     }
     if(ac){
       try{
@@ -228,95 +86,113 @@ function beep(on){
   }
   try{gn.gain.setTargetAtTime(level,ac.currentTime,0.01)}catch(err){gn.gain.value=level}
 }
+/* clique da chave e do encaixe */
+function tique(f,v){if(mute||!ac||ac.state!=='running')return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.4,t+.03);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+.05);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.06)}
 
-const pt=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
-const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
-function setByAngle(p){
-  const a=Math.atan2(p.x-(L.m[0]+125),-(p.y-(L.m[1]+250)))*180/Math.PI;let bi=0,bd=999;
-  DET.forEach((d,i)=>{const k=Math.abs(((a-d.a+540)%360)-180);if(k<bd){bd=k;bi=i}});dial=bi;
-}
-svg.addEventListener('pointerdown',e=>{
-  audio();const lb=e.target.closest('[data-i]');
-  if(lb){dial=+lb.dataset.i;render();return}
-  const t=e.target.closest('[data-d]');if(!t)return;
-  const k=t.dataset.d,p=pt(e);
-  if(k==='knob')drag={k};
-  else{let o;if(k[0]==='p')o=S[k[1]];else{const [i,j]=k.slice(1).split(':');o=S.w[i].e[j];o.t=null}
-    drag={k,o,dx:o.x-p.x,dy:o.y-p.y}}
-  svg.setPointerCapture(e.pointerId);e.preventDefault();render();
-});
-svg.addEventListener('pointermove',e=>{
-  if(!drag)return;const p=pt(e);
-  if(drag.k==='knob')setByAngle(p);
-  else{drag.o.x=cl(p.x+drag.dx,6,L.w-6);drag.o.y=cl(p.y+drag.dy,6,L.h-6)}
-  render();
-});
-function drop(){
-  if(!drag)return;
-  if(drag.o){const o=drag.o,w=drag.k[0]==='w';let best=null,bd=w?34:30;
-    (w?T:nodes().filter(n=>!drag.k.startsWith('w')||n.id.slice(0,2)!==drag.k.slice(0,2))).forEach(n=>{const k=Math.hypot(n.x-o.x,n.y-o.y);if(k<bd){bd=k;best=n}});
-    if(best){o.x=best.x;o.y=best.y;if(w)o.t=best.id}}
-  drag=null;render();
-  if(ac&&ac.state==='suspended'&&dial===3&&solve().conn)audio();
-}
-svg.addEventListener('pointerup',drop);svg.addEventListener('pointercancel',drop);
-matchMedia('(max-width:759px)').addEventListener('change',()=>{if(BC.passo<0)init()});
-setInterval(()=>{jit=(Math.random()-.5)*.02;if(!drag)render()},300);
-
-
-/* ---------- roteiro: uma instrucao por vez ---------- */
-const PA={pb:[330,262],pr:[396,262]},NOME=['verde','azul'];
-let ruim=0,test=[0,0],perg=0;
-const naPilha=(r,a,b)=>dial===1&&r.tr===a&&r.tb===b;
+const FONTE={bat:'pilha',fonte:'fonte',t127:'tomada',t220:'tomada',tx:'tomada'},NOME=['verde','azul'];
+const tom=r=>r.src&&r.src[0]==='t',viva=r=>tom(r)&&r.tr&&r.tb&&r.tr[0]==='t'&&r.tb[0]==='t'&&r.tr!==r.tb;
+const poeM=(src,mais)=>B3.cena(Object.assign({src},mais));
+const em=(r,a,b)=>dial()===1&&r.tr===a&&r.tb===b;
+const acMed=(r,min)=>dial()===2&&r.ca>min;
+/* seguranca da tomada: vale em qualquer passo e no modo livre */
+function perigo(r){if(!viva(r))return null;
+ if(dial()===3)return['<b>Nunca faça isso!</b> Continuidade só com o circuito <b>desligado</b>. Na tomada, pode estragar o aparelho e machucar você.','alerta','ruim'];
+ if(dial()===1)return['Deu zero em V&nbsp;DC, mas a tomada está <b>viva</b>! Zero no visor errado engana. Use <b>V&nbsp;AC</b>.','alerta','ruim'];
+ if(dial()===0)return['Visor apagado <b>não quer dizer tomada desligada</b>. Gire para <b>V&nbsp;AC</b>.','alerta','ruim'];return null}
+let ruim=0,test=[0,0],perg=0,qual=127;
 const fioSob=r=>r.tr&&r.tb&&r.tr[0]==='w'&&r.tr.slice(0,2)===r.tb.slice(0,2)&&r.tr!==r.tb?+r.tr[1]:-1;
+const erra=()=>erro>Date.now();
 const PASSOS=[
- {fala:'Oi, eu sou o Pino, técnico aqui. Bora medir? Gire o seletor até <b>V DC</b>.',dica:'Toque onde está escrito <b>V DC</b>, do lado esquerdo do botão preto.',mostra:1,
-  arma:()=>{dial=0;init({m:1,bat:1},PA)},pronto:()=>dial===1,
-  diz:()=>dial===2?['Quase! <b>V AC</b> é para a tomada. A pilha é corrente contínua: <b>V DC</b>.','surpreso']:dial===3?['Esse testa fio, já já a gente usa. Agora é <b>V DC</b>.','normal']:null,
-  ok:'Ligou! <b>V DC</b> mede tensão contínua, a que sai de pilha e bateria.'},
- {fala:'Encoste a ponta <b>vermelha no +</b> e a <b>preta no −</b> da pilha.',dica:'Arraste pelo cabo colorido e solte o bico em cima do borne da pilha.',
-  pronto:r=>naPilha(r,'bp','bm'),
-  diz:r=>dial!==1?['O seletor saiu do lugar. Volte para <b>V DC</b>.','surpreso']:naPilha(r,'bm','bp')?['Mediu, mas deu negativo: as pontas estão trocadas. <b>Vermelha no +</b>.','surpreso']:(r.tr||r.tb)?['Uma ponta já foi. Falta a outra: para medir, precisa das duas.','feliz']:null,
+ {fala:'Oi, eu sou o Pino, técnico aqui. Bora medir? Gire a chave até <b>V&nbsp;DC</b>.',dica:'Toque onde está o <b>V&nbsp;DC</b> amarelo, ou arraste a chave.',mostra:1,
+  arma:()=>{B3.dial=0;poeM('bat')},pronto:()=>dial()===1,
+  diz:()=>dial()===2?['Quase! <b>V&nbsp;AC</b> é para a tomada. A pilha é corrente contínua: <b>V&nbsp;DC</b>.','surpreso']:dial()===3?['Esse testa fio, já já a gente usa. Agora é <b>V&nbsp;DC</b>.','normal']:null,
+  ok:'Ligou! <b>V&nbsp;DC</b> mede tensão contínua, a que sai de pilha, bateria e fonte.'},
+ {fala:'Encoste a ponta <b>vermelha no +</b> e a <b>preta no −</b> da pilha.',dica:'Arraste cada ponta e solte o bico em cima do terminal da pilha.',
+  pronto:r=>em(r,'bp','bm'),
+  diz:r=>dial()!==1?['A chave saiu do lugar. Volte para <b>V&nbsp;DC</b>.','surpreso']:em(r,'bm','bp')?['Mediu, mas deu negativo: as pontas estão trocadas. <b>Vermelha no +</b>.','surpreso']:(r.tr||r.tb)?['Uma ponta já foi. Falta a outra: para medir, precisa das duas.','feliz']:null,
   ok:'<b>Uns 9,4 volts!</b> A pilha é de 9 V, então está boa.',humor:'surpreso'},
- {fala:'Agora faça errado de propósito: <b>vermelha no −</b> e <b>preta no +</b>.',dica:'Tire uma ponta do borne primeiro. Depois troque as duas de lugar.',
-  pronto:r=>naPilha(r,'bm','bp'),diz:()=>dial!==1?['Volte o seletor para <b>V DC</b>.','surpreso']:null,
+ {fala:'Agora faça errado de propósito: <b>vermelha no −</b> e <b>preta no +</b>.',dica:'Tire uma ponta do terminal primeiro. Depois troque as duas de lugar.',
+  pronto:r=>em(r,'bm','bp'),diz:()=>dial()!==1?['Volte a chave para <b>V&nbsp;DC</b>.','surpreso']:null,
   ok:'Apareceu um <b>menos</b>. O valor é o mesmo: o sinal só avisa que as pontas estão trocadas.',humor:'surpreso'},
- {fala:'Um destes fios está <b>partido por dentro</b>. Gire para <b>•)))</b> e encoste uma ponta em cada extremidade.',dica:'Primeiro o seletor em <b>•)))</b>. Depois, uma ponta em cada extremidade do <b>mesmo fio</b>.',
-  arma:()=>{ruim=Math.random()<.5?0:1;test=[0,0];perg=0;init({m:1,w:1},Object.assign({semBandeja:1,wr:[[[298,48],[424,48]],[[298,140],[424,140]]]},PA));S.w[ruim].q=1;render()},
+ {fala:'Essa é a fonte que alimenta sensores e CLP. Meça: <b>vermelha no +V</b>, <b>preta no&nbsp;–V</b>.',dica:'Os parafusos ficam no conector verde, embaixo da fonte. A chave fica em <b>V&nbsp;DC</b>.',
+  arma:()=>{B3.dial=1;poeM('fonte')},pronto:r=>em(r,'fp','fm'),
+  diz:r=>dial()===2?['A fonte sai em corrente contínua. Volte para <b>V&nbsp;DC</b>.','surpreso']:dial()!==1?['Volte a chave para <b>V&nbsp;DC</b>.','surpreso']:em(r,'fm','fp')?['Deu negativo: as pontas estão trocadas. <b>Vermelha no +V</b>.','surpreso']:(r.tr||r.tb)?['Uma ponta já foi. Falta a outra.','feliz']:null,
+  ok:'<b>24 volts!</b> É a tensão de comando mais comum na indústria. Fonte boa.',humor:'feliz'},
+ {fala:'Agora a tomada. Aqui a corrente é alternada: gire para <b>V&nbsp;AC</b> <b>antes</b> de encostar.',dica:'É o <b>V&nbsp;AC</b> vermelho, à direita. Chave primeiro, pontas depois.',mostra:1,
+  arma:()=>{B3.dial=0;poeM('t127')},pronto:()=>dial()===2,
+  diz:r=>perigo(r)||(dial()===1?['<b>V&nbsp;DC</b> é para pilha e fonte. Tomada é <b>V&nbsp;AC</b>.','surpreso']:dial()===3?['<b>Nunca</b> use esse na tomada. Gire para <b>V&nbsp;AC</b>.','alerta']:null),
+  ok:'Certo! Chave primeiro, pontas depois. E na vida real, tomada é <b>só para quem tem treinamento</b>.'},
+ {fala:'Segure <b>atrás da proteção</b> da ponta e encoste nos <b>dois furos de fora</b>.',dica:'Uma ponta no furo da esquerda, outra no da direita. O do meio é o terra.',
+  pronto:r=>acMed(r,100)&&r.tr!=='tt'&&r.tb!=='tt',
+  diz:r=>perigo(r)||(dial()!==2?['Volte a chave para <b>V&nbsp;AC</b>.','surpreso']:viva(r)&&(r.tr==='tt'||r.tb==='tt')?(r.ca>50?['Entre a <b>fase e o terra</b> também dá 127 V. Agora meça nos dois furos de fora.','feliz']:['Entre o <b>neutro e o terra</b> dá quase zero, e é assim mesmo. Use os dois furos de fora.','feliz']):(r.tr||r.tb)?['Uma ponta já foi. Falta a outra.','feliz']:null),
+  ok:'<b>127 volts!</b> Em alternada tanto faz a cor da ponta: aqui não aparece o menos.',humor:'surpreso'},
+ {fala:'Essa tomada não tem etiqueta. É de <b>127 ou 220</b>? Meça antes de ligar o aparelho.',dica:'Chave em <b>V&nbsp;AC</b> e uma ponta em cada furo de fora.',
+  arma:()=>{qual=220;perg=0;erro=0;B3.dial=2;poeM('tx',{v:qual})},pronto:()=>false,
+  diz:r=>{const p=perigo(r);if(p)return p;const ok=acMed(r,100)&&r.tr!=='tt'&&r.tb!=='tt';
+   if(ok&&!perg&&!B3.drag){perg=1;BC.botoes([127,220].map(k=>['É '+k+' V',()=>{if(k===qual)BC.certo();else{erro=Date.now()+4200;ve()}}]))}
+   if(erra())return['Olhe o visor de novo. Ligar um aparelho de 127 V aí <b>pode queimar na hora</b>.','surpreso','ruim'];
+   if(perg)return['Leia o visor. <b>Qual é a tensão dessa tomada?</b>','normal'];
+   return dial()!==2?['Volte a chave para <b>V&nbsp;AC</b>.','surpreso']:viva(r)?['Com o terra dá <b>127 V</b>: esse furo é uma fase. Agora meça nos dois furos de fora.','feliz']:null},
+  ok:'<b>220 volts!</b> Aqui são duas fases de 127. Por isso o técnico mede <b>antes</b> de ligar.',humor:'surpreso'},
+ {fala:'Um destes fios está <b>partido por dentro</b>. Gire para <b>•)))</b> e encoste uma ponta em cada extremidade.',dica:'Primeiro a chave em <b>•)))</b>. Depois, uma ponta em cada extremidade do <b>mesmo fio</b>.',
+  arma:()=>{ruim=Math.random()<.5?0:1;test=[0,0];perg=0;erro=0;B3.dial=0;poeM(null,{w:[[[3.1,-7.3],[7.9,-7.3]],[[3.1,-2.1],[7.9,-2.1]]],pos:{r:[3.3,3.2],b:[7.2,3.2]}});B3.fios[ruim].q=1},
   pronto:()=>false,
-  diz:r=>{const f=fioSob(r);if(dial===3&&f>=0&&!drag)test[f]=1;
-   if(test[0]&&test[1]&&!perg){perg=1;BC.botoes([0,1].map(k=>['Fio '+NOME[k],()=>{if(k===ruim){tira(k);BC.certo()}else erro=Date.now()+4200,render()}]))}
-   if(erro>Date.now())return['Esse bipou, então está inteiro. Olhe de novo.','surpreso','ruim'];
-   if(dial!==3)return dial===1?null:['Procure o símbolo de som: <b>•)))</b>, à direita do botão.','normal'];
+  diz:r=>{const f=fioSob(r);if(dial()===3&&f>=0&&!B3.drag)test[f]=1;
+   if(test[0]&&test[1]&&!perg){perg=1;BC.botoes([0,1].map(k=>['Fio '+NOME[k],()=>{if(k===ruim){B3.tira(k);BC.certo()}else{erro=Date.now()+4200;ve()}}]))}
+   if(erra())return['Esse bipou, então está inteiro. Olhe de novo.','surpreso','ruim'];
+   if(dial()!==3)return dial()===0?null:['Procure o símbolo de som: <b>•)))</b>, à direita da chave.','normal'];
+   if(r.enc)return['<b>Bipou!</b> Pontas e cabos estão bons. Agora teste os fios.','feliz'];
    if(f>=0)return r.conn?['<b>Bipou!</b> A corrente passa pelo fio '+NOME[f]+'.'+(perg?' E então, qual está partido?':''),'feliz']:['<b>Nada de bipe</b> no fio '+NOME[f]+', e o visor mostra OL.'+(perg?' E então, qual está partido?':''),'normal'];
-   if(perg)return['Testou os dois. <b>Qual fio está partido?</b>','normal'];return null},
-  ok:'Isso! Por fora parece novo, por dentro está partido. O olho não vê, o <b>multímetro acha</b>.'},
- {fala:'Troquei o fio ruim. Agora acenda o LED: <b>+ com +</b> e <b>− com −</b>.',dica:'Arraste a ponta de cada fio até o borne. Um fio liga os dois +, o outro liga os dois −.',
-  arma:()=>{dial=0;init({bat:1,led:1,w:1},{w:456,h:392,bat:[36,44],led:[246,70],semBandeja:1,wr:[[[64,268],[214,268]],[[260,268],[410,268]]]})},
-  pronto:r=>r.lit,
-  diz:r=>r.short?['<b>Curto-circuito!</b> Um fio liga direto o + no − da pilha. Já vi isso pegar fogo. Solte um lado.','alerta','ruim']:aoContrario()?['Ligou ao contrário. <b>LED só acende para um lado</b>: + com + e − com −.','surpreso']:null,
-  ok:'<b>Acendeu!</b> A corrente sai do +, passa pelo LED e volta para o −. Caminho completo.',humor:'surpreso'}];
-let erro=0;
-function tira(k){S.w[k].c='#C9D3DF';els.we[k].forEach(g=>g.firstChild.setAttribute('fill','#C9D3DF'));els.wp[k][1].setAttribute('stroke','#C9D3DF')}
-function aoContrario(){const l=S.w.map(w=>w.e.map(e=>e.t).sort().join());return l.includes('bm,lp')&&l.includes('bp,lm')}
-/* aros e linhas tracejadas: mostram para onde ir (so no comeco e quando pede dica) */
-function alvos(r){
-  const g=els.al;g.replaceChildren();if(!BC.dica||drag)return;const P=Object.fromEntries(nodes().map(n=>[n.id,n])),k=BC.passo;
-  const aro=(x,y,q)=>E('circle',{cx:x,cy:y,r:q||23,fill:'none',stroke:'#FF8A1F','stroke-width':5,class:'aro'},g);
-  const seta=(a,b)=>{E('path',{d:'M'+a.x+' '+a.y+'L'+b.x+' '+b.y,fill:'none',stroke:'#FF8A1F','stroke-width':5,'stroke-dasharray':'3 11','stroke-linecap':'round'},g);aro(b.x,b.y)};
-  const sel=i=>{const a=DET[i].a*Math.PI/180;aro(L.m[0]+125+92*Math.sin(a),L.m[1]+250-92*Math.cos(a),25)};
-  if(k===0)sel(1);
-  else if(k===1||k===2){const [a,b]=k===1?['bp','bm']:['bm','bp'];if(dial!==1)sel(1);else{if(r.tr!==a)seta(S.r,P[a]);if(r.tb!==b)seta(S.b,P[b])}}
-  else if(k===3){if(dial!==3)sel(3);else{const f=test[0]?1:0;if(!test[f]){if(r.tr!=='w'+f+'0')seta(S.r,P['w'+f+'0']);if(r.tb!=='w'+f+'1')seta(S.b,P['w'+f+'1'])}}}
-  else if(k===4){[['bp','lp'],['bm','lm']].forEach((q,i)=>q.forEach((t,j)=>{const e=S.w[i].e[j];if(!e.t)seta(e,P[t])}))}
-}
-BC.monta({nome:'Multímetro',passos:PASSOS,muda:()=>{if(els)render()},som:m=>{mute=m;if(m)beep(false);else audio();render()},
-  livre:()=>{dial=0;init()},livreFala:'Bancada livre! Meça a pilha, teste os fios e acenda o LED do seu jeito.',
-  livreDiz:r=>r.short?['<b>Curto-circuito!</b> Um fio liga direto o + no − da pilha. Desfaça essa ligação.','alerta','ruim']:dial===2&&(r.tr||r.tb)?['Em <b>V AC</b> a pilha dá zero. Ela é corrente contínua: use <b>V DC</b>.','surpreso']:dial===3&&r.conn?['<b>Bipou:</b> existe caminho para a corrente entre as duas pontas.','feliz']:dial===1&&r.volt?['São <b>'+Math.abs(r.volt).toFixed(2).replace('.',',')+' volts</b> entre as pontas.'+(r.volt<0?' O menos avisa que elas estão trocadas.':''),'feliz']:r.lit?['LED aceso: o circuito está fechado e passam uns 15 mA por ele.','surpreso']:null,
+   return perg?['Testou os dois. <b>Qual fio está partido?</b>','normal']:null},
+  ok:'Isso! Por fora parece novo, por dentro está partido. O olho não vê, o <b>multímetro acha</b>.'}];
+
+/* ---------- visor ---------- */
+function leitura(r){const d=dial();if(d===0)return['','','',false];
+ if(d===3){if(viva(r))return['OL','•)))','Ω',false];return r.conn?[(.2+Math.abs(jit)*.1).toFixed(1),'•)))','Ω',true]:['OL','•)))','Ω',false]}
+ const on=!r.solto;if(d===1){const v=on&&!r.ac?r.dc+(r.dc?jit*.02:0):0;return[Math.abs(v)<.005?'0.00':v.toFixed(2),'DC','V',false]}
+ const v=on&&r.ac?r.ca+(r.ca>1?jit*.3:0):0;return[v>=100?v.toFixed(1):v.toFixed(2),'AC','V',false]}
+let visto=false;
+function ve(){if(!B3||!visto)return;const r=solve(),l=leitura(r);if(B3.visor(...l))B3.pisca();if(l[3]!==ultConn){ultConn=l[3];beep(l[3])}BC.olha(r,!B3.drag);dicas(r)}
+
+/* ---------- aros e setas da dica, por cima do 3D ---------- */
+let al=null,ua='';
+function dicas(r){if(!al)return;const k=BC.passo;let h='';if(BC.dica&&!B3.drag&&k>=0){r=r||solve();const P={};B3.nos().forEach(n=>P[n.id]=B3.tela(n.x,n.y,n.z));const ps=c=>{const p=B3._pos(c);return B3.tela(p.x,p.y,p.z)};
+ const aro=(p,q)=>h+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${q||18}" fill="none" stroke="#fff" stroke-width="8" opacity=".75"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${q||18}" fill="none" stroke="#FF6A00" stroke-width="4.5" class="aro"/>`;
+ const seta=(a,b)=>{if(!a||!b)return;const d=`M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${b.x.toFixed(1)} ${b.y.toFixed(1)}`;h+=`<path d="${d}" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".6"/><path d="${d}" stroke="#FF6A00" stroke-width="4.5" stroke-dasharray="2 10" stroke-linecap="round"/>`;aro(b)};
+ const sel=i=>aro(B3.rot(i),27),liga=(a,b)=>{if(r.tr!==a)seta(ps('r'),P[a]);if(r.tb!==b)seta(ps('b'),P[b])};
+ if(k===0)sel(1);else if(k<3){dial()!==1?sel(1):k===1?liga('bp','bm'):liga('bm','bp')}
+ else if(k===3)dial()!==1?sel(1):liga('fp','fm');else if(k===4)sel(2);
+ else if(k===5||k===6)dial()!==2?sel(2):liga('tf','tn');
+ else if(k===7){if(dial()!==3)sel(3);else{const f=test[0]?1:0;if(!test[f])liga('w'+f+'0','w'+f+'1')}}}
+ if(h!==ua){ua=h;al.innerHTML=h}}
+
+/* ---------- modo livre ---------- */
+let lv='bat';
+const LIV=[['bat','Pilha 9 V'],['fonte','Fonte 24 V'],['t127','Tomada 127 V'],['t220','Tomada 220 V'],['fio','Testar fios']];
+function armaLivre(q){lv=q;if(q==='fio')B3.cena({src:null,w:[[[3.1,-7.3],[7.9,-7.3]],[[3.1,-2.1],[7.9,-2.1]]],pos:{r:[3.3,3.2],b:[7.2,3.2]}});else poeM(q)}
+const vg=(v,n)=>v.toFixed(n).replace('.',',');
+function livreDiz(r){const p=perigo(r);if(p)return p; const d=dial();if(tom(r)&&d===2&&viva(r)){const t=r.tr==='tt'||r.tb==='tt';if(r.ca<5)return['Neutro com terra: quase zero. É assim mesmo.','feliz'];if(t)return['Fase com terra: <b>'+vg(r.ca,0)+' volts</b>.','feliz'];return[r.ca>200?'<b>220 volts:</b> duas fases de 127. Em muitas cidades o 220 é fase e neutro.':'<b>127 volts</b> entre a fase e o neutro.','feliz']}
+ if(tom(r)&&d!==2&&(r.tr||r.tb))return['Tomada é corrente alternada: gire para <b>V&nbsp;AC</b>.','surpreso'];
+ if(!tom(r)&&r.src&&d===2&&r.tr&&r.tb)return['Em <b>V&nbsp;AC</b> a '+FONTE[r.src]+' dá zero. Ela é corrente contínua: use <b>V&nbsp;DC</b>.','surpreso'];
+ if(d===3&&r.src&&!tom(r)&&r.tr&&r.tb&&r.tr!==r.tb)return['Continuidade é só com o circuito <b>desligado</b>. Com energia, a leitura não vale.','alerta'];
+ if(d===3&&r.enc)return['<b>Bipou!</b> Pontas encostadas: o aparelho e os cabos estão bons. Faça esse teste antes de usar.','feliz'];
+ if(d===3&&r.conn)return['<b>Bipou:</b> existe caminho para a corrente entre as duas pontas.','feliz'];
+ if(d===1&&r.dc)return['São <b>'+vg(Math.abs(r.dc),1)+' volts</b> entre as pontas.'+(r.dc<0?' O menos avisa que elas estão trocadas.':''),'feliz'];return null}
+
+/* ---------- partida ---------- */
+const aviso=t=>{document.getElementById('car').innerHTML=t};
+function parte(){const pal=document.getElementById('mm');
+ try{B3=window.Bancada3D(pal,{muda:ve,toque:()=>audio(),clique:()=>tique(1500,.16),encaixe:()=>tique(520,.2),quadro:()=>dicas()})}catch(e){console.warn(e);location.replace('multimetro-simples.html');return}
+ document.getElementById('car').remove();al=document.createElementNS('http://www.w3.org/2000/svg','svg');al.setAttribute('aria-hidden','true');pal.appendChild(al);visto=true;
+ BC.monta({nome:'Multímetro',passos:PASSOS,muda:ve,som:m=>{mute=m;if(m)beep(false);else audio();ultConn=null;ve()},
+  livre:()=>{B3.dial=0;armaLivre('bat')},livreFala:'Bancada livre! Escolha o que medir e gire a chave para a função certa.',livreDiz,
+  livreBotoes:()=>LIV.map(([k,t])=>[t,()=>{B3.dial=0;armaLivre(k);ve()},{on:lv===k,cl:'tri',p:1}]),
   fim:{fala:'Mandou bem, {n}! Foi assim que eu comecei também.',titulo:'O que você já sabe fazer',
-   itens:['<b>Medir tensão:</b> V DC para pilha e bateria. V AC é para a rede elétrica, só com um profissional por perto.','<b>Testar continuidade:</b> bipou, o caminho está inteiro. Sempre com o circuito desligado.','<b>Fechar um circuito:</b> a corrente precisa de um caminho completo, do + até&nbsp;o&nbsp;−.'],
-   cert:{titulo:'Laboratório de Multímetro',texto:'mediu tensão, testou continuidade, encontrou um fio partido e acendeu um LED no simulador de multímetro.'},
-   prox:{nome:'Comandos elétricos',url:'laboratorios/comandos.html'}}});
+   itens:['<b>V&nbsp;DC:</b> pilha, bateria e fonte de 24 V. O sinal de menos avisa ponta trocada.','<b>V&nbsp;AC:</b> tomada de 127 e 220 V. Chave primeiro, pontas depois. De verdade, só com treinamento e equipamento de proteção.','<b>Continuidade:</b> bipou, o caminho está inteiro. Sempre com o circuito desligado.'],
+   cert:{titulo:'Laboratório de Multímetro',texto:'mediu tensão contínua e alternada, testou continuidade e encontrou um fio partido no simulador de multímetro.'},
+   prox:{nome:'Circuitos',url:'laboratorios/circuitos.html'}}});
+ setInterval(()=>{jit=Math.random()*2-1;if(!B3.drag&&!document.hidden)ve()},400)}
+Promise.race([Promise.all([document.fonts.load('700 40px Chakra'),document.fonts.load('700 40px Barlow')]),new Promise(k=>setTimeout(k,2500))]).catch(()=>{}).then(()=>requestAnimationFrame(parte));
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f125d56c27d24f99a3ac41567d6e7537"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
