@@ -8,6 +8,7 @@
   var D2R = Math.PI / 180, R2D = 180 / Math.PI;
   var G = { a1: 25, d1: 400, L2: 440, L3: 420, d6: 100, tool: 120 };
   var LIM = [[-170, 170], [-135, 35], [-120, 158], [-185, 185], [-120, 120], [-350, 350]];
+  var BASE = 130;   /* raio da coluna da base (mm) */
   var HOME = [0, -90, 90, 0, 90, 0];
   var cl = function (x, a, b) { return Math.max(a, Math.min(b, x)); };
   function Rx(a) { var c = Math.cos(a), s = Math.sin(a); return [[1, 0, 0], [0, c, -s], [0, s, c]]; }
@@ -39,6 +40,12 @@
     for (var i = 0; i < 6; i++) if (q[i] < LIM[i][0] - 1e-6 || q[i] > LIM[i][1] + 1e-6) return 'LIMITE A' + (i + 1);
     var f = fk(q);
     if (f.tcp[2] < 15 || f.wrist[2] < 40 || f.elbow[2] < 40) return 'COLISÃO COM O PISO';
+    /* pontas dos dedos e cantos da garra: (aberta, o pior caso) não entram no piso nem na base do próprio robô */
+    for (var s = -1; s < 2; s += 2) for (var z = -1; z < 2; z += 2) for (var k = 0; k < 2; k++) {
+      var p = add(f.wrist, mv(f.R, k ? [220, s * (GRIP.open + 6), z * 17.5] : [120, s * 45, z * 25]));
+      if (p[2] < 3) return 'COLISÃO COM O PISO';
+      if (p[2] < G.d1 && Math.hypot(p[0], p[1]) < BASE) return 'COLISÃO COM A BASE DO ROBÔ';
+    }
     return null;
   }
   /* cinemática inversa analítica (cotovelo para cima, braço à frente) para posição + orientação do flange */
@@ -100,8 +107,10 @@
   function newGrip() { return { gw: GRIP.open, tgt: 0 }; }
   function gripStep(g, dt, pc, q) {
     if (g.tgt) {
+      var antes = g.gw;
       g.gw = Math.max(pc.att ? GRIP.piece : GRIP.empty, g.gw - GRIP.speed * dt);
-      if (!pc.att && g.gw <= GRIP.piece + 0.01 && graspReady(q, pc)) { attach(q, pc); g.gw = GRIP.piece; }
+      /* só pega se os dedos passaram pela largura da peça agora: garra que já chegou fechada bate, não pega */
+      if (!pc.att && antes >= GRIP.piece - 0.01 && g.gw <= GRIP.piece + 0.01 && graspReady(q, pc)) { attach(q, pc); g.gw = GRIP.piece; }
     } else g.gw = Math.min(GRIP.open, g.gw + GRIP.speed * dt);
   }
   function setGrip(g, v, pc, q) { if (v === g.tgt) return; g.tgt = v; if (!v) release(q, pc); }
