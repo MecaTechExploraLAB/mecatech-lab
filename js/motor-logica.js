@@ -95,15 +95,24 @@
     }
     var X = []; for (i = n - 1; i >= 0; i--) { var s = B[i]; for (j = i + 1; j < n; j++) s = cx.sub(s, cx.mul(A[i][j], X[j])); X[i] = cx.div(s, A[i][i]); }
     var pot = function (no) { var i = r.idx[no]; return fonte[i] || X[pos[i]]; };
-    var fases = [[0, 0], [0, 0], [0, 0]], soma = 0, p2 = 0, imax = 0;
+    var fases = [[0, 0], [0, 0], [0, 0]], soma = 0, p2 = 0, imax = 0, imin = Infinity;
     BOBINAS.forEach(function (c) {
       var d = cx.sub(pot(c.a), pot(c.b)), ii = [d[0] * y, d[1] * y];
-      fases[c.fase] = cx.add(fases[c.fase], ii); soma += cx.abs(ii); p2 += cx.abs(ii) * cx.abs(ii); imax = Math.max(imax, cx.abs(ii));
+      fases[c.fase] = cx.add(fases[c.fase], ii); soma += cx.abs(ii); p2 += cx.abs(ii) * cx.abs(ii); imax = Math.max(imax, cx.abs(ii)); imin = Math.min(imin, cx.abs(ii));
     });
     var a1 = [Math.cos(2 * Math.PI / 3), Math.sin(2 * Math.PI / 3)], a2 = cx.mul(a1, a1);
     var s1 = cx.add(cx.add(fases[0], cx.mul(a1, fases[1])), cx.mul(a2, fases[2]));
     var s2 = cx.add(cx.add(fases[0], cx.mul(a2, fases[1])), cx.mul(a1, fases[2]));
-    return { f: cx.abs(s1) / 6, b: cx.abs(s2) / 6, P: p2 / 6, imax: imax, soma: soma };
+    return { f: cx.abs(s1) / 6, b: cx.abs(s2) / 6, P: p2 / 6, imax: imax, imin: imin, soma: soma };
+  }
+
+  /* ligação que não está na tabela, mas dá no mesmo para o motor (ex.: estrela paralela com 4-5-6 e 10-11-12 em dois pontos separados):
+     as seis bobinas com a mesma corrente, somando o campo e num só sentido */
+  function equivalente(fios, V) {
+    var s = resolver(fios, V), g = Math.max(s.f, s.b), m = Math.min(s.f, s.b);
+    if (!(g > 0.05) || m > 0.02 * g || s.imax - s.imin > 0.02 * g || Math.abs(g - s.imax) > 0.02 * g) return null;
+    for (var i = 0; i < TENSOES.length; i++) if (Math.abs(V / g / TENSOES[i] - 1) < 0.02) return { tensao: TENSOES[i], perm: s.f > s.b ? 0 : 3, sentido: s.f > s.b ? 'normal' : 'invertido' };
+    return null;
   }
 
   /* ---- diagnóstico completo ---- */
@@ -120,7 +129,7 @@
         res.detalhes = ['Cada linha (L1, L2, L3) deve ir a um conjunto de terminais diferente.']; return res;
       }
     }
-    var id = identificar(fios);
+    var id = identificar(fios) || (conectadas.length === 3 ? equivalente(fios, V) : null);
     if (id) {
       var Vc = id.tensao, k = V / Vc, bob = Math.round(VBOBINA * k);
       res.config = { tensao: Vc, nome: CONF[Vc].nome, curto: CONF[Vc].curto, perm: id.perm }; res.sentido = id.sentido; res.f = k; res.b = 0;
@@ -128,7 +137,7 @@
         res.estado = 'ok'; res.titulo = 'Ligação correta'; res.partida = true; res.P = 1;
         res.texto = 'Ligação ' + CONF[Vc].nome + ' para ' + V + ' V. Cada bobina recebe ' + VBOBINA + ' V, a tensão nominal. Sentido de giro: ' + (id.sentido === 'normal' ? 'horário' : 'anti-horário (duas fases trocadas)') + '.';
       } else if (k > 1) {
-        res.estado = 'sobretensao'; res.titulo = 'Ligação perigosa: sobretensão'; res.partida = true; res.P = k * k; res.risco = k >= 1.3 ? 'queima' : 'aquece';
+        res.estado = 'sobretensao'; res.titulo = 'Ligação perigosa: sobretensão'; res.partida = true; res.P = Math.max(k * k, 1.75); res.risco = 'queima'; /* acima da nominal o ferro satura e a corrente dispara */
         res.texto = 'Você montou ' + CONF[Vc].nome + ', própria para ' + Vc + ' V, mas alimentou com ' + V + ' V. Cada bobina recebe ' + bob + ' V (nominal: ' + VBOBINA + ' V) e a corrente chega a ' + Math.round(k * 100) + '% da nominal. Sobrecorrente aquece o enrolamento e pode queimar o motor.';
         res.detalhes = ['Para ' + V + ' V a ligação correta é ' + CONF[V].nome + '.'];
       } else {
@@ -160,7 +169,7 @@
       res.risco = 'aquece'; res.partida = false; res.P = Math.max(s.P, 2.5);
       res.texto = 'O campo magnético ficou desequilibrado (as bobinas não somam seus fluxos, por exemplo, uma bobina invertida). O motor vibra, faz ruído, não gira direito e esquenta.';
     } else {
-      res.risco = 'aquece'; res.partida = false; res.P = Math.max(s.P, 1.5);
+      res.risco = 'queima'; res.partida = false; res.P = Math.max(s.P, 2); /* rotor travado: esquenta ate queimar */
       res.texto = 'Essa montagem não corresponde a nenhuma ligação padrão de 12 terminais para ' + V + ' V. O motor não funciona como deveria e pode esquentar.';
     }
     return res;
@@ -168,7 +177,7 @@
   function placa(V) {
     var m = {
       220: ['L1 ← 1, 6, 7 e 12', 'L2 ← 2, 4, 8 e 10', 'L3 ← 3, 5, 9 e 11'],
-      380: ['L1 ← 1 e 7', 'L2 ← 2 e 8', 'L3 ← 3 e 9', 'Unir entre si: 4, 5, 6, 10, 11 e 12'],
+      380: ['L1 ← 1 e 7', 'L2 ← 2 e 8', 'L3 ← 3 e 9', 'Unir: 4, 5 e 6', 'Unir: 10, 11 e 12', 'Os dois grupos podem ficar separados ou juntos'],
       440: ['L1 ← 1 e 12', 'L2 ← 2 e 10', 'L3 ← 3 e 11', 'Unir: 4 com 7, 5 com 8 e 6 com 9'],
       760: ['L1 ← 1', 'L2 ← 2', 'L3 ← 3', 'Unir: 4 com 7, 5 com 8 e 6 com 9', 'Unir entre si: 10, 11 e 12']
     };
