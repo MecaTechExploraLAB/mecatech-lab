@@ -33,14 +33,20 @@
   function pinta() { if (!pronto) return; if (C3) C3.pinta(s); else if (!espera) { var h = P.des(s, D); if (h !== ant) { ant = h; document.getElementById('sc').innerHTML = h; } if (P.vivo) P.vivo(s); } BC.olha(s, true); aros(); }
   /* pele 3D da peca: troca so o desenho; estado, missoes e textos continuam os mesmos. Sem 3D, volta o desenho antigo */
   var C3 = null, espera = true, al = null, ua = '';
-  function aros() { if (!al || !C3) return; var h = ''; if (BC.dica && BC.passo >= 0) C3.aros(s, BC.passo).forEach(function (q) { var p = C3.B.tela(q[0][0], q[0][1], q[0][2]), r = Math.abs(C3.B.tela(q[0][0] + q[1], q[0][1], q[0][2]).x - p.x), c = '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="none" '; h += c + 'stroke="#fff" stroke-width="8" opacity=".7"/>' + c + 'stroke="#FF6A00" stroke-width="4.5" class="aro"/>'; }); if (h !== ua) { ua = h; al.innerHTML = h; } }
+  function aros() { if (!al || !C3) return; var h = ''; if (BC.dica && BC.passo >= 0) C3.aros(s, BC.passo).forEach(function (q) { var p = C3.B.tela(q[0][0], q[0][1], q[0][2]), r = Math.abs(C3.B.tela(q[0][0] + q[1], q[0][1], q[0][2]).x - p.x), c = '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="none" '; h += c + 'stroke="#fff" stroke-width="8" opacity=".7"/>' + c + 'stroke="#FF6A00" stroke-width="4.5" class="aro"/>'; }); 
+    function rd(p, r, cor) { return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + r + '" fill="none" stroke="#fff" stroke-width="7" opacity=".75"/><circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + r + '" fill="none" stroke="' + cor + '" stroke-width="4"/>'; }
+    var F = C3.fios, T = function (q) { return C3.B.tela(q[0], q[1], q[2]); };
+    if (F) { if (F.sel && F.pos[F.sel] && !F.bloqueado) h += rd(T(F.pos[F.sel].alvo), 15, '#0068C9'); if (F.drag && F.drag.alvo) h += rd(T(F.pos[F.drag.alvo].alvo), 17, '#1E9E4A');
+      var st = BC.dica && !F.drag && BC.passo >= 0 && !acabou() && C3.seta(s, BC.passo); if (st) { var a = T(st[0]), b = T(st[1]), d = 'M' + a.x.toFixed(1) + ' ' + a.y.toFixed(1) + 'L' + b.x.toFixed(1) + ' ' + b.y.toFixed(1); h += '<path d="' + d + '" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".6"/><path d="' + d + '" stroke="#FF6A00" stroke-width="4.5" stroke-dasharray="2 10" stroke-linecap="round"/>' + rd(a, 15, '#FF6A00') + rd(b, 15, '#FF6A00'); } }
+    if (h !== ua) { ua = h; al.innerHTML = h; } }
   function carrega3d(fila, ok, nao) { (function q() { if (fila.length) { var e = document.createElement('script'); e.src = '../js/' + fila.shift(); e.onload = q; e.onerror = nao; document.body.appendChild(e); return; }
     Promise.race([Promise.all([document.fonts.load('700 40px Chakra'), document.fonts.load('700 40px Barlow')]), new Promise(function (k) { setTimeout(k, 2500); })]).catch(function () {}).then(function () { try { ok(); } catch (e) { console.warn(e); nao(); } }); })(); }
+  function acabou() { return !s.livre && !!document.querySelector('.bc-fala.bom'); }
   function pele(p) {
     var mm = document.createElement('div'); mm.className = 'mm'; mm.style.borderTop = 0; mm.innerHTML = '<div class="car">Montando a bancada…</div>'; svg.parentNode.insertBefore(mm, svg); svg.style.display = 'none';
-    carrega3d(['vendor/three.min.js', 'bancada3d.js?v=6', 'comandos-aulas.js?v=4'], function () {
-      var c = ComandosPeca(mm, p.id, { a: A, h: H, quadro: function () { aros(); } }); mm.querySelector('.car').remove(); al = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); al.setAttribute('aria-hidden', 'true'); mm.appendChild(al); c.B.R.domElement.setAttribute('aria-label', 'Bancada 3D: ' + p.nome + '. Use os botões ao lado para mexer.'); C3 = c; espera = false; window.PECA3D = c; pinta();
-    }, function () { espera = false; C3 = null; mm.remove(); svg.style.display = ''; ant = ''; pinta(); });
+    carrega3d(['vendor/three.min.js', 'bancada3d.js?v=6', 'comandos-aulas.js?v=5'], function () {
+      var c = ComandosPeca(mm, p.id, { a: function (a, v) { if (!acabou()) A(a, v); }, fim: acabou, w: function () { A('w'); }, cor: function (w) { return P.cor(s, w); }, falta: function (k) { return P.falta(s, k); }, h: H, quadro: function () { aros(); } }); mm.querySelector('.car').remove(); al = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); al.setAttribute('aria-hidden', 'true'); mm.appendChild(al); c.B.R.domElement.setAttribute('aria-label', 'Bancada 3D: ' + p.nome + '. Use os botões ao lado para mexer.'); C3 = c; espera = false; window.PECA3D = c; pinta();
+    }, function () { espera = false; C3 = null; CMD.sem3d = true; mm.remove(); svg.style.display = ''; ant = ''; pinta(); });
   }
   function A(a, v) { if (P.act[a]) { P.act[a](s, v); clique(v === false ? 130 : 0); } pinta(); }
   /* botao de segurar: garante um tempinho apertado para dar para ver */
@@ -79,7 +85,7 @@
     c.after(BC.rodape());
     /* painel 3D por cima da lista; sem 3D, fica so a lista */
     var mm = document.createElement('div'); mm.className = 'mm'; mm.innerHTML = '<div class="car">Montando o painel…</div>'; c.insertBefore(mm, c.querySelector('.pecas'));
-    carrega3d(['vendor/three.min.js', 'bancada3d.js?v=6', 'comandos-cena.js?v=3'], function () { window.PAINEL = ComandosCena(mm, function (id) { location.hash = id; }); mm.firstChild.remove(); }, function () { mm.remove(); });
+    carrega3d(['vendor/three.min.js', 'bancada3d.js?v=6', 'comandos-cena.js?v=4'], function () { window.PAINEL = ComandosCena(mm, function (id) { location.hash = id; }); mm.firstChild.remove(); }, function () { mm.remove(); });
   }
   window.CMD = {
     reg: function (p) { L.push(p); BY[p.id] = p; },

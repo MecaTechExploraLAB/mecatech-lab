@@ -2,7 +2,7 @@
 window.ComandosCena=function(pal,abre){
 /* tela larga (PC): a porta com os botoes fica ao lado */
 const LG=pal.clientWidth/(pal.clientHeight||1)>1.5,XF=LG?11.6:36;
-const zonas=[['disjuntor',-9.3,-4.6,-9.8,-2.6,4],['contatora',-3.1,1.3,-9.6,-2.9,4.6],['termico',-3.1,1.3,-2.8,2.3,3.9],['rele',2.3,5.6,-9.8,-2.7,4.6],['gnd',6.3,9.5,-9,-3.4,3],...(LG?[['botoeira',13.2,24.8,-10.4,-5.2,2],['seletora',16.4,21,-2.2,3,2]]:[['botoeira',-9.2,2.2,7,12.2,2],['seletora',3.3,7.5,7,12.2,2]])];
+const zonas=[['disjuntor',-9.3,-4.6,-9.8,-2.6,4],['contatora',-3.1,1.3,-9.6,-2.9,4.6],['termico',-3.1,1.3,-2.8,2.3,3.9],['rele',2.3,5.6,-9.8,-2.7,4.6],['gnd',6.3,9.5,-9,-3.4,3],...(LG?[['botoeira',13.2,24.8,-10.4,-5.2,2],['seletora',13.2,18,-2.2,3,2],['fimdecurso',19,24.6,-2.2,3.4,2]]:[['botoeira',-9.2,2.2,7,12.2,2],['seletora',2.1,5.5,7,12.2,2],['fimdecurso',6,9.9,6.6,12.4,2]])];
 const acha=p=>{let m=null,d=1e9;for(const z of Z)if(B.toca(p,z.m)){const q=B.tela((z.a[1]+z.a[2])/2,z.a[5]/2,(z.a[3]+z.a[4])/2),e=Math.hypot(q.x-p.x,q.y-p.y);if(e<d){d=e;m=z.a[0]}}return m};
 const Z=[],B=Base3D(pal,{area:LG?[-10.3,25.2,-12.8,5.4]:[-10.1,10.1,-12.6,12.4],pega:()=>null,pode:(p,tq)=>!tq&&!!acha(p)}),{T,S,M,MF,cil,bx,ext,rr,v3,deita,oclu,halo,tex,rb,ti,imp,fosco,metal,furo,boca,ledq,perfil,chapa,din,canaleta,plaq,G2}=B;
 const RAL=0xA4A9AC,PRETO=0x1b1d21,G=(x,z,y=0)=>{const g=new T.Group();g.position.set(x,y,z);S.add(g);return g};
@@ -47,13 +47,14 @@ const b22=(x,y,z,c,tipo,t1)=>{const g=G(x,z,y);oclu(g,0,0,2.6,2.6,.3,.0);if(t1){
 
 chapa();canaleta(-11.9,2.3,2.4,1,-36,XF);din(-6.2,-36,XF);disj(-6.9,-6.2,3,'C16');contat(-.9,-6.2,'K1');releb(3.95,-6.2);bornes(7.8,-6.2,[['1'],['2'],['PE','pe']]);termico(-.9,-.4);canaleta(4.1,1.9,2.2,1,-36,XF);
  /* porta com botoes */{const g=LG?G(37.4,0):G(0,10.2);ext(LG?rr(50,70,.2):rr(80,10,.2),.9,.12,fosco(0x8F969B),g)}
- b22(LG?15:-7.4,.9,LG?-7.6:9.6,0x1E8E46,'push','LIGA');b22(LG?18.6:-3.9,.9,LG?-7.6:9.6,0xB3130F,'push','DESLIGA');b22(LG?22.7:.1,.9,LG?-7.7:9.5,0xB3130F,'cog');b22(LG?18.6:5.4,.9,LG?.8:9.6,0,'sel','');
+ b22(LG?15:-7.4,.9,LG?-7.6:9.6,0x1E8E46,'push','LIGA');b22(LG?18.6:-3.9,.9,LG?-7.6:9.6,0xB3130F,'push','DESLIGA');b22(LG?22.7:.1,.9,LG?-7.7:9.5,0xB3130F,'cog');b22(LG?15.6:3.8,.9,LG?.8:9.6,0,'sel','');
+ /* micro fim de curso com haste e rolete */{const g=G(LG?21.6:7.9,LG?-.1:8.7,.9);oclu(g,0,0,2.2,2.9,.3,.5);ext(rr(2.2,2.9,.25),1.3,.12,fosco(0xE0A80A),g);imp(g,0,1.3,.1,1.9,1,c=>ti(c,'FC',.95,.53,.9,'#0B1F45','center','Chakra'));for(const a of[-.78,.78])for(const b of[-1.12,1.12])cil(.14,.14,.06,metal(0xC8CCD0,.3),g,a,1.32,b,16);const h=new T.Group();h.position.set(0,.8,1.3);h.rotation.y=.45;g.add(h);bx(.26,.26,1.5,metal(0xC8CCD0,.3),h,0,0,.7);cil(.38,.38,.45,fosco(0x15171a),h,0,0,1.5,28)}
  const C=[0xB3151A,0x17191d,0x1F5FBF];C.forEach((c,i)=>{const px=-8.4+i*1.5,k=-2.4+i,q=i*.36;reto([[px,1.75,-9.6],[px,1.75,-10.6],[px,1.75,-12]],c,.16);ponteira(px,1.75,-9.7,-1,c,.16);
   fiar([px,1.75,-2.7,1],[k,1.75,-9.5,-1],[[px,-1.1+(2-i)*.36],[-4.35+i*.36,-1.1+(2-i)*.36],[-4.35+i*.36,-10.35+q-.35],[k,-10.35+q-.35]],c,{r:.15,s:.6,t:.3});
   reto([[-2.5+i*.8,1.65,2.1],[-2.5+i*.8,1.65,3.6]],c,.15);ponteira(-2.5+i*.8,1.65,2.15,1,c,.15)});
  for(const[x,c]of[[3.02,0xC2C6CA],[3.95,0x1F5FBF],[4.88,0xC2C6CA]]){reto([[x,1.45,-9.5],[x,1.45,-12]],c,.11);ponteira(x,1.45,-9.6,-1,c,.11);reto([[x,1.45,-2.8],[x,1.45,-1.4],[x,.5,-.9],[x,.5,2],[x,1,3.6]],c,.11);ponteira(x,1.45,-2.8,1,c,.11)}
  for(const[x,c]of[[6.88,0x17191d],[7.8,0x1F5FBF],[8.72,0x2E8B3D]]){reto([[x,1.45,-8.7],[x,1.45,-12]],c,.15);ponteira(x,1.45,-8.8,-1,c,.15);reto([[x,1.45,-3.6],[x,1.45,-2.4],[x,.5,-1.9],[x,.5,2.2],[x,1,3.6]],c,.15);ponteira(x,1.45,-3.6,1,c,.15)}
- [['5 Disjuntor',-6.9,2.62,-11.9,4],['3 Contatora',-.9,2.62,-11.9,4.1],['6 Relé',3.95,2.62,-11.9,2.7],['1 GND',7.9,2.62,-11.9,2.7],['4 Relé térmico',-6.1,.02,1.2,5],...(LG?[['2 Botoeira',18.6,.92,-11.4,4],['7 Seletora',18.6,.92,-3.2,4]]:[['2 Botoeira',-4,2.42,4.1,4],['7 Seletora',5.4,2.42,4.1,4]])].forEach(q=>plaq(q[1],q[2],q[3],q[0],q[4]));
+ [['5 Disjuntor',-6.9,2.62,-11.9,4],['3 Contatora',-.9,2.62,-11.9,4.1],['6 Relé',3.95,2.62,-11.9,2.7],['1 GND',7.9,2.62,-11.9,2.7],['4 Relé térmico',-6.1,.02,1.2,5],...(LG?[['2 Botoeira',18.6,.92,-11.4,4],['7 Seletora',15.6,.92,-3.2,4],['8 Fim de curso',21.6,.92,-3.2,5]]:[['2 Botoeira',-4.6,2.42,4.1,4],['7 Seletora',2.7,2.42,4.1,3.9],['8 Fim de curso',7.6,2.42,4.1,4.9]])].forEach(q=>plaq(q[1],q[2],q[3],q[0],q[4]));
 for(const a of zonas){const m=new T.Mesh(new T.BoxGeometry(a[2]-a[1],a[5],a[4]-a[3]));m.position.set((a[1]+a[2])/2,a[5]/2,(a[3]+a[4])/2);m.visible=false;S.add(m);Z.push({a,m})}
 const cv=B.R.domElement;cv.setAttribute('role','img');cv.tabIndex=-1;cv.setAttribute('aria-label','Painel de comandos com disjuntor, contatora, relé térmico, relé, borne de terra, botoeira e seletora. Use a lista abaixo para abrir cada peça.');
 cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),q=acha({x:e.clientX-r.left,y:e.clientY-r.top});if(q)abre(q)});return B};
