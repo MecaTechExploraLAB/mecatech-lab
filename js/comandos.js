@@ -81,11 +81,8 @@
   function estante() {
     var c = document.querySelector('.bc-corpo'), f = feitos(), sv = function (p) { return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
     var bar = document.createElement('header'); bar.className = 'bc-bar'; bar.innerHTML = '<a class="bt vol" href="../lab.html" aria-label="Voltar a explorar">' + sv('<path d="M14 5l-7 7 7 7"/>') + 'Explorar</a><div class="nm"><h1>Comandos elétricos</h1></div><span style="width:46px"></span>'; document.body.insertBefore(bar, document.body.firstChild);
-    c.innerHTML = '<div class="bc-fala"><div class="cara">' + PINO.tecnico('feliz') + '</div><p><b>Toque numa peça</b> do painel. Eu mostro como funciona e que defeito ela dá. Começando? Siga os números.</p></div><nav class="pecas" aria-label="Peças">' + L.map(function (p, i) { return '<a href="#' + p.id + '"><svg viewBox="0 0 48 48" aria-hidden="true">' + p.ic + '</svg><span><b>' + (i + 1) + '. ' + p.nome + '</b><small>' + p.ds + '</small></span>' + (f[p.id] ? '<i aria-label="Concluído">✓</i>' : '') + '</a>'; }).join('') + '</nav>';
+    c.innerHTML = '<div class="bc-fala"><div class="cara">' + PINO.tecnico('feliz') + '</div><p><b>Toque numa peça.</b> Eu mostro como funciona e que defeito ela dá. Começando? Siga os números.</p></div><nav class="est" aria-label="Peças">' + L.map(function (p, i) { return '<a href="#' + p.id + '"><img src="../imagens/p3-' + p.id + '.webp" alt="" width="880" height="660"><span class="n">' + (i + 1) + '</span><span class="t"><b>' + p.nome + '</b><small>' + p.ds + '</small></span>' + (f[p.id] ? '<i aria-label="Concluído">✓</i>' : '') + '</a>'; }).join('') + '</nav>';
     c.after(BC.rodape());
-    /* painel 3D por cima da lista; sem 3D, fica so a lista */
-    var mm = document.createElement('div'); mm.className = 'mm'; mm.innerHTML = '<div class="car">Montando o painel…</div>'; c.insertBefore(mm, c.querySelector('.pecas'));
-    carrega3d(['vendor/three.min.js', 'bancada3d.js?v=6', 'comandos-cena.js?v=4'], function () { window.PAINEL = ComandosCena(mm, function (id) { location.hash = id; }); mm.firstChild.remove(); }, function () { mm.remove(); });
   }
   window.CMD = {
     reg: function (p) { L.push(p); BY[p.id] = p; },
