@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Motor trifásico de 12 pontas: simulador grátis | MecaTech LAB</title>
+<meta name="description" content="Ligue um motor trifásico de 12 pontas no simulador: 380 V, 440 V, inversão de giro, falta de fase e motor queimado. Grátis, no celular ou no computador.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../imagens/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/identidade.css?v=15">
+<link rel="stylesheet" href="../css/bancada.css?v=5">
+</head>
+<body class="bc" data-page="motor">
+<main class="bc-corpo"><div class="bc-palco">
+<svg id="stage" viewBox="0 0 456 462" role="application" aria-label="Caixa de ligação com 12 terminais, rede trifásica e motor. Arraste de um terminal a outro para ligar um fio.">
+<defs>
+<linearGradient id="gBench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7FBFF"/><stop offset="1" stop-color="#D3E6F7"/></linearGradient>
+<pattern id="gGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#0B1F4514"/></pattern>
+<linearGradient id="gCx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8794A6"/><stop offset="1" stop-color="#5E6B7E"/></linearGradient>
+<linearGradient id="gPl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3330"/><stop offset="1" stop-color="#26211F"/></linearGradient>
+<radialGradient id="gLat" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#FFE9A8"/><stop offset=".6" stop-color="#D9A441"/><stop offset="1" stop-color="#93691F"/></radialGradient>
+<linearGradient id="gAco" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0F3F6"/><stop offset="1" stop-color="#AEB8C4"/></linearGradient>
+</defs>
+<g id="gS"></g><g id="gF"></g><g id="gL" pointer-events="none"></g><g id="gA" pointer-events="none"></g>
+</svg>
+</div></main>
+<script src="../js/config.js"></script>
+<script src="../js/sessao.js?v=6" defer></script>
+<script src="../js/aprendizado.js?v=16"></script>
+<script src="../js/pino.js?v=1"></script>
+<script src="../js/bancada.js?v=4"></script>
+<script src="../js/motor-logica.js?v=13"></script>
+<script src="../js/fiacao.js?v=13"></script>
+<script>
+const ML=MotorLogica,$=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',svg=$('stage'),gS=$('gS'),gL=$('gL'),gA=$('gA'),FONT='Chakra,Arial,sans-serif';
+const E=(t,a,p,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;(p||gS).appendChild(e);return e};
+const CX=[62,138,214],CY=[160,238,316,394],YL=62,M=[360,232,74],FASE={L1:'#E5342B',L2:'#F5B700',L3:'#3B82F6'};
+let VT=380,TT=[],G={},fio,mot,mudo=false,rede={};
+const novo=()=>({on:false,T:25,queimado:false,rpm:0,ang:0,res:null,tOk:0,tOn:0,trip:false});mot=novo();
+
+/* ---------- desenho ---------- */
+const tx=(x,y,s,sz,f,anc,p)=>E('text',{x,y,'text-anchor':anc||'middle','font-size':sz,'font-weight':700,fill:f,'font-family':FONT},p,s);
+function desenhar(){
+  E('rect',{x:-600,width:1656,height:462,fill:'url(#gBench)'});E('rect',{x:-600,width:1656,height:462,fill:'url(#gGrid)'});
+  /* cabos da rede chegando por cima */
+  CX.forEach((x,i)=>{const c=FASE['L'+(i+1)];E('path',{d:'M'+x+' -6V44',stroke:'#0B1F45','stroke-width':13});E('path',{d:'M'+x+' -6V44',stroke:c,'stroke-width':8})});
+  /* caixa de ligacao */
+  E('rect',{x:8,y:26,width:260,height:428,rx:18,fill:'url(#gCx)',stroke:'#0B1F45','stroke-width':3});
+  E('rect',{x:20,y:38,width:236,height:404,rx:10,fill:'url(#gPl)',stroke:'#0B1F45','stroke-width':2});
+  [[20,38],[256,38],[20,442],[256,442]].forEach(([x,y])=>{const a=x<100?-3:3,b=y<100?-3:3;E('circle',{cx:x+a,cy:y+b,r:5,fill:'#C5CED8',stroke:'#0B1F45','stroke-width':1.5})});
+  E('path',{d:'M30 108H246',stroke:'#ffffff30','stroke-width':2,'stroke-dasharray':'5 6'});
+  CX.forEach((x,i)=>borne('L'+(i+1),x,YL,'L'+(i+1),FASE['L'+(i+1)]));
+  for(let i=0;i<12;i++)borne('T'+(i+1),CX[i%3],CY[i/3|0],String(i+1));
+  /* painel da rede */
+  E('rect',{x:282,y:14,width:162,height:76,rx:12,fill:'url(#gAco)',stroke:'#0B1F45','stroke-width':3});
+  E('rect',{x:292,y:24,width:104,height:56,rx:6,fill:'#10231A',stroke:'#0B1F45','stroke-width':2});
+  tx(344,40,'REDE',11,'#8CF0B4');G.v=tx(344,68,'',25,'#8CF0B4');
+  G.lp=E('circle',{cx:420,cy:42,r:10,fill:'#5E6B7E',stroke:'#0B1F45','stroke-width':2.5});G.st=tx(420,72,'OFF',12,'#0B1F45');
+  /* motor de frente (lado do ventilador) */
+  const [x,y,R]=M;
+  E('path',{d:'M'+(x-62)+' '+(y+52)+'L'+(x-76)+' '+(y+92)+'H'+(x+76)+'L'+(x+62)+' '+(y+52)+'Z',fill:'#3D5273',stroke:'#0B1F45','stroke-width':3,'stroke-linejoin':'round'});
+  E('rect',{x:x-84,y:y+88,width:168,height:10,rx:3,fill:'#2C3E5C',stroke:'#0B1F45','stroke-width':2.5});
+  E('rect',{x:x-30,y:y-R-17,width:60,height:24,rx:5,fill:'#4E6489',stroke:'#0B1F45','stroke-width':3});
+  G.al=E('g',{});for(let a=0;a<360;a+=12){const q=a*Math.PI/180;E('path',{d:'M'+(x+(R-6)*Math.cos(q))+' '+(y+(R-6)*Math.sin(q))+'L'+(x+(R+5)*Math.cos(q))+' '+(y+(R+5)*Math.sin(q)),stroke:'#0B1F45','stroke-width':5,'stroke-linecap':'round'},G.al)}
+  G.casa=E('circle',{cx:x,cy:y,r:R,fill:'#4E6489',stroke:'#0B1F45','stroke-width':3});
+  E('circle',{cx:x,cy:y,r:R*.83,fill:'#13233F'});
+  G.fan=E('g',{});for(let i=0;i<7;i++)E('path',{d:'M0 0Q'+R*.34+' '+(-R*.28)+' '+R*.76+' '+(-R*.12)+'Q'+R*.6+' '+R*.2+' 0 0Z',fill:i?'#8FB4DE':'#FF8A1F',stroke:'#0B1F45','stroke-width':1.5,transform:'rotate('+i*360/7+')'},G.fan);
+  E('circle',{r:R*.17,fill:'#D9E2EC',stroke:'#0B1F45','stroke-width':2.5},G.fan);
+  [.36,.6].forEach(k=>E('circle',{cx:x,cy:y,r:R*k,fill:'none',stroke:'#0B1F45','stroke-width':2.5,opacity:.75}));
+  [0,45,90,135].forEach(a=>{const q=a*Math.PI/180,c=R*.83;E('path',{d:'M'+(x-c*Math.cos(q))+' '+(y-c*Math.sin(q))+'L'+(x+c*Math.cos(q))+' '+(y+c*Math.sin(q)),stroke:'#0B1F45','stroke-width':2.5,opacity:.75})});
+  G.seta=E('path',{fill:'none',stroke:'#FF8A1F','stroke-width':6,'stroke-linecap':'round','stroke-linejoin':'round',opacity:0});
+  G.fum=E('g',{opacity:0});[[-26,0,20],[8,-14,26],[34,4,18]].forEach(([a,b,r])=>E('circle',{cx:x+a,cy:y-46+b,r,fill:'#5B6470',opacity:.8,class:'fum'},G.fum));
+  /* mostradores */
+  E('rect',{x:282,y:346,width:162,height:100,rx:12,fill:'#fff',stroke:'#0B1F45','stroke-width':3});
+  tx(296,370,'Rotação',13,'#465672','start');G.rpm=tx(432,371,'0 rpm',17,'#0B1F45','end');
+  tx(296,398,'Temperatura',13,'#465672','start');G.tmp=tx(432,399,'25 °C',17,'#0B1F45','end');
+  E('rect',{x:296,y:412,width:136,height:16,rx:8,fill:'#E3EBF4',stroke:'#0B1F45','stroke-width':2});G.bar=E('rect',{x:298,y:414,width:0,height:12,rx:6,fill:'#15803D'});
+}
+function borne(id,x,y,txt,cor){TT.push({id,x,y});
+  E('rect',{x:x-24,y:y-24,width:48,height:48,rx:8,fill:cor||'#4A423E',stroke:'#0B1F45','stroke-width':2});
+  E('circle',{cx:x,cy:y,r:16,fill:'url(#gLat)',stroke:'#0B1F45','stroke-width':2});
+  E('path',{d:[0,1,2,3,4,5].map(i=>(i?'L':'M')+(x+9*Math.cos(i*Math.PI/3)).toFixed(1)+' '+(y+9*Math.sin(i*Math.PI/3)).toFixed(1)).join('')+'Z',fill:'#F4D27A',stroke:'#6E4E14','stroke-width':1.5});
+  E('rect',{x:x-38,y:y-34,width:txt.length>1?26:20,height:20,rx:5,fill:'#fff',stroke:'#0B1F45','stroke-width':1.5},gL);tx(x-38+(txt.length>1?13:10),y-19,txt,15,'#0B1F45','middle',gL)}
+/* fios: na mesma coluna abre para o lado; no resto, barriga leve */
+function caminho(a,b,i){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;let k=d<90?12:18+d*.13;if(Math.abs(dx)<2){k*=a.x>200?-1:1;if(dy<0)k=-k;return 'M'+a.x+' '+a.y+'Q'+(a.x+dx/2+(dy<0?-k:k)*1.5)+' '+(a.y+dy/2)+' '+b.x+' '+b.y}
+  return 'M'+a.x+' '+a.y+'Q'+(a.x+dx/2)+' '+(a.y+dy/2+k*1.4+(i%3)*5)+' '+b.x+' '+b.y}
+function cor(w){const l=['L1','L2','L3'].find(n=>w[0]===n||w[1]===n)||(rede.idx&&['L1','L2','L3'].find(n=>rede.idx[n]===rede.idx[w[0]]));return FASE[l]||'#E58A3C'}
+const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const setT=(e,v)=>{if(e.textContent!==v)e.textContent=v};
+const gira=()=>mot.on&&mot.res&&mot.res.partida&&['ok','sobretensao','subtensao'].includes(mot.res.estado);
+function pintar(){
+  const [x,y,R]=M,r=mot.res,rod=gira(),trava=mot.on&&r&&!rod&&r.estado!=='aberto',j=trava?(Math.random()-.5)*4:0;
+  G.fan.setAttribute('transform','translate('+(x+j)+','+(y+j)+') rotate('+(mot.ang*180/Math.PI)%360+')');
+  G.casa.setAttribute('fill',mix('#4E6489','#D92D23',Math.min(1,Math.max(0,(mot.T-60)/95))));G.fum.setAttribute('opacity',mot.queimado?1:0);
+  G.bar.setAttribute('width',132*Math.min(1,Math.max(0,(mot.T-25)/130)));G.bar.setAttribute('fill',mot.T>120?'#D92D23':mot.T>85?'#F08A24':'#15803D');
+  setT(G.tmp,Math.round(mot.T)+' °C');setT(G.rpm,Math.round(mot.rpm)+' rpm');setT(G.v,VT+' V');
+  setT(G.st,mot.trip?'CAIU':mot.on?'ON':'OFF');G.lp.setAttribute('fill',mot.trip?'#FF7070':mot.on?'#3FD98B':'#5E6B7E');
+  const inv=r&&r.sentido==='invertido';G.seta.setAttribute('opacity',rod&&mot.rpm>300?1:0);
+  if(rod){const q=inv?-1:1,k=R+17;G.seta.setAttribute('d','M'+(x-q*k*.94)+' '+(y-k*.34)+'A'+k+' '+k+' 0 0 '+(inv?0:1)+' '+(x-q*k*.5)+' '+(y-k*.866)+'m'+(-q*14)+' '+(-3)+'l'+(q*14)+' 3l'+(-q*3)+' 14')}
+}
+/* ---------- fisica (mesma do simulador anterior) ---------- */
+function passo(dt){
+  const r=mot.res;
+  if(mot.on&&r){mot.tOn+=dt;const P=r.estado==='aberto'?0:r.P;mot.T+=(25+80*P-mot.T)*Math.min(1,dt/6);const roda=gira();
+    mot.rpm+=((roda?1750*Math.min(1,Math.max(.5,r.f)):0)-mot.rpm)*Math.min(1,dt*1.2);mot.tOk=roda&&r.estado==='ok'?mot.tOk+dt:0;
+    if(mot.T>=155){mot.queimado=true;mot.on=false;mot.rpm=0;olha()}}
+  else{mot.rpm+=(0-mot.rpm)*Math.min(1,dt*1.8);mot.T+=(25-mot.T)*Math.min(1,dt/(mot.queimado?40:9));mot.tOk=0;mot.tOn=0}
+  mot.ang+=(r&&r.sentido==='invertido'?-1:1)*(mot.rpm/1750)*7*Math.PI*dt;pintar();som();
+  if(mot.on)olha();
+}
+/* ---------- som do motor ---------- */
+let ac,gn,os;function som(){const on=!mudo&&mot.on&&mot.res&&mot.res.estado!=='aberto';if(!ac)return;const r=mot.rpm/1750;gn.gain.setTargetAtTime(on?(gira()?.05*r:.07):mot.rpm>200?.05*r*!mudo:0,ac.currentTime,.08);os.frequency.setTargetAtTime(gira()||!mot.on?60+90*r:60,ac.currentTime,.08)}
+function audio(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();gn=ac.createGain();gn.gain.value=0;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=520;os=ac.createOscillator();os.type='sawtooth';os.frequency.value=60;os.connect(f);f.connect(gn);gn.connect(ac.destination);os.start()}if(ac.state==='suspended')ac.resume()}catch(e){ac=null}}
+/* ---------- comandos ---------- */
+function ligar(){if(mot.on||mot.queimado)return;audio();const r=ML.analisar(fio.wires,VT);mot.res=r;mot.trip=r.estado==='curto';mot.on=!mot.trip;mot.tOn=mot.tOk=0;fio.bloqueado=mot.on;olha()}
+function desligar(){mot.on=false;fio.bloqueado=mot.queimado;olha()}
+const tem=(a,b)=>fio.wires.some(w=>(w[0]===a&&w[1]===b)||(w[0]===b&&w[1]===a));
+const P380=[['T1','T7'],['T2','T8'],['T3','T9'],['T4','T5'],['T5','T6'],['T10','T11'],['T11','T12'],['T6','T12']],FS=[['L1','T1'],['L2','T2'],['L3','T3']];
+const P440=[['T1','T12'],['T2','T10'],['T3','T11']],P220=[['T1','T6'],['T1','T7'],['T6','T12'],['T2','T4'],['T2','T8'],['T4','T10'],['T3','T5'],['T3','T9'],['T5','T11']];
+function carrega(v,l){mot=novo();VT=v;fio.bloqueado=false;fio.load(l)}
+let pronto=false;
+function olha(){if(!pronto)return;rede=ML.redes(fio.wires);dica();BC.olha(mot,!fio.drag)}
+const bLig=()=>[mot.on?['Desligar',desligar,{cl:'lar'}]:['Ligar o motor',ligar,{cl:'lar'}]];
+const erro=r=>!r.res?null:r.trip?['<b>Curto!</b> Duas fases se encontraram e o disjuntor caiu. Desfaça essa ligação.','alerta','ruim']:!r.on?null:r.res.estado==='fase'?['Só <b>zumbe</b>: está chegando fase de menos. Desligue antes que queime.','alerta','ruim']:r.res.estado==='aberto'?['Ligou e nada: a corrente não tem caminho completo.','surpreso']:r.res.estado==='ok'?null:['Assim <b>não gira direito e esquenta</b>. Desligue e confira os fios.','alerta','ruim'];
+const fases=()=>['L1','L2','L3'].every(l=>fio.wires.some(w=>w.includes(l)));
+const PASSOS=[
+ {fala:'A rede é de <b>380 V</b> e as bobinas já estão fechadas. Ligue <b>L1 no 1, L2 no 2 e L3 no 3</b>.',dica:'Arraste do parafuso de cima até o número de baixo. Também vale tocar em um e depois no outro.',mostra:1,
+  arma:()=>carrega(380,P380),botoes:()=>fases()||mot.on?bLig():[],pronto:r=>r.tOk>1.3,
+  diz:r=>erro(r)||(r.on?['Partindo...','feliz']:FS.every(f=>tem(...f))?['As três fases estão no lugar. <b>Ligue o motor</b>.','feliz']:fases()?['As três fases têm fio, mas não como pedi. <b>Ligue</b> para ver, ou toque no fio para tirar.','surpreso']:fio.wires.length>P380.length&&!FS.some(f=>tem(...f))?['Esse fio foi para <b>outro número</b>. Toque nele para tirar e confira.','surpreso']:null),
+  ok:'<b>Girou!</b> Cada bobina foi feita para 220 V, e nesta ligação é isso que ela recebe.'},
+ {fala:'Agora faça girar <b>ao contrário</b>. Segredo de técnico: basta <b>trocar duas fases</b>.',dica:'Toque nos fios de L2 e L3 para tirar. Depois ligue cruzado: <b>L2 no 3 e L3 no 2</b>.',
+  arma:()=>carrega(380,P380.concat(FS)),botoes:bLig,pronto:r=>r.tOk>1.6&&r.res.sentido==='invertido',
+  diz:r=>erro(r)||(r.on&&r.res.sentido!=='invertido'?['Ainda gira para o mesmo lado. Desligue e <b>troque duas fases</b>.','surpreso']:r.on?['Olhe a seta...','feliz']:tem('L2','T3')&&tem('L3','T2')?['Cruzou as duas. <b>Ligue</b> e veja.','feliz']:null),
+  ok:'<b>Inverteu!</b> Trocar duas fases quaisquer muda o sentido de giro.',humor:'surpreso'},
+ {fala:'Um defeito que eu vejo muito: <b>falta de fase</b>. Tire um fio que vem de L1, L2 ou L3 e ligue.',dica:'Toque em cima do fio colorido que sai de <b>L3</b>. Ele some. Depois ligue o motor.',
+  arma:()=>carrega(380,P380.concat(FS)),botoes:bLig,pronto:r=>r.on&&r.res.estado==='fase'&&r.tOn>2.6,
+  diz:r=>r.on&&r.res.estado==='fase'?['Escute: ele <b>zumbe e não sai do lugar</b>.','alerta','ruim']:r.on?['Com as três fases ele gira normal. Desligue e <b>tire um fio</b> de cima.','normal']:FS.some(f=>!tem(...f))?['Faltando uma fase. Agora <b>ligue</b>.','normal']:erro(r),
+  ok:'Sem uma fase o motor trava e <b>esquenta rápido</b>. É das maiores causas de motor queimado.',humor:'alerta'},
+ {fala:'Mudou a rede: <b>440 V</b>. Coloque as bobinas em série: <b>4 com 7, 5 com 8 e 6 com 9</b>.',dica:'O 7 fica logo abaixo do 4, o 8 abaixo do 5 e o 9 abaixo do 6. São três fios curtos.',
+  arma:()=>carrega(440,P440.concat(FS)),botoes:()=>fio.wires.length>8||mot.on?bLig():[],pronto:r=>r.tOk>1.3,
+  diz:r=>erro(r)||(r.on?['Partindo...','feliz']:SER.every(f=>tem(...f))?['Série fechada. <b>Ligue o motor</b>.','feliz']:fio.wires.length-6>SER.filter(f=>tem(...f)).length?['Tem fio no lugar errado. É <b>4-7, 5-8 e 6-9</b>. Toque no fio para tirar.','surpreso']:null),
+  ok:'Em série, duas bobinas <b>dividem</b> os 440 V: 220 V para cada uma.'},
+ {fala:'Para fechar, um erro caro: motor ligado para <b>220 V</b> em rede de <b>380 V</b>. Aqui pode. Ligue.',dica:'Toque em <b>Ligar o motor</b> e olhe a temperatura.',
+  arma:()=>carrega(380,P220.concat(FS)),botoes:()=>mot.on?[]:[['Ligar o motor',ligar,{cl:'lar'}]],pronto:r=>r.queimado,
+  diz:r=>r.on?(r.T>80?['Cheiro de verniz queimando...','alerta','ruim']:['Girou forte. Mas olhe a <b>temperatura</b>.','surpreso']):null,
+  ok:'<b>Queimou!</b> Cada bobina levou 380 V e só aguenta 220 V. Leia a placa do motor antes de ligar.',humor:'alerta'}];
+const SER=[['T4','T7'],['T5','T8'],['T6','T9']];
+function dica(){gA.replaceChildren();if(!BC.dica||mot.on||fio.drag)return;const p=fio.pos,k=BC.passo,s=(a,b)=>BC.seta(gA,p[a],p[b],22);
+  if(k===0){const f=FS.find(f=>!tem(...f));if(f)s(...f)}
+  else if(k===1){const a=[['L2','T3'],['L3','T2']];[['L2','T2'],['L3','T3']].filter(f=>tem(...f)).forEach(f=>BC.aro(gA,(p[f[0]].x+p[f[1]].x)/2,(p[f[0]].y+p[f[1]].y)/2,20));if(!tem('L2','T2')&&!tem('L3','T3'))a.filter(f=>!tem(...f)).slice(0,1).forEach(f=>s(...f))}
+  else if(k===2){if(FS.every(f=>tem(...f)))BC.aro(gA,p.L3.x,(p.L3.y+p.T3.y)/2,20)}
+  else if(k===3){const f=SER.find(f=>!tem(...f));if(f)s(...f)}}
+const placa=()=>MTA.ajuda('Ligação para '+VT+' V','<p><b>'+ML.CONF[VT].nome[0].toUpperCase()+ML.CONF[VT].nome.slice(1)+'</b></p><ul class="mta-placa">'+ML.placa(VT).map(x=>'<li>'+x+'</li>').join('')+'</ul><p>A posição dos bornes muda entre fabricantes. No motor de verdade, vale a placa dele.</p>');
+
+desenhar();fio=new Fiacao(svg,{layer:$('gF'),onChange:()=>{mot.trip=false;if(!mot.on&&!mot.queimado)mot.res=null;rede=ML.redes(fio.wires);olha()},max:40,raio:28,fino:7,cor,caminho});
+const rn=fio.render.bind(fio);fio.render=()=>{rede=ML.redes(fio.wires);rn();if(pronto)dica()};fio.setTerminals(TT);
+BC.monta({nome:'Motor trifásico',passos:PASSOS,muda:()=>{pronto=true;olha()},som:m=>{mudo=m;som()},
+  livre:()=>{carrega(VT,[]);olha()},livreFala:'Bancada livre! Escolha a tensão, feche as bobinas e ligue. A <b>placa</b> mostra a ligação certa.',
+  livreBotoes:()=>[mot.queimado?['Trocar o motor',()=>{const w=fio.wires;carrega(VT,w);olha()},{cl:'lar',larga:1}]:mot.on?['Desligar',desligar,{cl:'lar',larga:1}]:['Ligar o motor',ligar,{cl:'lar',larga:1}]].concat(ML.TENSOES.map(v=>[v+' V',()=>{VT=v;olha()},{p:1,on:v===VT,off:mot.on}])).concat([['Ver a placa',placa,{p:1}]]),
+  livreDiz:r=>r.queimado?['<b>Queimou.</b> Troque o motor e confira a placa antes de ligar de novo.','alerta','ruim']:!r.res?null:r.on&&r.res.estado==='ok'?['<b>Ligação certa</b> para '+VT+' V. Gira no sentido '+(r.res.sentido==='normal'?'horário':'anti-horário')+'.','feliz','bom']:r.on&&r.res.estado==='sobretensao'?['Essa ligação é para '+r.res.config.tensao+' V e a rede é '+VT+' V. <b>Desligue, vai queimar!</b>','alerta','ruim']:r.on&&r.res.estado==='subtensao'?['Essa ligação é para '+r.res.config.tensao+' V. Com '+VT+' V falta força e o motor esquenta.','surpreso','ruim']:erro(r),
+  fim:{fala:'É isso, {n}! Você ligou, inverteu e até queimou um motor.',titulo:'O que levar daqui',
+   itens:['<b>Cada bobina quer 220 V.</b> A ligação muda para isso acontecer em cada rede.','<b>220 V:</b> triângulo paralelo. <b>380 V:</b> estrela paralela. <b>440 V:</b> triângulo série. <b>760 V:</b> estrela série.','<b>Inverter o giro:</b> troque duas fases.','<b>Zumbiu e não partiu:</b> desligue na hora e procure a fase que falta.','<b>Na vida real:</b> circuito desligado, bloqueado e testado antes de abrir a caixa. E vale sempre a placa do motor.'],
+   cert:{titulo:'Motor Trifásico de 12 Pontas',texto:'ligou um motor trifásico em 380 V e 440 V, inverteu o sentido de giro e reconheceu falta de fase e sobretensão no simulador.'},
+   prox:{nome:'CLP',url:'laboratorios/clp.html'}}});
+let last=performance.now();(function q(t){const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;passo(dt);requestAnimationFrame(q)})(last);
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f125d56c27d24f99a3ac41567d6e7537"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
