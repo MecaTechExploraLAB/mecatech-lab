@@ -257,6 +257,7 @@ function resumo() {
     for (var i = 0; i < q; i++) { var x = lista[i]; t.push(x ? [x[0], x[1] ? new Array(Math.max(1, Math.round(x[1] / mx * 14)) + 1).join('█') + '  ' + Math.max(1, Math.round(x[1])) + un : '0'] : ['', '']); }
     r.getRange(l, 7, q, 2).setNumberFormat('@').setValues(t);
   }
+  r.getRangeList(['H17', 'H28']).setFontColor('#FFFFFF');
   bloco(8, 7, [0, 1, 2, 3, 4, 5, 6].map(function (i) { var k = diaMenos(i), x = dataDe(k.slice(6) + '/' + k.slice(4, 6) + '/' + k.slice(0, 4) + ' 00:00'); return [i ? x.sem + ' ' + x.curto : 'hoje ' + x.curto, dia[k] || 0]; }), '');
   bloco(18, 8, maiores(top, 8), ' min');
   bloco(29, 6, maiores(de, 6), '');
@@ -279,7 +280,7 @@ function arrumar() {
   function cab(a, x) { r.getRange(a).setValues([x]).setBackground(COR.n).setFontColor('#FFFFFF').setFontWeight('bold').setFontSize(10); }
   cab('A7:E7', ['Quando', 'Quem', 'Ficou', 'O que mais usou', 'Veio de']); cab('G7:H7', ['Dia', 'Visitas']); cab('G17:H17', ['Lugar', 'Tempo somado']); cab('G28:H28', ['Origem', 'Visitas']);
   for (var i = 8; i < 48; i++) if (i % 2) r.getRange(i, 1, 1, 5).setBackground('#F5F8FD');
-  r.getRange('H8:H34').setFontColor('#0B66D0').setFontSize(10); r.getRange('B8:B47').setFontWeight('bold');
+  ['H8:H14', 'H18:H25', 'H29:H34'].forEach(function (x) { r.getRange(x).setFontColor('#0B66D0').setFontSize(10); }); r.getRange('B8:B47').setFontWeight('bold');
   var c8 = r.getRange('C8:C47'), re = function (f, b, t) { return SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(f).setBackground(b).setFontColor(t).setRanges([c8]).build(); };
   r.setConditionalFormatRules([re('=REGEXMATCH($C8;"^([5-9]|[0-9][0-9]+) min")', '#CDEFD6', '#0B5A2A'), re('=REGEXMATCH($C8;"^[1-4] min")', '#FFF0C2', '#6B4A00'), re('=$C8<>""', '#F1F3F6', '#5B6B86')]);
   r.setFrozenRows(1);
