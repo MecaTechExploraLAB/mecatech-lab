@@ -1,22 +1,26 @@
 /* MecaTech LAB: caixa de ligacao de 12 terminais, motor e medidores (usa js/bancada3d.js) */
 window.MotorCena=function(pal,op){
-const B=Base3D(pal,Object.assign({area:[-9.9,9.9,-10.6,11.1]},op)),{T,S,M,MF,cil,bx,ext,rr,v3,deita,oclu,halo,tex,ti,imp,fosco,metal,acorda}=B;
+const B=Base3D(pal,Object.assign({area:[-9.9,9.9,-12,11.1]},op)),{T,S,M,MF,cil,bx,ext,rr,v3,deita,oclu,halo,tex,ti,imp,fosco,metal,acorda}=B;
 B.R.domElement.setAttribute('aria-label','Caixa de ligação com 12 terminais, rede trifásica e motor. Arraste de um terminal a outro para ligar um fio.');
 const G=(x,z,y=0,P=S)=>{const g=new T.Group();g.position.set(x,y,z);P.add(g);return g},FASE=[0xB3151A,0xC99A00,0x1F5FBF];
 /* caixa fundida */
 const cx=MF(0x1B4A8C,.5,.1,{specularIntensity:.5,envMapIntensity:.7}),b=G(-3.3,.5);oclu(S,-3.3,.5,12,19.4,.7,.9);{const s=rr(12,19.4,1.6),h=new T.Path(rr(10.2,17.6,1).getPoints());s.holes.push(h);ext(s,2.6,.2,cx,b,12);ext(rr(11.4,18.8,1.3),.4,0,fosco(0x143463),b);const s2=rr(11.5,18.9,1.4),h2=new T.Path(rr(10.6,18,1.1).getPoints());s2.holes.push(h2);ext(s2,.12,.02,fosco(0x15171a),b,12).position.y=2.58;for(const x of[-5.5,5.5])for(const z of[-9.15,9.15]){cil(.42,.42,.06,fosco(0x08090a),b,x,2.72,z,28);const t=new T.Mesh(new T.TorusGeometry(.42,.07,8,28),metal(0xBFC4C8,.3));t.rotation.x=Math.PI/2;t.position.set(x,2.74,z);b.add(t)}}
 /* prensa-cabo e cabo da rede */
-{const g=G(-3.3,-9.5,1.5),p=fosco(0x22252a);for(const[r,l,z,n]of[[1.45,.5,-.35,6],[1.3,1.1,-1.1,36],[1.5,.7,-1.8,8]])deita(cil(r,r,l,p,g,0,0,z,n));deita(cil(1,1,9,fosco(0x17191d),g,0,0,-6,32))}
+{const g=G(-3.3,-9.2,1.5),n=metal(0xB4B9BD,.3),bo=fosco(0x15171a),cb=fosco(0x3c4148,{roughness:.6});const hx=(r,l,z)=>{const m=deita(cil(r,r,l,n,g,0,0,z,6));return m};
+deita(cil(1.62,1.62,.16,bo,g,0,0,-.38,40));hx(1.62,.62,-.77);deita(cil(1.28,1.28,.3,n,g,0,0,-1.2,40));hx(1.55,.7,-1.66);deita(cil(1.02,1.5,.45,n,g,0,0,-2.2,40)).rotation.x=-Math.PI/2;deita(cil(1.04,1.04,.14,bo,g,0,0,-2.44,40));deita(cil(.95,.95,9,cb,g,0,0,-6.4,40));
+/* a capa do cabo termina dentro da caixa */deita(cil(.95,.95,1.1,cb,g,0,0,.65,40));deita(cil(.8,.8,.04,fosco(0x22252a),g,0,0,1.21,36))}
 /* bloco isolante e pinos */
 const PX=[-6.5,-3.3,-.1],PZ=[-5.8,-2.5,.85,4.15,7.35],lat=metal(0xC29A45,.28),zn=metal(0xB9BEC2,.3),bk=fosco(0x1f1b18,{roughness:.45});
 ext(rr(9.7,2.5,.3),.95,.1,fosco(0x8a8f94),G(-3.3,PZ[0]));ext(rr(9.7,12.7,.3),.95,.1,bk,G(-3.3,2.6));
 for(const x of[-8.05,-4.9,-1.7,1.45])bx(.22,.5,12.5,bk,S,x,1.15,2.6);for(const z of[-.8,2.5,5.8])bx(9.5,.4,.2,bk,S,-3.3,1.1,z);
-const TM=[],BL=[];PZ.forEach((z,j)=>PX.forEach((x,i)=>{const id=j?'T'+((j-1)*3+i+1):'L'+(i+1),g=G(x,z);cil(.66,.66,1,lat,g,0,1.35,0,6);cil(.26,.26,2.6,lat,g,0,2.5,0,18);for(let k=0;k<4;k++){const t=new T.Mesh(new T.TorusGeometry(.268,.02,5,18),lat);t.rotation.x=Math.PI/2;t.position.y=3.42+k*.1;g.add(t)}cil(.6,.6,.08,zn,g,0,2.92,0,32);const q=cil(.52,.52,.36,zn,g,0,3.13,0,6);q.rotation.y=(i+j)*.5;
- const w=j?(id.length>2?1.12:.86):1.12;imp(S,x-1.02,1.03,z+.72,w,.86,c=>{B.rb(c,0,0,w,.86,.16,j?'#F4F1E8':'#0B1F45');ti(c,j?id.slice(1):id,w/2,.47,.8,j?'#101318':'#fff')});if(!j){const s=new T.Mesh(new T.TorusGeometry(.72,.09,8,32),fosco(FASE[i]));s.rotation.x=Math.PI/2;s.position.y=1;g.add(s)}
- TM.push({id,p:[x,1.98,z],alvo:[x,3.3,z],borda:0});BL.push([x-.72,x+.72,z-.72,z+.72,id])}));
-/* condutores da rede ate L1 L2 L3 */
-PX.forEach((x,i)=>{const c=new T.CatmullRomCurve3([v3(-3.3+(i-1)*.6,1.5,-9.4),v3(-3.3+(i-1)*.7,1.6,-8.4),v3(x*.55-3.3*.45,1.9,-7.5),v3(x,2,-6.9),v3(x,2,-6.2)],false,'centripetal'),m=new T.Mesh(new T.TubeGeometry(c,40,.27,12),fosco(FASE[i]));m.castShadow=m.receiveShadow=true;S.add(m)});
-{const c=new T.CatmullRomCurve3([v3(-2.2,1.2,-9.3),v3(-1,1.2,-8.2),v3(.4,.9,-7.6)],false,'centripetal'),m=new T.Mesh(new T.TubeGeometry(c,24,.2,10),fosco(0x2E8B3D));m.castShadow=true;S.add(m);cil(.42,.42,.4,metal(0xC8CCD0,.3),S,.5,.8,-7.5,6)}
+const TM=[],BL=[],NT={},ROS=(()=>{const P=[new T.Vector2(.0001,1.3),new T.Vector2(.26,1.3)];for(let y=1.9;y<3.3;y+=.08)P.push(new T.Vector2(.27,y),new T.Vector2(.235,y+.04));P.push(new T.Vector2(.2,3.36),new T.Vector2(.0001,3.36));return new T.LatheGeometry(P,20)})();PZ.forEach((z,j)=>PX.forEach((x,i)=>{const id=j?'T'+((j-1)*3+i+1):'L'+(i+1),g=G(x,z);cil(.66,.66,1,lat,g,0,1.35,0,6);{const m=new T.Mesh(ROS,lat);m.castShadow=m.receiveShadow=true;g.add(m)}const nt=G(0,0,1.86,g);cil(.6,.6,.08,zn,nt,0,.04,0,32);{const a=new T.Mesh(new T.TorusGeometry(.42,.06,6,28,5.9),zn);a.rotation.x=Math.PI/2;a.position.y=.13;nt.add(a)}const q=cil(.54,.54,.4,zn,nt,0,.38,0,6);q.rotation.y=(i+j)*.5;cil(.44,.5,.05,zn,nt,0,.6,0,24);NT[id]=nt;
+ const w=j?(id.length>2?1.12:.86):1.12;imp(S,x-.98,1.03,z+1.08,w,.86,c=>{B.rb(c,0,0,w,.86,.16,j?'#F4F1E8':['#B3151A','#F2C200','#1F5FBF'][i]);ti(c,j?id.slice(1):id,w/2,.47,.8,j||i===1?'#101318':'#fff')});
+ TM.push({id,p:[x,j?1.94:2.11,z],alvo:[x,2.7,z],borda:0});BL.push([x-.72,x+.72,z-.72,z+.72,id])}));
+/* condutores da rede ate L1 L2 L3, cada um com seu olhal */
+const lug=(x,y,z,dx,dz,cor,r,k=1)=>{const g=G(x,z,y),h=metal(0xD3D7DA,.24),s=new T.Shape();s.absarc(0,0,.82,-1.57+.36,4.71-.36,false);s.lineTo(-.24,-1.02);s.lineTo(.24,-1.02);s.closePath();const f=new T.Path();f.absarc(0,0,.3,0,7,true);s.holes.push(f);ext(s,.1,.02,h,g);deita(cil(r*1.16,r*1.16,.5,h,g,0,.05,1.08,20));deita(cil(r*1.3,r*1.34,.5,fosco(cor),g,0,.05,1.48,20));g.scale.setScalar(k);g.rotation.y=Math.atan2(dx,dz)},
+fioR=(P,r,cor)=>{const m=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(P,false,'centripetal'),48,r,14),fosco(cor));m.castShadow=m.receiveShadow=true;S.add(m)};
+PX.forEach((x,i)=>{const o=(i-1)*.42,a=[-.5,0,.5][i],L=Math.hypot(a,1),ux=-a/L,uz=-1/L;lug(x,1.88,PZ[0],ux,uz,FASE[i],.27);fioR([v3(-3.3+o,1.62,-8.3),v3(-3.3+o*1.5,1.72,-8),v3(x+ux*2.1,1.95,PZ[0]+uz*2.05),v3(x+ux*1.3,1.93,PZ[0]+uz*1.3)],.27,FASE[i])});
+{fioR([v3(-3.1,1.15,-8.3),v3(-2.4,1.1,-8),v3(-.9,1,-7.95),v3(.1,.95,-7.95)],.2,0x2E8B3D);lug(1,.86,-7.95,-1,0,0x2E8B3D,.25,.72);cil(.42,.42,.3,metal(0xC8CCD0,.3),S,1,1.12,-7.95,6)}
 /* motor */
 const MT={};{const g=G(6.6,-.2),y=2.15,az=()=>MF(0x1B62C4,.4,.05,{clearcoat:.4,clearcoatRoughness:.3,envMapIntensity:.8});oclu(S,6.6,.2,4.2,7.4,.7,.8);MT.m=az();const a2=MF(0x174F9E,.48,.05,{clearcoat:.3,envMapIntensity:.8});MT.m2=a2;const cz=(r1,r2,l,m,z,n)=>deita(cil(r1,r2,l,m,g,0,y,z,n||48));
 cz(1.42,1.42,4,a2,0);const n=36,I=new T.InstancedMesh(new T.BoxGeometry(.075,.42,3.9),MT.m,n),q=new T.Object3D();let k=0;for(let i=0;i<n;i++){const a=i/n*6.2832;q.position.set(Math.sin(a)*1.6,y+Math.cos(a)*1.6,0);q.rotation.set(0,0,-a);if(Math.cos(a)>.86)q.scale.set(.001,.001,.001);else q.scale.set(1,1,1);q.updateMatrix();I.setMatrixAt(k++,q.matrix)}I.castShadow=I.receiveShadow=true;g.add(I);
@@ -27,7 +31,7 @@ const e=MT.e=new T.Group();e.position.set(0,y,-3.5);g.add(e);deita(cil(.3,.3,1.9
 const c=new T.CatmullRomCurve3([v3(2.6,1.3,-1.2),v3(3.6,.9,-1.1),v3(4.4,1.6,-.7),v3(5.6,3.7,-.5)],false,'centripetal'),m=new T.Mesh(new T.TubeGeometry(c,36,.27,12),fosco(0x17191d));m.castShadow=m.receiveShadow=true;S.add(m);const pc=cil(.4,.4,.6,fosco(0x22252a),S,5.5,y+1.65,-.5,18);pc.rotation.z=Math.PI/2;cil(.42,.42,.55,fosco(0x22252a),S,2.95,1.3,-1.2,18).rotation.z=Math.PI/2;
 MT.f=[[-.5,.4,3.4],[.5,-.9,4],[.1,-2,3.2]].map(p=>{const h=halo(g,p[0],y+2.9,p[1],0x3a3d42,p[2]);h.material.blending=T.NormalBlending;h.material.opacity=.85;h.visible=false;return h})}
 const mr=B.Medidor(6.6,-7.9,5.4,3,3),mg=B.Medidor(6.6,6.3,5.4,2.9,4),mt=B.Medidor(6.6,9.5,5.4,2.9,3);
-const fios=new B.Fios({pino:1,area:[-8.3,1.7,-7.1,8.5],passo:.4,folga:.16,y:2.95,r:.15,raio:21,cor:op.cor,muda:op.muda,max:40,barra:w=>{const a=+w[0].slice(1),b=+w[1].slice(1);return w[0][0]==='T'&&w[1][0]==='T'&&Math.abs(a-b)===1&&((a-1)/3|0)===((b-1)/3|0)}});
+const fios=new B.Fios({pino:1,area:[-8.3,1.7,-7.1,8.7],passo:.5,folga:.3,caro:(x,z)=>PX.some(a=>x>a-1.75&&x<a-.3)&&PZ.some(b=>z>b+.55&&z<b+1.95)?1.2:0,y:2.85,r:.25,pilha:q=>{for(const k in NT)NT[k].position.y=1.88+((q[k]||0)+(k[0]==='L'?1:0))*.17},raio:21,cor:op.cor,muda:op.muda,max:40,barra:w=>{const a=+w[0].slice(1),b=+w[1].slice(1);return w[0][0]==='T'&&w[1][0]==='T'&&Math.abs(a-b)===1&&((a-1)/3|0)===((b-1)/3|0)}});
 fios.terminais(TM,BL);const VM=['#ff4a36','#ff2a18'],VD=['#5dff9c','#1fd06a'],AM=['#ffc23d','#ff9a10'],c0=new T.Color(0x1B62C4),c1=new T.Color(0x174F9E),cv=new T.Color(0x4a1206);let ang=0,ut=-1;
 return Object.assign(B,{fios,motor:()=>[6.6,2.1,-3.7],
  /* s: v, st('ON','OFF','CAIU'), rpm, T, ang, treme, fumaca */
