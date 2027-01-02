@@ -207,7 +207,9 @@ function abaVisitas() {
   if (sh) return sh;
   return ss.getSheets().filter(function (x) { return x.getRange('A1').getValue() === 'Nome' && x.getRange('F1').getValue() === 'Data e Hora'; })[0] || ss.getSheets()[0];
 }
-function onOpen() { if (!planilha().getSheetByName(RES_ABA)) arrumar(); else resumo(); }
+function onOpen() { if (!planilha().getSheetByName(RES_ABA)) arrumar(); else resumo(); grade(); gradeNova(); }
+/* mudou algo na aba VÍDEOS: redesenha a grade */
+function onEdit(e) { if (e && e.range && e.range.getSheet().getName() === VID_ABA) grade(); }
 /* nunca atrapalha o registro: se der erro, a visita já foi gravada */
 function resumoSePuder(seg) {
   try {
@@ -302,3 +304,87 @@ function arrumar() {
   });
   resumo(); ss.setActiveSheet(r);
 }
+
+
+/* ---------- ABA "GRADE YOUTUBE": a programação do canal, em formato de emissora ----------
+   Sai da aba "VÍDEOS" (Data | Dia | Hora | Tipo | Programa | Título | Link). Mudou lá, a grade se redesenha sozinha.
+   Isto é só o mapa: mudar a data aqui NÃO muda a data no YouTube. */
+var VID_ABA = 'VÍDEOS', GRA_ABA = 'GRADE YOUTUBE', NOV_ABA = 'GRADE NOVA (sugestão)';
+var PROG = {
+  'Mecatroninha aula': ['#FFB366', '#3A1B00'], 'Mecatroninha música': ['#FF9CCB', '#4A0728'], 'Aula técnica': ['#2F6FD6', '#FFFFFF'], 'Plantão': ['#D9443A', '#FFFFFF'],
+  'Arduino do zero': ['#8FDCD0', '#053B34'], 'Curiosidade técnica': ['#DCD6FA', '#2A1A66'], 'Dica de bancada': ['#FFE38A', '#4A3600'], 'TCC': ['#D5DBE4', '#1E2B45']
+};
+var DIAS = ['SEGUNDA', 'TERÇA', 'QUARTA', 'QUINTA', 'SEXTA', 'SÁBADO', 'DOMINGO'];
+function listaVideos() {
+  var v = planilha().getSheetByName(VID_ABA); if (!v || v.getLastRow() < 2) return [];
+  return v.getRange(2, 1, v.getLastRow() - 1, 7).getDisplayValues().map(function (x) {
+    var m = x[0].match(/^(\d\d?)\/(\d\d?)\/(\d{4})/), h = x[2].match(/^(\d\d?):(\d\d)/); if (!m || !h) return null;
+    return { d: new Date(+m[3], m[2] - 1, +m[1], 12), hh: +h[1], hora: ('0' + h[1]).slice(-2) + ':' + h[2], longo: x[3] === 'LONGO', prog: x[4], t: x[5].replace(/ \| (Mecatroninha|Música infantil).*$/, '').replace(/ (Música infantil|Marchinha).*$/, '') };
+  }).filter(function (x) { return x; }).sort(function (a, b) { return a.d - b.d || (a.hora < b.hora ? -1 : 1); });
+}
+function segunda(d) { var x = new Date(d); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; }
+function dm(d) { return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2); }
+function novaAba(nome, pos) { var ss = planilha(), g = ss.getSheetByName(nome); if (!g) g = ss.insertSheet(nome, Math.min(pos, ss.getSheets().length)); return g; }
+function grade() {
+  var L = listaVideos(); if (!L.length) return;
+  var ss = planilha(), g = novaAba(GRA_ABA, 1); g.clear(); g.clearConditionalFormatRules(); g.setHiddenGridlines(true); g.setTabColor('#D9443A');
+  g.setColumnWidth(1, 92); for (var i = 2; i <= 8; i++) g.setColumnWidth(i, 168);
+  var hj = new Date(); hj.setHours(0, 0, 0, 0); var F = L.filter(function (x) { return x.d >= hj; });
+  var porDia = {}, d28 = new Date(hj.getTime() + 28 * 864e5), P = F.filter(function (x) { return x.d < d28; }), nl = P.filter(function (x) { return x.longo; }).length;
+  P.forEach(function (x) { var k = x.d.toDateString(); porDia[k] = (porDia[k] || 0) + 1; });
+  var cheios = Object.keys(porDia).filter(function (k) { return porDia[k] >= 3; }).length;
+  var V = [], B = [], C = [], W = [], Z = [], T = [], linha = function (v, b, c, w, z, h) { V.push(v); B.push(b); C.push(c); W.push(w); Z.push(z); T.push(h); }, oito = function (x) { return [x, x, x, x, x, x, x, x]; };
+  linha(['Grade do YouTube: o que já está programado', '', '', '', '', '', '', ''], oito(COR.n), oito('#FFFFFF'), oito('bold'), oito(18), 44);
+  linha(['Próximas 4 semanas: ' + Math.round(P.length / 4) + ' vídeos por semana (' + nl + ' longos e ' + (P.length - nl) + ' Shorts no total). Em ' + cheios + ' dias saem 3 ou mais no mesmo dia.', '', '', '', '', '', '', ''], oito('#FFF4D6'), oito('#6B4A00'), oito('bold'), oito(12), 32);
+  var pn = Object.keys(PROG).slice(0, 7); linha(['CORES'].concat(pn.map(function (k) { return k; })), [COR.c].concat(pn.map(function (k) { return PROG[k][0]; })), [COR.g].concat(pn.map(function (k) { return PROG[k][1]; })), oito('bold'), oito(10), 26);
+  var s0 = segunda(F.length ? F[0].d : L[0].d), fim = L[L.length - 1].d, S = [['MANHÃ', 0, 12], ['TARDE', 12, 17], ['NOITE', 17, 20], ['20 H', 20, 24]];
+  for (var s = s0; s <= fim; s = new Date(s.getTime() + 7 * 864e5)) {
+    var dias = [0, 1, 2, 3, 4, 5, 6].map(function (k) { return new Date(s.getTime() + k * 864e5); });
+    linha(['SEMANA'].concat(dias.map(function (d, k) { return DIAS[k] + ' ' + dm(d); })), oito(COR.n), oito('#FFFFFF'), oito('bold'), oito(10), 26);
+    S.forEach(function (p) {
+      var v = [p[0]], b = [COR.c], c = [COR.n], w = ['bold'], n = 0;
+      dias.forEach(function (d) {
+        var q = F.filter(function (x) { return x.d.toDateString() === d.toDateString() && x.hh >= p[1] && x.hh < p[2]; }); n = Math.max(n, q.length);
+        q.sort(function (a, z) { return z.longo - a.longo; }); var cor = q.length ? PROG[q[0].prog] || ['#D5DBE4', '#1E2B45'] : ['#FFFFFF', COR.n];
+        v.push(q.map(function (x) { return x.hora + (x.longo ? '  ▶ LONGO' : '  ⚡ Short') + '\n' + (x.t.length > 52 ? x.t.slice(0, 50) + '…' : x.t); }).join('\n')); b.push(cor[0]); c.push(cor[1]); w.push(q.length && q[0].longo ? 'bold' : 'normal');
+      });
+      if (n) linha(v, b, c, w, oito(9), n > 1 ? 104 : 62);
+    });
+  }
+  var R = g.getRange(1, 1, V.length, 8); if (g.getMaxRows() < V.length) g.insertRowsAfter(g.getMaxRows(), V.length - g.getMaxRows());
+  R.setNumberFormat('@').setValues(V).setBackgrounds(B).setFontColors(C).setFontWeights(W).setFontSizes(Z).setFontFamily('Barlow').setVerticalAlignment('middle').setWrap(true).setBorder(true, true, true, true, true, true, '#FFFFFF', SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
+  g.getRange(1, 1, 2, 8).setWrap(false).setBorder(false, false, false, false, false, false); g.getRange(3, 1, V.length - 2, 8).setHorizontalAlignment('center');
+  var h0 = T[0], ini = 0; for (var r = 1; r <= T.length; r++) if (r === T.length || T[r] !== h0) { g.setRowHeights(ini + 1, r - ini, h0); ini = r; h0 = T[r]; }
+  g.setFrozenRows(3);
+}
+/* a proposta de grade fixa. Só aparece se a aba ainda não existir: pode editar à vontade. */
+function gradeNova() {
+  var ss = planilha(); if (ss.getSheetByName(NOV_ABA) || !ss.getSheetByName(VID_ABA)) return;
+  var g = novaAba(NOV_ABA, 2), n = COR.n; g.setHiddenGridlines(true); g.setTabColor('#22A06B'); g.setColumnWidth(1, 92); for (var i = 2; i <= 8; i++) g.setColumnWidth(i, 168);
+  g.getRange(1, 1, 40, 8).setFontFamily('Barlow').setFontSize(11).setFontColor(n).setVerticalAlignment('middle').setWrap(true).setNumberFormat('@');
+  g.getRange('A1:H1').setBackground(n).setFontColor('#FFFFFF').setWrap(false); g.getRange('A1').setValue('Grade nova: um vídeo por dia, sempre no mesmo lugar').setFontSize(18).setFontWeight('bold'); g.setRowHeight(1, 44);
+  g.getRange('A2:H2').setBackground('#DFF5E8').setWrap(false); g.getRange('A2').setValue('SUGESTÃO. Nada foi mudado no canal ainda.').setFontWeight('bold').setFontColor('#0B5A2A'); g.setRowHeight(2, 30);
+  var c = function (p) { return PROG[p]; }, q = [['18:00  ⚡ Short\nCuriosidade técnica', c('Curiosidade técnica')], ['20:00  ▶ LONGO\nAula técnica', c('Aula técnica')], ['09:00  ⚡ Short\nMecatroninha: versão em pé da aula de sábado', c('Mecatroninha aula')], ['18:00  ⚡ Short\nArduino do zero ou dica de bancada', c('Arduino do zero')], ['19:00  ⚡ ou ▶\nPlantão: ache o defeito', c('Plantão')], ['09:00  ▶ LONGO\nMecatroninha: aula da semana', c('Mecatroninha aula')], ['Sem vídeo\n(descanso do canal)', ['#F1F3F6', COR.g]]];
+  g.getRange(4, 1, 1, 8).setValues([['SEMANA'].concat(DIAS)]).setBackground(n).setFontColor('#FFFFFF').setFontWeight('bold').setHorizontalAlignment('center'); g.setRowHeight(4, 28);
+  g.getRange(5, 1, 1, 8).setValues([['TODA\nSEMANA'].concat(q.map(function (x) { return x[0]; }))]).setBackgrounds([[COR.c].concat(q.map(function (x) { return x[1][0]; }))]).setFontColors([[n].concat(q.map(function (x) { return x[1][1]; }))]).setFontWeight('bold').setHorizontalAlignment('center'); g.setRowHeight(5, 96);
+  g.getRange('A6:H6').merge().setValue('MÚSICA DO MECATRONINHA: a cada 10 dias, às 09:00. Nesse dia ela sai sozinha, no lugar do vídeo do dia.').setBackground(PROG['Mecatroninha música'][0]).setFontColor(PROG['Mecatroninha música'][1]).setFontWeight('bold').setHorizontalAlignment('center'); g.setRowHeight(6, 36);
+  var L = listaVideos(), hj = new Date(); hj.setHours(0, 0, 0, 0); L = L.filter(function (x) { return x.d >= hj; }); var J = L.filter(function (x) { return x.d < new Date(hj.getTime() + 28 * 864e5); });
+  var ct = function (f) { return L.filter(f).length; }, mes = function (sem) { var d = new Date(hj.getTime() + sem * 7 * 864e5); return ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'][d.getMonth()] + ' de ' + d.getFullYear(); };
+  var at = ct(function (x) { return x.longo && x.prog === 'Aula técnica'; }), ma = ct(function (x) { return x.longo && x.prog === 'Mecatroninha aula'; }), mu = ct(function (x) { return x.longo && x.prog === 'Mecatroninha música'; }), sh = ct(function (x) { return !x.longo && !/Mecatroninha/.test(x.prog) && x.prog !== 'Plantão'; }), pl = ct(function (x) { return x.prog === 'Plantão'; });
+  var tb = [['HOJE x SUGESTÃO', 'Hoje', 'Sugestão'], ['Vídeos por semana', String(Math.round(J.length / 4)), '6'], ['Longos por semana', String(Math.round(J.filter(function (x) { return x.longo; }).length / 4)), '2 (+ música)'], ['Máximo no mesmo dia', '3', '1']];
+  var es = [['O QUE JÁ ESTÁ PRONTO', 'Vídeos', 'Dura até'], ['Aula técnica (1 por semana)', String(at), mes(at)], ['Aula do Mecatroninha (1 por semana)', String(ma), mes(ma)], ['Música (a cada 10 dias)', String(mu), mes(mu * 10 / 7)], ['Shorts técnicos (2 por semana)', String(sh), mes(sh / 2)], ['Plantão (1 por semana)', String(pl), mes(pl)]];
+  [[9, tb], [15, es]].forEach(function (x) { x[1].forEach(function (r, k) { var l = x[0] + k; g.getRange(l, 1, 1, 3).merge().setValue(r[0]); g.getRange(l, 4).setValue(r[1]); g.getRange(l, 5).setValue(r[2]); var z = g.getRange(l, 1, 1, 5); z.setBackground(k ? (k % 2 ? '#FFFFFF' : '#F5F8FD') : n).setFontColor(k ? n : '#FFFFFF').setFontWeight(k ? 'normal' : 'bold'); g.getRange(l, 4, 1, 2).setHorizontalAlignment('center').setFontWeight('bold'); g.setRowHeight(l, 30); }); });
+  g.setFrozenRows(1);
+}
+/* deixa a lista "VÍDEOS" legível (roda uma vez, pelo montarGrades) */
+function arrumaVideos() {
+  var g = planilha().getSheetByName(VID_ABA); if (!g) return; var n = g.getLastRow();
+  [96, 56, 64, 80, 170, 520, 230].forEach(function (w, i) { g.setColumnWidth(i + 1, w); });
+  g.getRange(1, 1, n, 7).setFontFamily('Barlow').setFontSize(11).setVerticalAlignment('middle'); g.getRange(1, 1, n, 4).setHorizontalAlignment('center');
+  g.getRange(1, 1, 1, 7).setBackground(COR.n).setFontColor('#FFFFFF').setFontWeight('bold'); g.setFrozenRows(1); if (!g.getFilter()) g.getRange(1, 1, n, 7).createFilter();
+  var t = g.getRange('A2:G'), R = [SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=AND($A2<>"";$A2<TODAY())').setFontColor('#9AA5B5').setRanges([t]).build()];
+  R.push(SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('LONGO').setBackground(COR.n).setFontColor('#FFFFFF').setBold(true).setRanges([g.getRange('D2:D')]).build());
+  Object.keys(PROG).forEach(function (k) { R.push(SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(k).setBackground(PROG[k][0]).setFontColor(PROG[k][1]).setRanges([g.getRange('E2:E')]).build()); });
+  g.setConditionalFormatRules(R);
+}
+function montarGrades() { arrumaVideos(); grade(); gradeNova(); }
