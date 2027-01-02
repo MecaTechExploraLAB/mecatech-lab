@@ -60,3 +60,15 @@ body.bc.fixo{overflow-x:clip}.fixo .bc-palco{position:sticky;top:0;z-index:5}.fi
 .bc-corpo:not(:has(.pecas))>*{grid-column:2}.bc-corpo>.bc-palco{grid-column:1;grid-row:1/span 4;align-self:start;position:sticky;top:0;border:0;border-right:2px solid var(--n)}
 .bc-palco svg{max-height:none;height:calc(100svh - 54px)}.bc-palco .tres,.fixo .tres{height:calc(100svh - 54px);min-height:0}.bc-fala{border-bottom:2px solid var(--n);min-height:84px;grid-template-columns:62px 1fr}.bc-fala .cara svg{width:62px}.bc-fala p{font-size:16px}
 .bc-act{padding:10px 10px 6px;gap:8px;min-height:0}.bc-act .bt{min-height:44px}.bc-li{padding:4px 10px 12px}.bc-fim{margin:10px}}
+
+/* computador: bancada grande na esquerda, conversa e botoes na direita (o Ladder tem a grade dele) */
+@media(min-width:900px) and (min-height:521px),(min-width:960px){
+.bc-corpo:not(:has(.lad)){max-width:1560px!important;display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto auto auto 1fr;column-gap:16px;padding:14px 16px 18px}
+.bc-corpo:not(:has(.lad))>*{grid-column:2}
+.bc-corpo:not(:has(.lad))>.bc-palco,.bc-corpo:has(.pecas)>.mm{grid-column:1;grid-row:1/span 4;align-self:start;position:sticky;top:14px;border:2px solid var(--n);border-radius:14px;overflow:hidden}
+.bc-corpo:not(:has(.lad)) .mm,.bc-corpo:not(:has(.lad)) .tres,.fixo .bc-corpo .tres{height:calc(100svh - 96px)!important;min-height:400px!important;max-height:none!important}
+.bc-corpo:not(:has(.lad))>.bc-palco>svg{height:calc(100svh - 100px);min-height:400px;max-height:none}
+.bc-corpo:not(:has(.lad)) .bc-fala{border:2px solid var(--n);border-radius:14px;min-height:132px}.bc-corpo:not(:has(.lad)) .bc-fala p{font-size:18px;padding:12px 0}
+.bc-corpo:not(:has(.lad)) .bc-act{padding:14px 0 6px;min-height:0}.bc-corpo:not(:has(.lad)) .bc-act .bt{max-width:none}.bc-corpo:not(:has(.lad)) .bc-act .bt:not(.p):not(.mini):not(.tri){flex-basis:100%}
+.bc-corpo:not(:has(.lad)) .bc-li{padding:8px 0}.bc-corpo:not(:has(.lad)) .bc-li .bt{width:100%}.bc-corpo:not(:has(.lad)) .bc-fim{margin:6px 0}
+.bc-corpo .pecas{grid-template-columns:1fr;border:0;padding:12px 0;gap:8px}.bc-corpo .pecas a{min-height:0;padding:7px 12px 7px 8px}.bc-corpo .pecas svg{width:44px;height:44px}}
