@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://mecatechexploralab.github.io/mecatech-lab/laboratorios/ladder.html">
 <link rel="icon" href="../imagens/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/identidade.css?v=15">
-<link rel="stylesheet" href="../css/bancada.css?v=5">
+<link rel="stylesheet" href="../css/bancada.css?v=6">
 <link rel="stylesheet" href="../css/ladder.css?v=12">
 </head>
 <body class="bc" data-page="ladder">
@@ -81,8 +81,8 @@ function vigia(dt){const b=v(),m=mem;
   if(bt.L)m.apertou=1;
   if(b.Motor){m.br=null;m.nada=0;if(!m.apertou&&(m.solo=(m.solo||0)+dt)>.5&&BC.passo>=0)m.br='<b>Epa, partiu sozinha!</b> Ninguém apertou o Liga e a esteira andou. Isso machuca gente.'}
   else if(bt.L&&!b.Sensor&&!b.Empurra&&b.Recuado&&!(BC.passo<0&&(b.Verde||b.Vermelha||b.Ligada||b.Aux))){m.nada=(m.nada||0)+dt;if(m.nada>.35&&!m.br&&!Object.values(E.T).some(x=>x.et>0&&!x.q)){m.br=bronca();toc(150,.22,.12);setTimeout(()=>toc(120,.3,.12),170)}}
-  if(!b.Motor&&b.Vermelha)m.vOn=1;if(b.Motor&&!b.Vermelha)m.vOff=(m.vOff||0)+dt;if(b.Motor&&b.Vermelha)m.vRuim=(m.vRuim||0)+dt;
-  if(b.Sensor)m.sen=(m.sen||0)+dt;else m.sen=0;if(b.Empurra&&!m.ant)m.tempo=m.sen;m.ant=b.Empurra;if(MQ.preso)m.preso=1}
+  if(!b.Motor&&b.Vermelha)m.vOn=1;if(b.Motor&&!b.Vermelha&&!b.Liga)m.vOff=(m.vOff||0)+dt;if(b.Motor&&b.Vermelha)m.vRuim=(m.vRuim||0)+dt;
+  if(b.Sensor)m.sen=(m.sen||0)+dt;else m.sen=0;if(b.Empurra&&!m.ant)m.tempo=m.sen;m.ant=b.Empurra;if(MQ.preso)m.preso=1;if(b.Verde&&!m.verde){const k=Object.values(E.C)[0];m.verde=1;m.lote=k?k.cv:0}}
 /* ---------- botões do painel ---------- */
 [['bL','L'],['bP','P']].forEach(([i,k])=>{const b=$(i),on=x=>{if(x&&!bt[k]){audio();toc(300,.05,.08)}bt[k]=x?1:0;b.classList.toggle('on',!!x);if(x&&!ED.run)av=['O CLP está em <b>STOP</b>. Toque em <b>Carregar</b> para rodar.','normal',0,Date.now()+3500]};
   b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(q){}on(1)});['pointerup','pointercancel','lostpointercapture','blur'].forEach(t=>b.addEventListener(t,()=>on(0)));b.addEventListener('contextmenu',e=>e.preventDefault());
@@ -108,7 +108,7 @@ const PASSOS=[
  {fala:'Ninguém segura botão o dia todo. Faça o <b>selo</b>: o próprio Motor mantém a rede ligada.',dica:'Toque no contato Liga e em Colocar em paralelo. No lugar novo, um contato NA do Motor. Esse é o contato de selo.',
   arma:()=>arma([r('Motor da esteira',[c('na','Liga')],[c('bob','Motor')])],['na','nf','bob','ramo'],['Liga','Motor']),
   guia:()=>[[()=>tem('par'),'p:ramo','O selo fica em paralelo com o Liga. Toque no contato <b>Liga</b> e em <b>Colocar em paralelo</b>.'],[()=>tem('na','Motor'),semEnd()?'t:Motor':'p:na','Agora o <b>contato de selo</b>: um NA do <b>Motor</b>, na linha de baixo.']],
-  pronto:()=>mem.selo>1,diz:()=>v().Motor&&v().Liga?['Agora <b>solte</b> e veja se continua.','feliz']:mem.soltou?['Soltou, parou. Ainda <b>falta o selo</b>.','surpreso']:['Dê um toque no <b>Liga</b> e solte.','feliz'],
+  pronto:()=>mem.selo>1&&!mem.solo&&tem('na','Motor'),diz:()=>mem.solo>.1?['Ela anda <b>sem ninguém apertar</b>. Quem dá a partida tem que ser o <b>Liga</b>.','surpreso','ruim']:mem.selo>1?['Ficou ligada, mas não foi pelo selo. Use um contato NA do <b>Motor</b> em paralelo com o Liga.','surpreso']:v().Motor&&v().Liga?['Agora <b>solte</b> e veja se continua.','feliz']:mem.soltou?['Soltou, parou. Ainda <b>falta o selo</b>.','surpreso']:['Dê um toque no <b>Liga</b> e solte.','feliz'],
   ok:'<b>Selou!</b> A energia agora passa pelo contato de selo. Só que ninguém consegue mais parar...',humor:'surpreso'},
  {fala:'Agora o <b>Para</b>. O botão é <b>NF</b>: solto, já manda energia e o I0.1 fica em <b>1</b>. Qual contato passa com 1?',dica:'O NF já está no botão. No programa vai o contato que passa com 1: o NA. Coloque entre o selo e a bobina.',
   arma:()=>arma([r('Motor da esteira',[{t:'par',r:[[c('na','Liga')],[c('na','Motor')]]}],[c('bob','Motor')])],['na','nf','bob','ramo'],['Liga','Para','Motor']),
@@ -123,7 +123,7 @@ const PASSOS=[
  {fala:'A caixa para no sensor. Espere <b>1 segundo</b> e empurre: use o temporizador <b>TON</b>.',dica:'Na Rede 3: contato NA do Sensor, TON de 1 s e bobina do Empurra.',
   arma:()=>arma(P3(1).concat(r('Empurrador')),['na','nf','ton','bob'],['Sensor','Empurra','Motor']),
   guia:()=>[[()=>nova().s.some(e=>e.t==='na'||e.t==='nf'),'p:na','Na Rede 3, um contato <b>NA do Sensor</b>.'],[()=>!nova().s.some(e=>!L.bloco(e)&&e.t!=='par'&&!e.g),'t:Sensor','Quem avisa que a caixa chegou? O <b>Sensor</b>.'],[()=>tem('ton'),'p:ton',ED.arma==='ton'?'Toque no <b>+</b> depois do Sensor.':'Agora o <b>TON</b>, depois do contato.'],[()=>nova().o.length,'p:bob','Falta a <b>Bobina</b>.'],[()=>tem('bob','Empurra'),'t:Empurra','A bobina liga o <b>Empurra</b>.']],
-  pronto:()=>MQ.caixote>=1&&mem.tempo>.45,diz:()=>mem.tempo!==undefined&&mem.tempo<.3?['Empurrou <b>na hora</b>, sem esperar. Coloque o <b>TON</b> entre o Sensor e a bobina.','surpreso','ruim']:v().Sensor?['Caixa no sensor. Olhe o <b>ET</b> contando até o tempo.','normal']:v().Ligada?['Esperando a caixa chegar...','normal']:['Dê um toque no <b>Liga</b>.','feliz'],
+  pronto:()=>MQ.caixote>=1&&mem.tempo>.9&&mem.tempo<1.3,diz:()=>mem.tempo>=.3&&(mem.tempo<=.9||mem.tempo>=1.3)?['Esperou <b>'+mem.tempo.toFixed(1).replace('.',',')+' s</b>. O pedido é <b>1 segundo</b>: acerte o PT do TON.','surpreso','ruim']:mem.tempo!==undefined&&mem.tempo<.3?['Empurrou <b>na hora</b>, sem esperar. Coloque o <b>TON</b> entre o Sensor e a bobina.','surpreso','ruim']:v().Sensor?['Caixa no sensor. Olhe o <b>ET</b> contando até o tempo.','normal']:v().Ligada?['Esperando a caixa chegar...','normal']:['Dê um toque no <b>Liga</b>.','feliz'],
   ok:'<b>TON atrasa o ligar.</b> O sensor tem que ficar ativo o tempo todo; se piscar, a conta zera.'},
  {fala:'<b>Chamado!</b> A produção juntou as caixas e agora elas <b>prendem no empurrador</b>. Carregue, veja e corrija.',dica:'A esteira volta a andar antes de o cilindro recuar. O sensor Recuado (I0.3) vale 1 com ele em casa. Use na Rede 2.',
   arma:()=>{const x=P3(1);x[1].f=false;arma(x.concat(EMP()),['na','nf','ramo'],['Sensor','Recuado','Ligada'],{passo:.8})},
@@ -133,7 +133,7 @@ const PASSOS=[
  {fala:'Último! Conte <b>3 caixas</b> no sensor e acenda a luz <b>Verde</b>: lote pronto.',dica:'Na Rede 4: contato NA do Sensor, contador CTU com PV 3 e bobina da Verde. O R zera a conta: use o Liga.',
   arma:()=>arma(CONS().concat(EMP(),r('Contagem do lote')),['na','nf','ctu','bob'],['Liga','Sensor','Verde']),
   guia:()=>[[()=>nova().s.some(e=>!L.bloco(e)),'p:na','Na Rede 4, um contato <b>NA do Sensor</b>.'],[()=>!nova().s.some(e=>!L.bloco(e)&&e.t!=='par'&&!e.g),'t:Sensor','Cada caixa que passa no <b>Sensor</b> vale um.'],[()=>tem('ctu'),'p:ctu',ED.arma==='ctu'?'Toque no <b>+</b> depois do Sensor.':'Agora o contador <b>CTU</b>.'],[()=>nova().o.length,'p:bob','Falta a <b>Bobina</b>.'],[()=>tem('bob','Verde'),'t:Verde','A bobina liga a <b>Verde</b>.']],
-  pronto:()=>{const k=Object.values(E.C)[0];return v().Verde&&k&&k.cv>=3},diz:()=>{const k=Object.values(E.C)[0];return !v().Ligada?['Dê um toque no <b>Liga</b>.','feliz']:k&&k.cv>3?['Já passou de 3. Confira o <b>PV</b> do contador.','surpreso']:['Caixas contadas: <b>'+(k?k.cv:0)+'</b>.','normal']},
+  pronto:()=>{const k=Object.values(E.C)[0];return v().Verde&&k&&k.cv>=3&&mem.lote===3},diz:()=>{const k=Object.values(E.C)[0];return mem.verde&&mem.lote!==3?['A Verde acendeu com <b>'+mem.lote+'</b> na conta. O lote é de <b>3</b>: confira o PV do contador.','surpreso','ruim']:!v().Ligada?['Dê um toque no <b>Liga</b>.','feliz']:k&&k.cv>3?['Já passou de 3. Confira o <b>PV</b> do contador.','surpreso']:['Caixas contadas: <b>'+(k?k.cv:0)+'</b>.','normal']},
   ok:'<b>Lote pronto!</b> O CTU conta cada vez que o sensor liga, não o tempo que ele fica ligado.'}];
 let mem2=0;
 PASSOS.forEach((p,i)=>{const d=p.diz,q=p.pronto,g=p.guia,a=p.arma;
