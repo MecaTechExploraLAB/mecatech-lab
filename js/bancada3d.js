@@ -128,4 +128,4 @@ cvs.addEventListener('touchstart',e=>{const t=e.touches[0];if(dono||(op.pode&&op
 new ResizeObserver(tam).observe(pal);document.addEventListener('visibilitychange',()=>{if(!document.hidden)acorda(100)});cvs.addEventListener('webglcontextlost',e=>e.preventDefault());cvs.addEventListener('webglcontextrestored',()=>acorda(500));
 setTimeout(tam,0);
 const enquadra=a=>{if(String(a)!==String(op.area)){op.area=a;tam()}};
-return{enquadra,T,S,R,C,M,MF,cil,bx,ext,rr,pl,cv,cor,v3,deita,oclu,halo,tex,wt,rb,ti,imp,fosco,metal,furo,boca,ledq,kre,placa,solda,resist,SG,arred,perfil,ctt,chapa,din,canaleta,plaq,Medidor,Fios,tela,toca,acorda,passos,get W(){return W},get H(){return H}}};
+return{enquadra,T,S,R,C,M,MF,cil,bx,ext,rr,pl,cv,cor,v3,deita,oclu,halo,tex,wt,rb,ti,imp,fosco,metal,furo,boca,ledq,G2,kre,placa,solda,resist,SG,arred,perfil,ctt,chapa,din,canaleta,plaq,Medidor,Fios,tela,toca,acorda,passos,get W(){return W},get H(){return H}}};
