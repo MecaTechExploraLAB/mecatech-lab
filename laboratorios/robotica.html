@@ -13,13 +13,13 @@
 <main class="bc-corpo"><div class="bc-palco"><div class="tres" role="group" aria-label="Robô industrial de 6 eixos em 3D. Arraste para girar a câmera."><div id="cv"></div><div id="vMsg">Carregando o robô...</div><div class="tela" aria-hidden="true"><span id="tE"></span><span id="tP"></span></div></div></div></main>
 <script src="../js/config.js"></script>
 <script src="../js/sessao.js?v=6" defer></script>
-<script src="../js/aprendizado.js?v=16"></script>
+<script src="../js/aprendizado.js?v=17"></script>
 <script src="../js/pino.js?v=1"></script>
 <script src="../js/bancada.js?v=4"></script>
 <script src="../js/vendor/three.min.js"></script>
 <script src="../js/vendor/OrbitControls.js"></script>
 <script src="../js/robo-cinematica.js?v=12"></script>
-<script src="../js/robo-modelo.js?v=12"></script>
+<script src="../js/robo-modelo.js?v=13"></script>
 <script>
 const K=RoboCin,$=i=>document.getElementById(i),AX=['A1','A2','A3','A4','A5','A6'],XYZ=['X','Y','Z'];
 let q=K.HOME.slice(),en=false,speed=60,mov=null,prog=null,jog=null,ct=null,pts=[],fimProg=false,V=null,grip=K.newGrip(),pc=K.newPiece(),alarme='',viuAl=false,rearm=false,aviso='',pegou=false,soltou=false,lim='',sel='A1',mudo=false,ac=null,pronto=false,vista=0;
