@@ -30,7 +30,18 @@
   };
   var ang = 0, s = null, P = null, ant = '', mudo = false, ac = null, pronto = false, solta = {}, svg;
   function clique(f) { if (mudo) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = 'square'; o.frequency.value = f || 170; g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.0001, t + .06); o.connect(g); g.connect(ac.destination); o.start(); o.stop(t + .07); } catch (e) {} }
-  function pinta() { if (!pronto) return; var h = P.des(s, D); if (h !== ant) { ant = h; document.getElementById('sc').innerHTML = h; } if (P.vivo) P.vivo(s); BC.olha(s, true); }
+  function pinta() { if (!pronto) return; if (C3) C3.pinta(s); else if (!espera) { var h = P.des(s, D); if (h !== ant) { ant = h; document.getElementById('sc').innerHTML = h; } if (P.vivo) P.vivo(s); } BC.olha(s, true); aros(); }
+  /* pele 3D da peca: troca so o desenho; estado, missoes e textos continuam os mesmos. Sem 3D, volta o desenho antigo */
+  var C3 = null, espera = true, al = null, ua = '';
+  function aros() { if (!al || !C3) return; var h = ''; if (BC.dica && BC.passo >= 0) C3.aros(s, BC.passo).forEach(function (q) { var p = C3.B.tela(q[0][0], q[0][1], q[0][2]), r = Math.abs(C3.B.tela(q[0][0] + q[1], q[0][1], q[0][2]).x - p.x), c = '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="none" '; h += c + 'stroke="#fff" stroke-width="8" opacity=".7"/>' + c + 'stroke="#FF6A00" stroke-width="4.5" class="aro"/>'; }); if (h !== ua) { ua = h; al.innerHTML = h; } }
+  function carrega3d(fila, ok, nao) { (function q() { if (fila.length) { var e = document.createElement('script'); e.src = '../js/' + fila.shift(); e.onload = q; e.onerror = nao; document.body.appendChild(e); return; }
+    Promise.race([Promise.all([document.fonts.load('700 40px Chakra'), document.fonts.load('700 40px Barlow')]), new Promise(function (k) { setTimeout(k, 2500); })]).catch(function () {}).then(function () { try { ok(); } catch (e) { console.warn(e); nao(); } }); })(); }
+  function pele(p) {
+    var mm = document.createElement('div'); mm.className = 'mm'; mm.style.borderTop = 0; mm.innerHTML = '<div class="car">Montando a bancada…</div>'; svg.parentNode.insertBefore(mm, svg); svg.style.display = 'none';
+    carrega3d(['vendor/three.min.js', 'bancada3d.js?v=6', 'comandos-aulas.js?v=1'], function () {
+      var c = ComandosPeca(mm, p.id, { a: A, h: H, quadro: function () { aros(); } }); mm.querySelector('.car').remove(); al = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); al.setAttribute('aria-hidden', 'true'); mm.appendChild(al); c.B.R.domElement.setAttribute('aria-label', 'Bancada 3D: ' + p.nome + '. Use os botões ao lado para mexer.'); C3 = c; espera = false; window.PECA3D = c; pinta();
+    }, function () { espera = false; C3 = null; mm.remove(); svg.style.display = ''; ant = ''; pinta(); });
+  }
   function A(a, v) { if (P.act[a]) { P.act[a](s, v); clique(v === false ? 130 : 0); } pinta(); }
   /* botao de segurar: garante um tempinho apertado para dar para ver */
   function H(a, v) { clearTimeout(solta[a]); if (v) A(a, true); else solta[a] = setTimeout(function () { A(a, false); }, 650); }
@@ -57,8 +68,9 @@
     svg.addEventListener('click', function (e) { var g = e.target.closest('[data-a]'); if (g) A(g.dataset.a, g.dataset.v); });
     svg.addEventListener('pointerdown', function (e) { var g = e.target.closest('[data-h]'); if (!g) return; e.preventDefault(); var a = g.dataset.h; H(a, true); function f() { H(a, false); ['pointerup', 'pointercancel'].forEach(function (t) { window.removeEventListener(t, f); }); } ['pointerup', 'pointercancel'].forEach(function (t) { window.addEventListener(t, f); }); });
     svg.addEventListener('keydown', function (e) { if (e.key !== 'Enter' && e.key !== ' ') return; var g = e.target.closest('[data-a],[data-h]'); if (!g) return; e.preventDefault(); if (g.dataset.a) A(g.dataset.a, g.dataset.v); else { H(g.dataset.h, true); H(g.dataset.h, false); } });
+    pele(p);
     var last = performance.now(), v = 0;
-    (function q(t) { var dt = Math.min(.05, Math.max(0, (t - last) / 1000)); last = t; if (P.tick && P.tick(s, dt)) pinta(); else if (P.vivo) P.vivo(s); var al = P.gira ? P.gira(s) : 0; v += (al - v) * Math.min(1, dt * 2.5); if (Math.abs(v) > .01) { ang = (ang + v * 700 * dt) % 360; var f = document.getElementById('fan'); if (f) f.setAttribute('transform', 'translate(' + f.dataset.x + ',' + f.dataset.y + ') rotate(' + ang.toFixed(1) + ')'); } requestAnimationFrame(q); })(last);
+    (function q(t) { var dt = Math.min(.05, Math.max(0, (t - last) / 1000)); last = t; if (P.tick && P.tick(s, dt)) pinta(); else if (C3) C3.vivo(s); else if (P.vivo && !espera) P.vivo(s); var al = P.gira ? P.gira(s) : 0; v += (al - v) * Math.min(1, dt * 2.5); if (Math.abs(v) > .01) { ang = (ang + v * 700 * dt) % 360; if (C3) C3.gira(ang * Math.PI / 180); var f = document.getElementById('fan'); if (f) f.setAttribute('transform', 'translate(' + f.dataset.x + ',' + f.dataset.y + ') rotate(' + ang.toFixed(1) + ')'); } requestAnimationFrame(q); })(last);
   }
   function estante() {
     var c = document.querySelector('.bc-corpo'), f = feitos(), sv = function (p) { return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
@@ -67,9 +79,7 @@
     c.after(BC.rodape());
     /* painel 3D por cima da lista; sem 3D, fica so a lista */
     var mm = document.createElement('div'); mm.className = 'mm'; mm.innerHTML = '<div class="car">Montando o painel…</div>'; c.insertBefore(mm, c.querySelector('.pecas'));
-    var fila = ['vendor/three.min.js', 'bancada3d.js?v=4', 'comandos-cena.js?v=1'], some = function () { mm.remove(); };
-    (function q() { if (fila.length) { var e = document.createElement('script'); e.src = '../js/' + fila.shift(); e.onload = q; e.onerror = some; document.body.appendChild(e); return; }
-      Promise.race([Promise.all([document.fonts.load('700 40px Chakra'), document.fonts.load('700 40px Barlow')]), new Promise(function (k) { setTimeout(k, 2500); })]).catch(function () {}).then(function () { try { window.PAINEL = ComandosCena(mm, function (id) { location.hash = id; }); mm.firstChild.remove(); } catch (e) { console.warn(e); some(); } }); })();
+    carrega3d(['vendor/three.min.js', 'bancada3d.js?v=6', 'comandos-cena.js?v=2'], function () { window.PAINEL = ComandosCena(mm, function (id) { location.hash = id; }); mm.firstChild.remove(); }, function () { mm.remove(); });
   }
   window.CMD = {
     reg: function (p) { L.push(p); BY[p.id] = p; },
