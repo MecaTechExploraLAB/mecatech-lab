@@ -82,7 +82,7 @@
   }
   function fontes() {
     if (fontesOk) return fontesOk;
-    var L = [['CertT', 'chakra-petch-latin-700-normal', '700'], ['CertB', 'barlow-latin-500-normal', '500'], ['CertB', 'barlow-latin-700-normal', '700'], ['CertA', 'allura-latin-400-normal', '400']];
+    var L = [['CertT', 'chakra-petch-latin-700-normal', '700'], ['CertB', 'barlow-latin-500-normal', '500'], ['CertB', 'barlow-latin-700-normal', '700']];
     return fontesOk = Promise.race([Promise.all(L.map(function (q) { try { var f = new FontFace(q[0], 'url(' + RAIZ + 'play/assets/' + q[1] + '.woff2)', { weight: q[2] }); return f.load().then(function (x) { document.fonts.add(x); }).catch(function () { }); } catch (e) { return null; } })), new Promise(function (r) { setTimeout(r, 4000); })]);
   }
   function carregaLogo() { return new Promise(function (res) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { res(null); }; i.src = RAIZ + 'imagens/logo.svg'; setTimeout(function () { res(null); }, 2500); }); }
@@ -111,7 +111,7 @@
     c.font = '500 31px ' + T2; var tt = linhas(c, d.texto, 850, 5); y = 772 + (5 - tt.length) * 14; tt.forEach(function (l) { tx(l, 540, y, '500 31px ' + T2, N); y += 42; });
     tx(d.quando.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }), 540, 1002, '700 30px ' + T2, N);
     /* assinatura e QR Code */
-    tx('MecaTech Lab', 300, 1152, '400 78px CertA, "Snell Roundhand", "Segoe Script", cursive', '#123A8C'); c.strokeStyle = N; c.lineWidth = 2; c.beginPath(); c.moveTo(110, 1168); c.lineTo(490, 1168); c.stroke(); tx('assinatura institucional', 300, 1198, '500 23px ' + T2, M);
+    tx('MecaTech LAB', 300, 1148, '700 44px ' + T1, N); c.strokeStyle = N; c.lineWidth = 2; c.beginPath(); c.moveTo(110, 1168); c.lineTo(490, 1168); c.stroke(); tx('assinatura institucional', 300, 1198, '500 23px ' + T2, M);
     var q = 4.6, qx = 800 - 16.5 * q, qy = 1032; c.fillStyle = N; QR.split('|').forEach(function (h, r) { var b = parseInt(h, 16).toString(2).padStart(33, '0'); for (var k = 0; k < 33; k++) if (b[k] === '1') c.fillRect(qx + k * q, qy + r * q, q + .15, q + .15); });
     tx('treine de graça também', 800, 1214, '700 23px ' + T2, A);
     tx('Treino livre e gratuito. É um registro de participação: não é diploma nem habilitação', 540, 1262, '500 21px ' + T2, M); tx('técnica, e não substitui os treinamentos de segurança exigidos por norma.', 540, 1288, '500 21px ' + T2, M);
