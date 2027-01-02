@@ -14,7 +14,7 @@ const fiar=(a,b,via,c,o={})=>{const r=o.r||.15,y=o.y||.45;reto([[a[0],a[1],a[2]]
 /* ----- pecas ----- */
 const disj=(x,z,np,tx)=>{const W=1.5*np,g=G(x,z,.5);oclu(S,x,z,W,7,.45,.85);const ps=[[-3.5,0],[3.5,0],[3.5,2.3],[2.05,2.45,.1],[1.9,3.55],[-1.9,3.55],[-2.05,2.45,.1],[-3.5,2.3]];
  for(let i=0;i<np;i++){const px=-W/2+.75+i*1.5;perfil(g,px,1.47,ps,fosco(RAL));for(const s of[-1,1]){furo(g,px,2.385,s*2.75,.47,'x',1);boca(g,px,1.25,s*3.5,.8,.95)}
-  ext(rr(1.06,1.5,.1),.03,.01,M(0x0e0f11,.6),g).position.set(px,3.53,-.35);const al=new T.Group();al.position.set(px,3.2,-.35);al.rotation.x=-.5;g.add(al);ext(rr(.86,.62,.16),1.25,.12,fosco(PRETO,{roughness:.4}),al);imp(al,0,1.25,0,.7,.4,c=>ti(c,'I',.35,.22,.36,'#fff'));
+  ext(rr(1.06,1.5,.1),.03,.01,M(0x0e0f11,.6),g).position.set(px,3.53,-.35);const al=new T.Group();al.position.set(px,3.2,-.35);al.rotation.x=-.5;g.add(al);perfil(al,0,.84,[[-.34,-.1],[.34,-.1],[.22,1.24,.1],[-.22,1.24,.1]],fosco(0x24272c,{roughness:.4}));bx(.62,.03,.1,M(0xffffff,.5),al,0,1.25,0);imp(al,0,1.25,0,.7,.4,c=>ti(c,'I',.35,.22,.36,'#fff'));
   imp(g,px,3.55,1.15,1.35,1.3,c=>{if(i===0){ti(c,'MecaTech',.68,.2,.25,'#0A4E9E','center','Chakra');ti(c,tx,.68,.62,.44);ti(c,'400 V~',.68,1,.2)}else if(i===1){c.strokeStyle='#1a1d22';c.lineWidth=.03;c.strokeRect(.33,.12,.7,.3);ti(c,'6000',.68,.285,.22);c.strokeRect(.53,.55,.3,.3);ti(c,'3',.68,.715,.22);ti(c,'50/60 Hz',.68,1.08,.18)}else{ti(c,'I  ON',.68,.25,.26,'#B3130F');ti(c,'O  OFF',.68,.65,.24,'#157A35')}})}
  if(np>1)bx(W-.55,.24,.22,fosco(PRETO),g,0,4.1,-.92);return g};
 const dedos=(P,W,n,z,y,h,mat)=>{for(let i=0;i<=n;i++)bx(.1,h,1.55,mat,P,-W/2+.06+i*(W-.12)/n,y+h/2-.05,z)};

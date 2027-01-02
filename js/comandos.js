@@ -38,7 +38,7 @@
     Promise.race([Promise.all([document.fonts.load('700 40px Chakra'), document.fonts.load('700 40px Barlow')]), new Promise(function (k) { setTimeout(k, 2500); })]).catch(function () {}).then(function () { try { ok(); } catch (e) { console.warn(e); nao(); } }); })(); }
   function pele(p) {
     var mm = document.createElement('div'); mm.className = 'mm'; mm.style.borderTop = 0; mm.innerHTML = '<div class="car">Montando a bancada…</div>'; svg.parentNode.insertBefore(mm, svg); svg.style.display = 'none';
-    carrega3d(['vendor/three.min.js', 'bancada3d.js?v=6', 'comandos-aulas.js?v=2'], function () {
+    carrega3d(['vendor/three.min.js', 'bancada3d.js?v=6', 'comandos-aulas.js?v=3'], function () {
       var c = ComandosPeca(mm, p.id, { a: A, h: H, quadro: function () { aros(); } }); mm.querySelector('.car').remove(); al = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); al.setAttribute('aria-hidden', 'true'); mm.appendChild(al); c.B.R.domElement.setAttribute('aria-label', 'Bancada 3D: ' + p.nome + '. Use os botões ao lado para mexer.'); C3 = c; espera = false; window.PECA3D = c; pinta();
     }, function () { espera = false; C3 = null; mm.remove(); svg.style.display = ''; ant = ''; pinta(); });
   }
@@ -79,7 +79,7 @@
     c.after(BC.rodape());
     /* painel 3D por cima da lista; sem 3D, fica so a lista */
     var mm = document.createElement('div'); mm.className = 'mm'; mm.innerHTML = '<div class="car">Montando o painel…</div>'; c.insertBefore(mm, c.querySelector('.pecas'));
-    carrega3d(['vendor/three.min.js', 'bancada3d.js?v=6', 'comandos-cena.js?v=2'], function () { window.PAINEL = ComandosCena(mm, function (id) { location.hash = id; }); mm.firstChild.remove(); }, function () { mm.remove(); });
+    carrega3d(['vendor/three.min.js', 'bancada3d.js?v=6', 'comandos-cena.js?v=3'], function () { window.PAINEL = ComandosCena(mm, function (id) { location.hash = id; }); mm.firstChild.remove(); }, function () { mm.remove(); });
   }
   window.CMD = {
     reg: function (p) { L.push(p); BY[p.id] = p; },
