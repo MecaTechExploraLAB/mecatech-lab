@@ -1,0 +1,38 @@
+/* MecaTech LAB: painel com disjuntor, fonte, CLP, botoes e sinaleiros (usa js/bancada3d.js) */
+window.ClpCena=function(pal,op){
+const B=Base3D(pal,Object.assign({area:[-10.5,10.5,-10.9,14.7]},op)),{T,S,M,MF,cil,bx,ext,rr,v3,deita,oclu,halo,tex,ti,imp,fosco,metal,furo,boca,perfil,ctt,acorda}=B;
+B.R.domElement.setAttribute('aria-label','Painel com disjuntor, fonte de 24 volts, CLP, botões e lâmpadas. Arraste de um terminal a outro para ligar um fio.');
+const G=(x,z,y=0)=>{const g=new T.Group();g.position.set(x,y,z);S.add(g);return g},TM={},BL=[];
+const grupo=f=>{const n=S.children.length;const r=f()||{};r.s=S.children.slice(n);r.ver=v=>r.s.forEach(o=>o.visible=v);return r};
+const term=(id,x,y,z,borda,sx,sy,sz,dir=1)=>TM[id]={id,p:[x,y,z+.05*dir],alvo:[sx,sy,sz],borda,dir};
+/* luzinha que acende e apaga */
+const luz=(P,x,y,z,c,w=.34,h=.2)=>{const m=MF(0x23282a,.3,0,{emissive:c,emissiveIntensity:0});ext(rr(w,h,.05),.05,.015,m,P).position.set(x,y,z);const a=halo(P,x,y+.1,z,c,1.3);a.visible=false;return on=>{if(a.visible===!!on)return;a.visible=!!on;m.color.set(on?c:0x23282a);m.emissiveIntensity=on?1.6:0;acorda(60)}};
+B.chapa();B.din(-8,-36,36);B.din(1.8,-36,36);B.canaleta(-3.05,1.9,1.1,0,-36,36);B.canaleta(6.65,1.9,1.1,0,-36,36);
+/* disjuntor bipolar */
+const DJ={a:[]};{const x0=-7.6,z0=-8,g=G(x0,z0,.5),ps=[[-3.5,0],[3.5,0],[3.5,2.3],[2.05,2.45,.1],[1.9,3.55],[-1.9,3.55],[-2.05,2.45,.1],[-3.5,2.3]];oclu(S,x0,z0,3.4,7,.45,.85);for(let i=0;i<2;i++){const px=-.85+i*1.7;perfil(g,px,1.67,ps,fosco(0xA4A9AC));for(const s of[-1,1]){furo(g,px,2.385,s*2.75,.5,'x',1);boca(g,px,1.25,s*3.5,.85,.95)}ext(rr(1.16,1.7,.1),.03,.01,M(0x0e0f11,.6),g).position.set(px,3.53,-.3);const a=new T.Group();a.position.set(px,3.25,-.3);g.add(a);ext(rr(.92,.66,.16),1.25,.12,fosco(0x1b1d21,{roughness:.4}),a);DJ.a.push(a);
+imp(g,px,3.55,1.25,1.5,1.2,c=>{ti(c,i?'220 V':'REDE',.75,.26,.46,'#0A4E9E');ti(c,i?'N':'L',.75,.82,.68)});term(i?'RN':'RL',x0+px,1.75,-4.5,-4.5,x0+px,3,-5.3)}DJ.b=bx(2.9,.24,.24,fosco(0x1b1d21),g,0,4.2,-.3)}
+/* fonte chaveada */
+let fl;{const x0=1.7,z0=-8,g=G(x0,z0,.5),W=10.6;oclu(S,x0,z0,W,7,.45,.9);perfil(g,0,W,[[-3.5,0],[3.5,0],[3.5,2],[2.2,2.1,.06],[2.1,4],[-2.1,4],[-2.2,2.1,.06],[-3.5,2]],MF(0x8d949a,.45,.55,{envMapIntensity:.7,specularIntensity:.5}),.1);
+for(const[k,x,t]of[['FL',-3.9,'L'],['FN',-2.1,'N'],['F+',1.9,'+24'],['F0',3.9,'0 V']]){ext(rr(1.5,1.3,.08),.6,.05,fosco(k[1]==='+'||k==='F0'?0x1B6B43:0x22262b),g).position.set(x,2,2.85);furo(g,x,2.6,2.9,.48);boca(g,x,1.45,3.5,.8,.8);imp(g,x,4,1.72,1.7,.66,c=>ti(c,t,.85,.35,.6,'#0B1F45'));term(k,x0+x,1.95,-4.5,-4.5,x0+x,3.15,-5.1)}
+imp(g,0,4,-.55,W-.5,2.9,c=>{for(let j=0;j<2;j++)for(let i=0;i<22;i++){c.fillStyle='#0c0e10';c.beginPath();c.roundRect(.25+i*.44,.1+j*.3,.32,.14,.07);c.fill()}c.fillStyle='#0B1F45';c.fillRect(.2,.85,9.7,1.75);ti(c,'MecaTech',.5,1.35,.62,'#fff','left','Chakra');ti(c,'FONTE  24 V DC  5 A',.5,2.12,.62,'#FFC53D','left');ti(c,'DC OK',8.1,1.35,.42,'#C8D3E2')});fl=luz(g,4.35,4.02,-.65,0x29e070,.5,.28)}
+/* CLP */
+const L={};{const W=17.8,z0=1.8,g=G(0,z0,.5);oclu(S,0,z0,W,7,.5,.9);perfil(g,0,W,[[-3.5,0],[3.5,0],[3.5,1.9],[2.2,2.1,.08],[2.05,3.7],[-2.05,3.7],[-2.2,2.1,.08],[-3.5,1.9]],fosco(0x3b4149));ext(rr(W-.8,3.6,.2),3.82,.06,fosco(0x14294F,{specularIntensity:.12}),g);
+const top=[['PL',-7.8,'L1'],['PN',-5.8,'N'],['1M',-2,'1M'],['I0',2.6,'I0.0'],['I1',5.2,'I0.1']],bot=[['1L',-7.8,'1L'],['Q0',-5.4,'Q0.0'],['2L',-1,'2L'],['Q1',1.6,'Q0.1']];for(const[l,s]of[[top,-1],[bot,1]])l.forEach(([k,x,t])=>{ext(rr(1.5,1.35,.06),.62,.05,fosco(0x2F8F4E),g).position.set(x,1.98,s*2.82);furo(g,x,2.6,s*2.86,.46,'s');boca(g,x,1.4,s*3.5,.8,.8);imp(g,x,3.82,s*1.3,1.9,.72,c=>ti(c,t,.95,.37,.62,'#fff'));term(k,x,1.9,z0+s*3.5,z0+s*3.5,x,3.15,z0+s*2.8,s)});
+imp(g,-4.35,3.82,0,8.3,1.5,c=>{ti(c,'MecaTech',.15,.78,1,'#fff','left','Chakra');ti(c,'CLP',5.35,.78,1,'#5CC3FF','left','Chakra')});[['run','RUN',0x29e070,1.1,-.4],['err','ERRO',0xff3020,1.1,.4],['i0','I0.0',0x29e070,4.0,-.4],['i1','I0.1',0x29e070,6.5,-.4],['q0','Q0.0',0xffa020,4.0,.4],['q1','Q0.1',0xffa020,6.5,.4]].forEach(q=>{L[q[0]]=luz(g,q[3],3.83,q[4],q[2],.42,.24);imp(g,q[3]+1.15,3.82,q[4],1.7,.6,c=>ti(c,q[1],.05,.31,.5,'#E6EEF8','left'))})}
+/* porta com comandos de 22 mm */
+ext(rr(50,12,.2),.5,.1,fosco(0x8F969B),G(0,14.1));
+const X={b1:-7.6,b2:-2.55,s1:2.55,s2:7.6},NM={b1:'B1  NA',b2:'B2  NF',s1:'24 V',s2:'220 V'},NT={b1:['B1a','13','B1b','14'],b2:['B2a','11','B2b','12'],s1:['S1a','X1','S1b','X2'],s2:['S2a','X1','S2b','X2']},PC={};
+const aro=g=>{const a=new T.Mesh(new T.LatheGeometry([[1.02,.1],[1.36,.1],[1.38,.3],[1.3,.52],[1.12,.6],[1.04,.52],[1.02,.1]].map(p=>new T.Vector2(p[0],p[1])),48),metal(0xCDD1D5,.18));a.castShadow=a.receiveShadow=true;g.add(a);cil(1.03,1.03,.1,M(0x08090a,.8),g,0,.3,0,36)};
+for(const k in X)PC[k]=grupo(()=>{const x=X[k],r={},n=NT[k],c=G(x,9.35,.5);oclu(S,x,9.35,4,2.5,.3,.7);ext(rr(4,2.5,.14),1.5,.08,fosco(0x24272b),c);[-1,1].forEach((s,i)=>{furo(c,s,1.5,-.45,.5);boca(c,s,.8,-1.25,.75,.75);imp(c,s,1.5,.62,1.5,.78,q=>ti(q,n[i*2+1],.75,.41,.72,'#fff'));term(n[i*2],x+s,1.3,8.1,8.1,x+s,2.1,8.9,-1)});
+ const g=G(x,12.95,.5);ext(rr(4,3.9,.18),.1,.03,fosco(0x1d2024),g).position.z=-.15;imp(g,0,.1,-1.78,3.8,.9,q=>ti(q,NM[k],1.9,.47,.66,'#fff'));aro(g);
+ if(k[0]==='b'){const t=r.k=new T.Mesh(new T.LatheGeometry([[0,.66],[.55,.67],[.82,.74],[.93,.72],[.97,.6],[.97,.1]].map(p=>new T.Vector2(p[0],p[1])).reverse(),44),fosco(k==='b1'?0x1E8E46:0xB3130F,{roughness:.38}));t.castShadow=t.receiveShadow=true;g.add(t)}
+ else{const cor=k==='s1'?0xF0A010:0xE8342A;r.m=MF(0x9aa2aa,.22,0,{emissive:cor,emissiveIntensity:0,clearcoat:.8});r.cor=cor;const t=new T.Mesh(new T.LatheGeometry([[0,1.1],[.5,1.05],[.85,.85],[.98,.55],[.98,.2]].map(p=>new T.Vector2(p[0],p[1])).reverse(),44),r.m);t.castShadow=true;g.add(t);r.h=halo(g,0,1.3,0,cor,6);r.h.visible=false;r.q=imp(g,0,1.14,0,1.3,1.3,q=>{q.strokeStyle='#111';q.lineWidth=.16;q.lineCap='round';q.beginPath();q.moveTo(.35,.35);q.lineTo(.95,.95);q.moveTo(.95,.35);q.lineTo(.35,.95);q.stroke()});r.q.visible=false}
+ return r});
+BL.push([-9.3,-5.9,-11.5,-4.5],[-3.6,7,-11.5,-4.5],[-8.9,8.9,-1.7,5.3],[-20,20,8.1,20]);
+const fios=new B.Fios({area:[-10.2,10.2,-4.3,7.9],passo:.4,folga:.14,r:.14,raio:22,cor:op.cor,muda:op.muda,max:30});let E={},ad=.5;
+B.passos.push(dt=>{let m=0;const a=E.dj===1?-.5:E.dj===2?0:.5;if(Math.abs(a-ad)>.004){ad+=(a-ad)*(1-Math.pow(1e-6,dt));m=1}else ad=a;DJ.a.forEach(x=>x.rotation.x=ad);DJ.b.position.z=-.3+Math.sin(ad)*1.1;DJ.b.position.y=3.25+Math.cos(ad)*1.05;for(const k of['b1','b2']){const t=PC[k].k,y=E[k]?-.3:0;if(Math.abs(t.position.y-y)>.004){t.position.y+=(y-t.position.y)*(1-Math.pow(1e-8,dt));m=1}}return m});
+const perto=(p,x,y,z,d)=>{const q=B.tela(x,y,z),r=B.tela(x+d,y,z);return Math.hypot(p.x-q.x,p.y-q.y)<Math.abs(r.x-q.x)};
+return Object.assign(B,{fios,disj:[-7.6,4.2,-8.4],
+ cena:v=>{const ids=Object.keys(TM).filter(k=>!/^[BS]\d/.test(k)||v[(k[0]+k[1]).toLowerCase()]);for(const k in PC){PC[k].ver(!!v[k]);if(PC[k].h){PC[k].h.visible=false;PC[k].q.visible=false;PC[k].on=undefined;PC[k].qm=undefined}}fios.desce();fios.terminais(ids.map(k=>TM[k]),BL);E.v=v;B.enquadra([-10.5,10.5,-10.9,Object.keys(v).length?14.7:9])},
+ noQue:p=>{if(perto(p,-7.6,4,-8.3,1.9))return'dj';for(const k of['b1','b2'])if(E.v&&E.v[k]&&perto(p,X[k],1.1,12.95,1.5))return k;return null},
+ estado:n=>{fl(n.fl);for(const k in L)L[k](n[k]);['s1','s2'].forEach(k=>{const r=PC[k],o=E.v&&E.v[k],on=n[k],qm=n[k+'q'];if(!o||(r.on===on&&r.qm===qm))return;r.on=on;r.qm=qm;r.m.color.set(qm?0x2a2422:on?r.cor:0x9aa2aa);r.m.emissiveIntensity=on?.85:0;r.h.visible=!!on;r.q.visible=!!qm});E.dj=n.dj;E.b1=n.b1;E.b2=n.b2;acorda(80)}})};
