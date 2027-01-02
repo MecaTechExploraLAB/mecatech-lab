@@ -1,4 +1,4 @@
-/* MecaTech LAB: registro das boas-vindas e do tempo de uso. Grava na PRIMEIRA aba da planilha, colunas:
+/* MecaTech LAB: registro das boas-vindas e do tempo de uso. Grava na aba "Visitas" da planilha, colunas:
    A Nome | B Sobrenome | C Idade | D Cidade | E Estado | F Data e Hora (entrada)
    G Último sinal | H Tempo ativo (min) | I Laboratórios (tempo em cada) | J Saiu pelo botão | K Código da visita | L Compartilhou
    As linhas antigas (A a F) continuam valendo. Cole este código em Extensões > Apps Script, na própria planilha,
@@ -22,7 +22,7 @@ function doPost(e) {
     var d = JSON.parse(e.postData.contents);
     if (d.tipo === 'placar') return resp(placar(d));     /* ranking do MECATECH PLAY */
     if (d.tipo === 'certificado') return resp(certificar(d));   /* prova do MecaTech Treinamentos */
-    if (d.tipo === 'ping') return resp({ ok: atualizar(planilha().getSheets()[0], d) });
+    if (d.tipo === 'ping') { var at = atualizar(abaVisitas(), d); resumoSePuder(60); return resp({ ok: at }); }
     var nome = limpa(d.nome);
     if (!nome) return resp({ ok: false });               /* só o nome é obrigatório */
     var sobrenome = limpa(d.sobrenome), cidade = limpa(d.cidade);
@@ -30,7 +30,7 @@ function doPost(e) {
     if (UFS.indexOf(estado) < 0) estado = '';
     var idade = parseInt(d.idade, 10);
     if (!(idade >= 5 && idade <= 99)) idade = '';
-    var sh = planilha().getSheets()[0];
+    var sh = abaVisitas();
     if (sh.getLastRow() === 0) sh.getRange(1, 1, 1, 6).setValues([['Nome', 'Sobrenome', 'Idade', 'Cidade', 'Estado', 'Data e Hora']]);
     if (sh.getRange(1, 7).getValue() !== CAB2[0] || sh.getRange(1, 11).getValue() !== CAB2[4] || sh.getRange(1, 12).getValue() !== CAB2[5]) sh.getRange(1, 7, 1, 6).setNumberFormat('@').setValues([CAB2]);
     var id = codigo(d.id);
@@ -41,6 +41,7 @@ function doPost(e) {
     sh.getRange(linha, 1, 1, 11).setValues([[nome, sobrenome, idade, cidade, estado, dataHora, dataHora, '', '', '', id]]);
     if (id) CacheService.getScriptCache().put('r' + id, String(linha), 21600);
     try { CacheService.getScriptCache().remove('total'); } catch (x) {}
+    resumoSePuder(0);
     return resp({ ok: true });
   } catch (err) {
     return resp({ ok: false });
@@ -91,7 +92,7 @@ function doGet(e) {
   if (e && e.parameter && e.parameter.acao === 'contagem') {
     var cache = CacheService.getScriptCache(), t = cache.get('total');
     if (t === null) {
-      var n = planilha().getSheets()[0].getLastRow() - 1;
+      var n = abaVisitas().getLastRow() - 1;
       t = String(Math.max(0, n)); cache.put('total', t, 300);
     }
     return resp({ ok: true, total: parseInt(t, 10) });
@@ -195,4 +196,100 @@ function conferir(v) {
   if (!f) return { ok: true, achou: false };
   var l = sh.getRange(f.getRow(), 1, 1, 6).getDisplayValues()[0];
   return { ok: true, achou: true, codigo: l[0], nome: l[1], curso: l[2], horas: l[3], data: l[5] };
+}
+
+
+/* ---------- ABA "RESUMO": o que está acontecendo, para ler de uma olhada ----------
+   É refeita sozinha a cada visita e quando a planilha é aberta no computador. Não escreva nada nela: tudo sai da aba "Visitas". */
+var RES_ABA = 'RESUMO', VIS_ABA = 'Visitas', COR = { n: '#0B1F45', l: '#FF8A1F', c: '#EAF2FC', g: '#5B6B86' };
+function abaVisitas() {
+  var ss = planilha(), sh = ss.getSheetByName(VIS_ABA) || ss.getSheetByName('Página1');
+  if (sh) return sh;
+  return ss.getSheets().filter(function (x) { return x.getRange('A1').getValue() === 'Nome' && x.getRange('F1').getValue() === 'Data e Hora'; })[0] || ss.getSheets()[0];
+}
+function onOpen() { if (!planilha().getSheetByName(RES_ABA)) arrumar(); else resumo(); }
+/* nunca atrapalha o registro: se der erro, a visita já foi gravada */
+function resumoSePuder(seg) {
+  try {
+    var c = CacheService.getScriptCache(); if (seg && c.get('resumo')) return;
+    if (seg) c.put('resumo', '1', seg);
+    if (planilha().getSheetByName(RES_ABA)) resumo();
+  } catch (x) {}
+}
+function dataDe(t) { var m = String(t).match(/^(\d\d)\/(\d\d)\/(\d{4}) (\d\d):(\d\d)/); return m ? { dia: m[3] + m[2] + m[1], curto: m[1] + '/' + m[2], hora: m[4] + ':' + m[5], sem: ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][new Date(+m[3], m[2] - 1, +m[1], 12).getDay()] } : null; }
+function diaMenos(n) { var d = new Date(); d.setDate(d.getDate() - n); return Utilities.formatDate(d, 'America/Sao_Paulo', 'yyyyMMdd'); }
+/* "Jogo 2: garra (capa) <1 min · LAB 3 min" vira { 'Plantão': 0.5, 'LAB': 3 } */
+function usos(t, junta) {
+  var o = {};
+  String(t || '').split(' · ').forEach(function (p) {
+    var m = p.match(/^(.+) (<?\d+) min$/); if (!m) return;
+    var n = m[1].replace(/ \((capa|fim)\)$/, '').replace(/^Jogo \d+: /, 'Plantão: ');
+    if (junta) n = n.replace(/^Plantão: .*|^PLANTÃO$|^Plantão \d.*/, 'Plantão').replace(/^Comandos: .*/, 'Comandos elétricos').replace(/^Loja .*/, 'Loja');
+    o[n] = (o[n] || 0) + (m[2].charAt(0) === '<' ? 0.5 : Number(m[2]));
+  });
+  return o;
+}
+function maiores(o, n) { return Object.keys(o).map(function (k) { return [k, o[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, n); }
+function resumo() {
+  var ss = planilha(), r = ss.getSheetByName(RES_ABA), v = abaVisitas(); if (!r || r.getSheetId() === v.getSheetId()) return;
+  var n = v.getLastRow() - 1, L = (n > 0 ? v.getRange(2, 1, n, 12).getDisplayValues() : []).map(function (x) {
+    return { nome: [x[0], x[1]].join(' ').trim(), d: dataDe(x[5]), min: x[7] === '' ? null : Number(x[7].replace(/\./g, '').replace(',', '.')), labs: x[8], extra: x[11] };
+  }).filter(function (x) { return x.d; });
+  var d30 = diaMenos(29), dia = {}, top = {}, de = {}, sem = L.filter(function (x) { return x.d.dia >= diaMenos(6); });
+  L.forEach(function (x) {
+    dia[x.d.dia] = (dia[x.d.dia] || 0) + 1; if (x.d.dia < d30) return;
+    var u = usos(x.labs, true); delete u['Início']; Object.keys(u).forEach(function (k) { top[k] = (top[k] || 0) + u[k]; });
+    var m = x.extra.match(/veio: ([^·]+)/), o = m ? m[1].trim() : 'Direto ou Google'; de[o] = (de[o] || 0) + 1;
+  });
+  var med = sem.length ? sem.reduce(function (s, x) { return s + (x.min || 0); }, 0) / sem.length : 0;
+  var ce = ss.getSheetByName(CERT_ABA), hoje = diaMenos(0);
+  r.getRange('A2').setValue('Atualizado em ' + Utilities.formatDate(new Date(), 'America/Sao_Paulo', "dd/MM 'às' HH:mm"));
+  r.getRange('A4:E4').setValues([[dia[hoje] || 0, sem.length, L.length, med < 1 ? 'menos de 1 min' : Math.round(med) + ' min', ce ? Math.max(0, ce.getLastRow() - 1) : 0]]);
+  var ult = L.slice(-40).reverse().map(function (x) {
+    var saiu = x.nome === 'Saiu na entrada', u = usos(x.labs, false), m = x.extra.match(/veio: ([^·]+)/); if (Object.keys(u).length > 1) delete u['Início'];
+    return [x.d.sem + ' ' + x.d.curto + ' • ' + x.d.hora, saiu ? 'Alguém (saiu na entrada)' : x.nome.replace('Visitante KIDS', 'Visitante do KIDS'),
+      saiu || x.min === null ? 'só abriu' : x.min < 1 ? 'menos de 1 min' : Math.round(x.min) + ' min', maiores(u, 2).map(function (k) { return k[0]; }).join(' e ') || '—', m ? m[1].trim() : '—'];
+  });
+  while (ult.length < 40) ult.push(['', '', '', '', '']);
+  r.getRange(8, 1, 40, 5).setNumberFormat('@').setValues(ult);
+  function bloco(l, q, lista, un) {
+    var mx = lista.reduce(function (m, x) { return Math.max(m, x[1]); }, 0), t = [];
+    for (var i = 0; i < q; i++) { var x = lista[i]; t.push(x ? [x[0], x[1] ? new Array(Math.max(1, Math.round(x[1] / mx * 14)) + 1).join('█') + '  ' + Math.max(1, Math.round(x[1])) + un : '0'] : ['', '']); }
+    r.getRange(l, 7, q, 2).setNumberFormat('@').setValues(t);
+  }
+  bloco(8, 7, [0, 1, 2, 3, 4, 5, 6].map(function (i) { var k = diaMenos(i), x = dataDe(k.slice(6) + '/' + k.slice(4, 6) + '/' + k.slice(0, 4) + ' 00:00'); return [i ? x.sem + ' ' + x.curto : 'hoje ' + x.curto, dia[k] || 0]; }), '');
+  bloco(18, 8, maiores(top, 8), ' min');
+  bloco(29, 6, maiores(de, 6), '');
+}
+/* cria o RESUMO e deixa as outras abas legíveis; não apaga nenhum registro */
+function arrumar() {
+  var ss = planilha(), v = abaVisitas(), r = ss.getSheetByName(RES_ABA);
+  if (v.getName() !== VIS_ABA) v.setName(VIS_ABA);
+  if (!r) r = ss.insertSheet(RES_ABA, 0);
+  r.clear(); r.setHiddenGridlines(true); r.setTabColor(COR.l);
+  [150, 200, 130, 260, 130, 24, 170, 230].forEach(function (w, i) { r.setColumnWidth(i + 1, w); });
+  if (r.getMaxColumns() > 8) r.deleteColumns(9, r.getMaxColumns() - 8);
+  r.getRange(1, 1, r.getMaxRows(), 8).setFontFamily('Barlow').setFontSize(11).setFontColor(COR.n).setVerticalAlignment('middle');
+  r.getRange('A1:H1').setBackground(COR.n); r.getRange('A1').setValue('MecaTech: quem está entrando').setFontSize(18).setFontWeight('bold').setFontColor('#FFFFFF'); r.setRowHeight(1, 44);
+  r.getRange('A2').setFontColor(COR.g).setFontSize(10);
+  r.getRange('A3:E3').setValues([['HOJE', '7 DIAS', 'DESDE O COMEÇO', 'TEMPO MÉDIO (7 DIAS)', 'CERTIFICADOS']]).setFontSize(10).setFontWeight('bold').setFontColor(COR.g).setBackground(COR.c).setHorizontalAlignment('center');
+  r.getRange('A4:E4').setFontSize(24).setFontWeight('bold').setBackground(COR.c).setHorizontalAlignment('center'); r.setRowHeight(4, 52); r.getRange('D4').setFontSize(18); r.getRange('A4').setFontColor('#C85A00');
+  function tit(a, t) { r.getRange(a).setValue(t).setFontSize(13).setFontWeight('bold'); }
+  tit('A6', 'Últimas visitas'); tit('G6', 'Visitas por dia'); tit('G16', 'O que mais usam (30 dias)'); tit('G27', 'De onde vieram (30 dias)');
+  function cab(a, x) { r.getRange(a).setValues([x]).setBackground(COR.n).setFontColor('#FFFFFF').setFontWeight('bold').setFontSize(10); }
+  cab('A7:E7', ['Quando', 'Quem', 'Ficou', 'O que mais usou', 'Veio de']); cab('G7:H7', ['Dia', 'Visitas']); cab('G17:H17', ['Lugar', 'Tempo somado']); cab('G28:H28', ['Origem', 'Visitas']);
+  for (var i = 8; i < 48; i++) if (i % 2) r.getRange(i, 1, 1, 5).setBackground('#F5F8FD');
+  r.getRange('H8:H34').setFontColor('#0B66D0').setFontSize(10); r.getRange('B8:B47').setFontWeight('bold');
+  var c8 = r.getRange('C8:C47'), re = function (f, b, t) { return SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(f).setBackground(b).setFontColor(t).setRanges([c8]).build(); };
+  r.setConditionalFormatRules([re('=REGEXMATCH($C8;"^([5-9]|[0-9][0-9]+) min")', '#CDEFD6', '#0B5A2A'), re('=REGEXMATCH($C8;"^[1-4] min")', '#FFF0C2', '#6B4A00'), re('=$C8<>""', '#F1F3F6', '#5B6B86')]);
+  r.setFrozenRows(1);
+  /* demais abas: cabeçalho fixo, colunas do tamanho certo, códigos escondidos */
+  [[v, 12, [130, 120, 60, 120, 60, 150, 150, 120, 420, 120, 120, 300], [3, 4, 5, 11]], [ss.getSheetByName(PLAY_ABA), 5, [120, 180, 80, 100, 160], [1]], [ss.getSheetByName(CERT_ABA), 7, [130, 240, 260, 120, 90, 120, 120], [7]]].forEach(function (x) {
+    var s = x[0]; if (!s) return; s.setFrozenRows(1); s.setRowHeight(1, 32);
+    s.getRange(1, 1, 1, x[1]).setBackground(COR.n).setFontColor('#FFFFFF').setFontWeight('bold').setVerticalAlignment('middle');
+    x[2].forEach(function (w, i) { s.setColumnWidth(i + 1, w); });
+    if (!s.getBandings().length) s.getRange(1, 1, s.getMaxRows(), x[1]).applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY, true, false).setHeaderRowColor(COR.n).setFirstRowColor('#FFFFFF').setSecondRowColor('#F5F8FD');
+    x[3].forEach(function (k) { s.hideColumns(k); });
+  });
+  resumo(); ss.setActiveSheet(r);
 }
