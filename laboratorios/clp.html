@@ -8,91 +8,49 @@
 <link rel="icon" href="../imagens/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/identidade.css?v=15">
 <link rel="stylesheet" href="../css/bancada.css?v=5">
+<style>
+.mm{position:relative;height:calc(100svh - 262px);min-height:330px;max-height:640px;background:#93a7bd;overflow:hidden}
+.mm canvas{position:absolute;inset:0;display:block;touch-action:pan-y;outline-offset:-4px}
+.bc-palco .mm svg{position:absolute;inset:0;width:100%;height:100%;max-height:none;pointer-events:none}
+.mm .car{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font-weight:700;color:#0B1F45}
+@media(max-width:699px){.mm{height:min(calc(100svh - 262px),116vw)}}
+@media(min-width:900px){.bc-corpo{max-width:980px}.mm{height:calc(100svh - 290px);max-height:760px}}
+</style>
 </head>
 <body class="bc" data-page="clp">
 <main class="bc-corpo"><div class="bc-palco">
-<svg id="stage" viewBox="0 0 456 470" role="application" aria-label="Bancada com rede 220 V, fonte 24 V, CLP, botões e lâmpadas. Arraste de um terminal a outro para ligar um fio.">
-<defs>
-<linearGradient id="gBench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7FBFF"/><stop offset="1" stop-color="#D3E6F7"/></linearGradient>
-<pattern id="gGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#0B1F4514"/></pattern>
-<linearGradient id="gBl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6F8FA"/><stop offset="1" stop-color="#CBD5DF"/></linearGradient>
-<linearGradient id="gClp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A5563"/><stop offset="1" stop-color="#2A323D"/></linearGradient>
-<radialGradient id="gMetal" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#8b939b"/></radialGradient>
-</defs>
-<g id="gS"></g><g id="gF"></g><g id="gW"></g><g id="gL" pointer-events="none"></g><g id="gA" pointer-events="none"></g>
-</svg>
+<div class="mm" id="mm"><div class="car" id="car">Montando o painel…</div></div>
 </div></main>
 <script src="../js/config.js"></script>
 <script src="../js/sessao.js?v=6" defer></script>
-<script src="../js/aprendizado.js?v=16"></script>
+<script src="../js/aprendizado.js?v=17"></script>
 <script src="../js/pino.js?v=1"></script>
 <script src="../js/bancada.js?v=4"></script>
 <script src="../js/clp-logica.js?v=12"></script>
-<script src="../js/fiacao.js?v=13"></script>
+<script src="../js/vendor/three.min.js"></script>
+<script src="../js/bancada3d.js?v=3"></script>
+<script src="../js/clp-cena.js?v=1"></script>
 <script>
-const CL=ClpLogica,$=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',svg=$('stage'),gS=$('gS'),gW=$('gW'),gL=$('gL'),gA=$('gA'),FONT='Chakra,Arial,sans-serif',INK='#0B1F45';
-const E=(t,a,p,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;(p||gS).appendChild(e);return e};
-const tx=(x,y,s,sz,f,anc,p)=>E('text',{x,y,'text-anchor':anc||'middle','font-size':sz,'font-weight':700,fill:f||INK,'font-family':FONT},p,s);
-const CONT='paint-order:stroke;stroke:#EEF2F6;stroke-width:4px;stroke-linejoin:round';
-let V={},G={},TT=[],fio,st=CL.novoEstado(),res=null,mudo=false,pronto=false,trk={},solta={};
-
-/* ---------- desenho: so aparece o que o passo usa ---------- */
-function bloco(x,y,t){E('rect',{x,y,width:214,height:86,rx:12,fill:'url(#gBl)',stroke:INK,'stroke-width':2.5});tx(x+12,y+18,t,13,'#3A4B66','start',gL).setAttribute('style',CONT)}
-function term(id,x,y,lab,emb,claro){TT.push({id,x,y});
-  E('rect',{x:x-19,y:y-19,width:38,height:38,rx:7,fill:claro?'#1B222B':'#5B6878',stroke:INK,'stroke-width':1.5});
-  E('circle',{cx:x,cy:y,r:14,fill:'url(#gMetal)',stroke:'#20262b','stroke-width':2});E('path',{d:'M'+(x-8)+' '+(y+4)+'L'+(x+8)+' '+(y-4),stroke:'#39424C','stroke-width':3.5,'stroke-linecap':'round'});
-  tx(x,emb?y+35:y-24,lab,14,claro?'#fff':INK,'middle',gL).setAttribute('style',claro?CONT.replace('#EEF2F6','#262E38'):CONT)}
-function led(k,x,y,rot,cor){G[k]=[E('circle',{cx:x,cy:y,r:7,fill:'#141A21',stroke:'#0b0f14','stroke-width':1.5}),cor];if(rot)tx(x+12,y+5,rot,13,'#DCE6F2','start')}
-function cena(v){
-  V=v;[gS,gW,gL].forEach(g=>g.textContent='');TT=[];G={};
-  E('rect',{x:-600,width:1656,height:470,fill:'url(#gBench)'});E('rect',{x:-600,width:1656,height:470,fill:'url(#gGrid)'});
-  bloco(8,8,'REDE 220 V');term('RL',128,66,'L');term('RN',190,66,'N');
-  bloco(234,8,'FONTE 24 V');term('FL',262,66,'L');term('FN',308,66,'N');term('F+',368,66,'+24');term('F0',420,66,'0 V');G.fl=[E('circle',{cx:432,cy:22,r:7,fill:'#141A21',stroke:INK,'stroke-width':2}),'#3FD98B'];
-  if(v.b1)botao('b1',8,104,'BOTÃO B1 (NA)','#22A35A',['B1a','13'],['B1b','14']);
-  if(v.b2)botao('b2',234,104,'BOTÃO B2 (NF)','#E5342B',['B2a','11'],['B2b','12']);
-  /* CLP */
-  E('rect',{x:8,y:202,width:440,height:166,rx:12,fill:'url(#gClp)',stroke:INK,'stroke-width':3});E('rect',{x:8,y:281,width:440,height:5,fill:'#1E9BFF'});
-  tx(222,275,'CLP MT-12',17,'#fff');
-  term('PL',38,244,'L1',0,1);term('PN',92,244,'N',0,1);term('1M',204,244,'1M',0,1);term('I0',306,244,'I0.0',0,1);term('I1',396,244,'I0.1',0,1);
-  term('1L',50,322,'1L',1,1);term('Q0',140,322,'Q0.0',1,1);term('2L',284,322,'2L',1,1);term('Q1',374,322,'Q0.1',1,1);
-  led('run',198,304,'RUN','#3FD98B');led('err',198,328,'ERRO','#FF7070');led('i0',338,244,'','#3FD98B');led('i1',428,244,'','#3FD98B');led('q0',172,322,'','#FFB020');led('q1',406,322,'','#FFB020');
-  if(v.s1)lamp('l1',8,378,'LÂMPADA 24 V','#3FD98B',['S1a','X1'],['S1b','X2']);
-  if(v.s2)lamp('l2',234,378,'LÂMPADA 220 V','#FF6A5C',['S2a','X1'],['S2b','X2']);
-  /* disjuntor */
-  const g=E('g',{role:'button',tabindex:0,'aria-label':'Disjuntor geral',style:'cursor:pointer'},gW);
-  E('rect',{x:20,y:32,width:66,height:54,rx:7,fill:'#fff',stroke:INK,'stroke-width':2.5},g);E('rect',{x:38,y:38,width:30,height:42,rx:5,fill:'#C9D3DF',stroke:INK,'stroke-width':1.5},g);
-  G.lev=E('rect',{x:41,width:24,height:18,rx:4,stroke:INK,'stroke-width':2},g);g.addEventListener('click',disj);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();disj()}});
-  fio.setTerminals(TT);
-}
-function botao(k,x,y,t,cor,a,b){bloco(x,y,t);term(a[0],x+128,y+58,a[1]);term(b[0],x+184,y+58,b[1]);
-  const g=E('g',{style:'cursor:pointer;touch-action:none'},gW),cx=x+48,cy=y+54;E('circle',{cx,cy,r:28,fill:'#C9D3DF',stroke:INK,'stroke-width':2.5},g);G[k]=E('circle',{cx,cy,r:21,fill:cor,stroke:INK,'stroke-width':2.5},g);G[k+'y']=cy;
-  g.addEventListener('pointerdown',e=>{e.preventDefault();aperta(k,true);const f=()=>{aperta(k,false);window.removeEventListener('pointerup',f);window.removeEventListener('pointercancel',f)};window.addEventListener('pointerup',f);window.addEventListener('pointercancel',f)})}
-function lamp(k,x,y,t,cor,a,b){bloco(x,y,t);term(a[0],x+128,y+58,a[1]);term(b[0],x+184,y+58,b[1]);const cx=x+48,cy=y+54;
-  G[k+'h']=E('circle',{cx,cy,r:46,fill:cor,opacity:0});E('circle',{cx,cy,r:27,fill:'#C9D3DF',stroke:INK,'stroke-width':2.5});G[k]=[E('circle',{cx,cy,r:20,fill:'#5B6878',stroke:INK,'stroke-width':2.5}),cor];
-  E('ellipse',{cx:cx-7,cy:cy-8,rx:6,ry:4,fill:'#ffffff88'});G[k+'x']=E('path',{d:'M'+(cx-9)+' '+(cy-9)+'l18 18m0-18l-18 18',stroke:'#fff','stroke-width':4,'stroke-linecap':'round',opacity:0})}
+const CL=ClpLogica;let C3=null,al=null,fio,st=CL.novoEstado(),res=null,mudo=false,pronto=false,trk={},solta={};
 /* cor do fio pela funcao: fase, neutro, +24, 0 V, sinal */
 function cor(w){const p={},f=x=>{while(p[x]!==undefined&&p[x]!==x)x=p[x];return x};fio.wires.forEach(q=>{const a=f(q[0]),b=f(q[1]);if(a!==b)p[a]=b});const r=f(w[0]);
-  return f('RL')===r?'#E5342B':f('RN')===r?'#5DB4FF':f('F+')===r?'#FF9B40':f('F0')===r?'#E3EBF4':'#3FD98B'}
-function caminho(a,b,i){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),k=14+d*.16+(i%3)*5;return Math.abs(dy)<30?'M'+a.x+' '+a.y+'Q'+(a.x+dx/2)+' '+(a.y+dy/2+k*1.5)+' '+b.x+' '+b.y:'M'+a.x+' '+a.y+'C'+(a.x+(i%2?k:-k)*.5)+' '+(a.y+dy*.45)+' '+(b.x+(i%2?k:-k)*.5)+' '+(b.y-dy*.45)+' '+b.x+' '+b.y}
-
+  return f('RL')===r?0x17191d:f('RN')===r?0x5FA8E0:f('F+')===r?0xB3151A:f('F0')===r?0x1F4FA8:0xE8750C}
 /* ---------- estado ---------- */
-function clique(){if(mudo)return;try{const c=clique.c||(clique.c=new (window.AudioContext||window.webkitAudioContext)()),o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=180;g.gain.setValueAtTime(.05,c.currentTime);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.05);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.06)}catch(e){}}
+let ac=null;function audio(){if(mudo)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function tique(f,v){if(mudo||!ac||ac.state!=='running')return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.4,t+.03);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+.05);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.06)}
+const clique=()=>{audio();tique(900,.2)};
 function disj(){if(st.desarmou)return;st.disj=!st.disj;clique();calc()}
 function aperta(k,v){clearTimeout(solta[k]);if(v){if(!st[k])clique();st[k]=true;calc()}else solta[k]=setTimeout(()=>{st[k]=false;calc()},700)}
 function arruma(){const d=st.disj&&!st.desarmou;st=CL.novoEstado();st.disj=d;calc()}
 const avaria=()=>st.desarmou||st.clpDanificado||st.l1Queimada||st.fonteProt;
 function calc(){
   if(!pronto)return;const q0=st.q[0]+'|'+st.q[1];res=CL.avaliar(fio.wires,st);if(q0!==st.q[0]+'|'+st.q[1])clique();
-  const on=(k,c)=>G[k]&&G[k][0].setAttribute('fill',c?G[k][1]:k[0]==='l'&&k.length===2?'#5B6878':'#141A21');
-  on('fl',res.fonte.ligada);on('run',res.clp.run);on('err',res.clp.danificado);on('i0',res.entradas[0]);on('i1',res.entradas[1]);on('q0',res.saidas[0]);on('q1',res.saidas[1]);
-  ['l1','l2'].forEach((k,i)=>{if(!G[k])return;on(k,res.lamp[i].acesa);G[k+'h'].setAttribute('opacity',res.lamp[i].acesa?.35:0);G[k+'x'].setAttribute('opacity',res.lamp[i].queimada?1:0)});
-  ['b1','b2'].forEach(k=>G[k]&&(G[k].setAttribute('r',st[k]?18:21)));
-  G.lev.setAttribute('y',st.desarmou?50:st.disj?40:60);G.lev.setAttribute('fill',st.desarmou?'#FF9B40':st.disj?'#22A35A':'#5B6878');
-  dica();BC.olha(res,!fio.drag);
+  C3.estado({fl:res.fonte.ligada,run:res.clp.run,err:res.clp.danificado,i0:res.entradas[0],i1:res.entradas[1],q0:res.saidas[0],q1:res.saidas[1],s1:res.lamp[0].acesa,s1q:res.lamp[0].queimada,s2:res.lamp[1].acesa,s2q:res.lamp[1].queimada,b1:st.b1,b2:st.b2,dj:st.desarmou?2:st.disj?1:0});fio.cores();
+  BC.olha(res,!fio.drag);dica();
 }
 const tem=(a,b)=>fio.wires.some(w=>(w[0]===a&&w[1]===b)||(w[0]===b&&w[1]===a)),todos=l=>l.every(f=>tem(...f));
 const BASE=[['RL','FL'],['RN','FN']],ALIM=[['RL','PL'],['RN','PN']],ENT=[['F+','B1a'],['B1b','I0']],SAI=[['Q0','S1a'],['S1b','F0']],COM=[['1M','F0']];
-function carrega(v,l,d){trk={};st=CL.novoEstado();st.disj=!!d;fio.wires=l.map(w=>w.slice());fio.sel=null;cena(v);calc()}
+function carrega(v,l,d){trk={};st=CL.novoEstado();st.disj=!!d;fio.wires=l.map(w=>w.slice());fio.sel=null;C3.cena(v);calc()}
 const bB1=['Apertar o B1',v=>aperta('b1',v),{cl:'lar',seg:1}],bB2=['Apertar o B2',v=>aperta('b2',v),{cl:'lar',seg:1}],bArr=()=>avaria()?['Consertar',arruma,{cl:'lar'}]:null;
 const erro=()=>st.desarmou?[st.misturou?'<b>Disjuntor caiu!</b> A rede de 220 V encostou no circuito de 24 V. Tire esse fio.':'<b>Curto!</b> Fase e neutro se encontraram e o disjuntor caiu. Tire esse fio.','alerta','ruim']:st.clpDanificado?['<b>Queimou a entrada:</b> ela é de 24 V e recebeu 220 V. Tire esse fio e conserte.','alerta','ruim']:st.l1Queimada?['<b>Lâmpada queimada:</b> ela é de 24 V e recebeu 220 V.','alerta','ruim']:st.fonteProt?['<b>A fonte se protegeu:</b> +24 e 0 V se encontraram. Tire esse fio.','alerta','ruim']:null;
 const NOME={RL:'L da rede',RN:'N da rede',FL:'L da fonte',FN:'N da fonte','F+':'+24',F0:'0 V',PL:'L1',PN:'N do CLP','1M':'1M',I0:'I0.0',I1:'I0.1','1L':'1L',Q0:'Q0.0','2L':'2L',Q1:'Q0.1',B1a:'13',B1b:'14',B2a:'11',B2b:'12',S1a:'X1',S1b:'X2',S2a:'X1',S2b:'X2'};
@@ -102,12 +60,12 @@ const perdido=(...ls)=>{const ok=[].concat(...ls),e=fio.wires.find(w=>!ok.some(f
 const tudo=l=>todos(l)||todos(l.map(f=>f.map(vira)));
 const falta=l=>{const f=l.find(f=>!tem(...f));return f};
 const PASSOS=[
- {fala:'O CLP está apagado. Leve a energia: <b>L da rede no L1</b> e <b>N da rede no N</b>.',dica:'Arraste do parafuso da rede até o do CLP. Também vale tocar em um e depois no outro.',mostra:1,
+ {fala:'O CLP está apagado. Leve a energia: <b>L da rede no L1</b> e <b>N da rede no N</b>.',dica:'Arraste do parafuso da rede até o do CLP. O fio se arruma sozinho na canaleta.',mostra:1,
   arma:()=>carrega({},BASE),botoes:()=>[bArr(),todos(ALIM)&&!st.disj&&!st.desarmou?['Ligar o disjuntor',disj,{cl:'lar'}]:null],pronto:r=>r.clp.run&&r.fonte.ligada,
   diz:()=>erro()||perdido(BASE,ALIM)||(todos(ALIM)?['Fios no lugar. <b>Ligue o disjuntor</b> para energizar.','feliz']:st.disj?['Ligou só a fonte. Falta levar L e N até o <b>CLP</b>.','normal']:null),
   ok:'<b>RUN aceso:</b> o CLP acordou. A luz da fonte também acendeu: temos 24 V.'},
  {fala:'Agora ensine o CLP a <b>sentir</b> um botão. Ligue <b>+24 no 13</b> e <b>14 no I0.0</b>.',dica:'O botão só deixa os 24 V passarem quando está apertado. Entram pelo 13 e saem pelo 14.',
-  arma:()=>carrega({b1:1},BASE.concat(ALIM,COM),1),botoes:()=>[bArr(),!avaria()&&tudo(ENT)?bB1:null],pronto:r=>r.entradas[0],
+  arma:()=>carrega({b1:1},BASE.concat(ALIM,COM),1),botoes:()=>[bArr(),!avaria()&&tudo(ENT)?bB1:null],pronto:r=>r.entradas[0]&&st.b1&&tudo(ENT),
   diz:()=>erro()||(tudo(ENT)?['Caminho pronto. <b>Aperte o botão</b> e olhe a luz do I0.0.','feliz']:tem('F+','I0')?['Assim a entrada fica sempre ligada. Os 24 V precisam <b>passar pelo botão</b>.','surpreso']:perdido(BASE,ALIM,COM,ENT)),
   ok:'<b>I0.0 acendeu!</b> O CLP percebeu o seu dedo. Isso é uma entrada.',humor:'surpreso'},
  {fala:'Entrada pronta, falta a <b>saída</b>. Ligue <b>Q0.0 no X1</b> da lâmpada e <b>X2 no 0 V</b>.',dica:'O CLP fecha um contato e manda os 24 V para a lâmpada. Ela devolve pelo 0 V da fonte.',
@@ -122,10 +80,16 @@ const PASSOS=[
   arma:()=>carrega({b1:1,s1:1},BASE.concat(ALIM,ENT,SAI,[['F+','1L']]),1),botoes:()=>[bArr(),!avaria()?bB1:null],pronto:r=>r.lamp[0].acesa,
   diz:()=>{if(st.b1&&!res.entradas[0])trk.t=1;return erro()||(tem('1M','F0')?['Boa. <b>Aperte o B1</b> para confirmar.','feliz']:trk.t?['RUN aceso, botão apertado e <b>I0.0 apagado</b>. O sinal chega, mas por onde ele volta?','normal']:null)},
   ok:'<b>Era o 1M solto.</b> Ele é a volta das entradas: sem ele, o CLP não enxerga nada.',humor:'surpreso'}];
-function dica(){gA.replaceChildren();if(!BC.dica||fio.drag||avaria())return;const p=fio.pos,k=BC.passo,s=f=>f&&BC.seta(gA,p[f[0]],p[f[1]],21);
-  if(k===0)todos(ALIM)?!st.disj&&BC.aro(gA,53,59,38):s(falta(ALIM));else if(k===1)s(falta(ENT));else if(k===2)s(falta(SAI));else if(k===3)s(falta([['F+','B2a'],['B2b','I1'],['RL','2L'],['Q1','S2a'],['S2b','RN']]));else if(k===4)s(falta(COM))}
-fio=new Fiacao(svg,{layer:$('gF'),onChange:()=>calc(),max:30,raio:25,fino:6,cor,caminho});
-const rn=fio.render.bind(fio);fio.render=()=>{rn();if(pronto)dica()};
+/* aros e setas da dica, por cima do 3D */
+let ua='';function dica(){if(!al)return;let h='';const P=id=>C3.tela(...fio.pos[id].alvo),aro=(p,q,c)=>h+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${q}" fill="none" stroke="#fff" stroke-width="7" opacity=".75"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${q}" fill="none" stroke="${c||'#FF6A00'}" stroke-width="4" class="${c?'':'aro'}"/>`,s=f=>{if(!f)return;const a=P(f[0]),b=P(f[1]),d=`M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${b.x.toFixed(1)} ${b.y.toFixed(1)}`;h+=`<path d="${d}" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".6"/><path d="${d}" stroke="#FF6A00" stroke-width="4.5" stroke-dasharray="2 10" stroke-linecap="round"/>`;aro(a,16);aro(b,16)},k=BC.passo;
+ if(fio.sel&&fio.pos[fio.sel])aro(P(fio.sel),15,'#0068C9');if(fio.drag&&fio.drag.alvo)aro(P(fio.drag.alvo),17,'#1E9E4A');
+ if(BC.dica&&!fio.drag&&!avaria()){if(k===0)todos(ALIM)?!st.disj&&aro(C3.tela(...C3.disj),30):s(falta(ALIM));else if(k===1)s(falta(ENT));else if(k===2)s(falta(SAI));else if(k===3)s(falta([['F+','B2a'],['B2b','I1'],['RL','2L'],['Q1','S2a'],['S2b','RN']]));else if(k===4)s(falta(COM))}
+ if(h!==ua){ua=h;al.innerHTML=h}}
+function parte(){const pal=document.getElementById('mm');
+ try{C3=ClpCena(pal,{cor,muda:()=>calc(),quadro:()=>dica(),toque:audio,encaixe:()=>tique(520,.2),solta:()=>tique(300,.15),
+  pode:(p,tq)=>!!(fio&&(fio.perto(p,tq)||C3.noQue(p)||fio.sobre(p,tq)>=0)),
+  pega:(p,tq)=>{const t=fio.perto(p,tq),n=!t&&C3.noQue(p);if(n==='dj'){disj();return true}if(n){aperta(n,true);return{move(){},solta:()=>aperta(n,false)}}const q=fio.baixa(p,tq);dica();return q==='arrasta'?{move:x=>{fio.move(x);dica()},solta:()=>fio.solta()}:q==='fio'?true:null}})}catch(e){console.warn(e);location.replace('clp-simples.html');return}
+ fio=C3.fios;document.getElementById('car').remove();al=document.createElementNS('http://www.w3.org/2000/svg','svg');al.setAttribute('aria-hidden','true');pal.appendChild(al);
 BC.monta({nome:'CLP',passos:PASSOS,muda:()=>{if(!pronto){pronto=true}calc()},som:m=>mudo=m,
   livre:()=>carrega({b1:1,b2:1,s1:1,s2:1},[]),livreFala:'Bancada livre! Comece pela energia: rede no CLP e na fonte. O <b>Diagnóstico</b> aponta o que falta.',
   livreBotoes:()=>[bArr()].concat(avaria()?[]:[bB1,bB2],[[st.disj?'Desligar disjuntor':'Ligar disjuntor',disj,{p:1,off:st.desarmou}],['Diagnóstico',diag,{p:1}]]),
@@ -133,8 +97,9 @@ BC.monta({nome:'CLP',passos:PASSOS,muda:()=>{if(!pronto){pronto=true}calc()},som
   fim:{fala:'Boa, {n}! Você ligou o CLP e ainda atendeu um chamado.',titulo:'O que levar daqui',
    itens:['<b>Entrada</b> é o que o CLP sente: botão e sensor. Aqui, 24 V.','<b>Saída</b> é o que o CLP comanda: lâmpada, contatora, válvula.','<b>1M</b> é a volta das entradas. <b>1L e 2L</b> alimentam as saídas.','<b>NA</b> deixa passar quando aperta. <b>NF</b> corta quando aperta, por isso é usado na parada.','<b>Para achar defeito,</b> siga as luzes: RUN, depois entrada, depois saída.'],
    cert:{titulo:'Laboratório de CLP',texto:'energizou um CLP, ligou botão e lâmpada, testou o contato NF e encontrou um fio solto no simulador.'},
-   prox:{nome:'Ladder',url:'laboratorios/ladder.html'}}});
+   prox:{nome:'Ladder',url:'laboratorios/ladder.html'}}})}
 function diag(){const n={ok:'✓',aviso:'•',erro:'✕',perigo:'✕',dica:'•'};MTA.ajuda('Diagnóstico','<ul class="mta-placa" style="list-style:none;padding:0;display:grid;gap:8px">'+CL.diagnosticar(fio.wires,st,res).map(x=>'<li><b>'+n[x.nivel]+'</b> '+x.texto.replace(/ ?(Corrija a ligação e )?[Uu]se "Reiniciar bancada"\.?/,' Corrija e toque em Consertar.')+'</li>').join('')+'</ul>')}
+Promise.race([Promise.all([document.fonts.load('700 40px Chakra'),document.fonts.load('700 40px Barlow')]),new Promise(k=>setTimeout(k,2500))]).catch(()=>{}).then(()=>requestAnimationFrame(parte));
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f125d56c27d24f99a3ac41567d6e7537"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
