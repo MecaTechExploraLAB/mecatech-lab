@@ -9,7 +9,7 @@
   var TL = 1, TN = 2, TP = 4, TM = 8;     /* marcas de tensão: fase, neutro, +24 V, 0 V */
   var LAMPADAS = [{ id: 'SL1', a: 'S1a', b: 'S1b', q: 'Q0', c: '1L', tipo: 'DC', nome: 'SL1 (24 Vcc)' }, { id: 'SL2', a: 'S2a', b: 'S2b', q: 'Q1', c: '2L', tipo: 'AC', nome: 'SL2 (220 V)' }];
   var ENT = [{ n: 'I0', nome: 'I0.0' }, { n: 'I1', nome: 'I0.1' }];
-  function novoEstado() { return { disj: false, b1: false, b2: false, desarmou: false, misturou: false, fonteProt: false, clpDanificado: false, l1Queimada: false, q: [false, false] }; }
+  function novoEstado() { return { disj: false, b1: false, b2: false, desarmou: false, misturou: false, fonteProt: false, clpDanificado: false, alim220: false, l1Queimada: false, q: [false, false] }; }
 
   function construir(fios, o) {
     var par = {}; NOS.forEach(function (n) { par[n] = n; });
@@ -35,11 +35,12 @@
       if (rede && qualquer(c, function (t) { return (t & TL) && (t & TN); })) { st.desarmou = true; continue; }
       if (rede && qualquer(c, function (t) { return (t & (TL | TN)) && (t & (TP | TM)); })) { st.desarmou = true; st.misturou = true; continue; }
       if (c.fonteOn && qualquer(c, function (t) { return (t & TP) && (t & TM); })) { st.fonteProt = true; continue; }
+      if (!st.clpDanificado && ['PL', 'PN'].some(function (n) { return c.tg(n) & (TL | TN); })) { st.clpDanificado = st.alim220 = true; continue; }
       if (!st.clpDanificado && ['I0', 'I1', '1M'].some(function (n) { return c.tg(n) & (TL | TN); })) { st.clpDanificado = true; continue; }
       var pl = c.tg('PL'), pn = c.tg('PN');
-      var energ = !!(((pl & TL) && (pn & TN)) || ((pl & TN) && (pn & TL)));
+      var energ = !!((pl & TP) && (pn & TM));   /* CLP de 24 Vcc: L+ no +24 V e M no 0 V */
       var run = energ && !st.clpDanificado;
-      var m1 = c.tg('1M'), ent = ENT.map(function (e) { return !!(run && (c.tg(e.n) & TP) && (m1 & TM)); });
+      var m1 = c.tg('1M'), ent = ENT.map(function (e) { var t = c.tg(e.n); return !!(run && (((t & TP) && (m1 & TM)) || ((t & TM) && (m1 & TP)))); });   /* entrada 24 Vcc aceita os dois sentidos: comum no 0 V ou comum no +24 */
       var mudou = ent[0] !== st.q[0] || ent[1] !== st.q[1];
       st.q = ent.slice();                     /* programa fixo: Q = I */
       if (mudou) continue;
@@ -51,7 +52,7 @@
       if (l[0].ac) st.l1Queimada = true;
       res = {
         rede: { ligada: rede, desarmou: st.desarmou, misturou: st.misturou }, fonte: { ligada: c.fonteOn, prot: st.fonteProt },
-        clp: { energizado: energ, run: run, danificado: st.clpDanificado, dcNaAlim: !!((pl | pn) & (TP | TM)) && !energ },
+        clp: { energizado: energ, run: run, danificado: st.clpDanificado, invertido: !!((pl & TM) && (pn & TP)) },
         entradas: ent, saidas: st.q.slice(),
         lamp: [{ acesa: l[0].dc && !st.l1Queimada, queimada: st.l1Queimada }, { acesa: l[1].ac, queimada: false, fraca: l[1].dc }]
       };
@@ -74,36 +75,40 @@
     else add('erro', 'Fonte 24 Vcc sem alimentação: ligue a fase (RL) a um borne de entrada e o neutro (RN) ao outro.');
     if (st.fonteProt) add('perigo', 'A proteção da fonte atuou: +24 V e 0 V ficaram em curto. Use "Reiniciar bancada".');
     var pl = c.tg('PL'), pn = c.tg('PN');
-    if (((pl & TL) && (pn & TN))) add('ok', 'CLP alimentado: fase em L1 e neutro em N.');
-    else if ((pl & TN) && (pn & TL)) add('aviso', 'Fase e neutro estão invertidos nos bornes do CLP. Funciona, mas o correto é fase em L1 e neutro em N.');
-    else if ((pl | pn) & (TP | TM)) add('erro', 'O CLP é alimentado com 220 Vca. Você ligou 24 Vcc no borne de alimentação, e ele não liga.');
-    else add('erro', 'CLP sem alimentação: ligue a fase (RL) ao borne L1 e o neutro (RN) ao borne N.');
-    if (st.clpDanificado) add('perigo', 'O CLP foi danificado: 220 V entrou em uma entrada de 24 Vcc. Use "Reiniciar bancada".');
+    if ((pl & TP) && (pn & TM)) add('ok', 'CLP alimentado em 24 Vcc: +24 V no L+ e 0 V no M.');
+    else if ((pl & TM) && (pn & TP)) add('erro', 'A alimentação do CLP está invertida. Em corrente contínua a polaridade importa: +24 V no L+ e 0 V no M.');
+    else if ((pl | pn) & (TL | TN)) add('perigo', 'Este CLP é de 24 Vcc. A rede de 220 V direto na alimentação queima ele.');
+    else add('erro', 'CLP sem alimentação: ligue o +24 V da fonte no L+ e o 0 V no M.');
+    if (st.clpDanificado) add('perigo', (st.alim220 ? 'O CLP queimou: recebeu 220 V na alimentação, e ele é de 24 Vcc.' : 'O CLP foi danificado: 220 V entrou em uma entrada de 24 Vcc.') + ' Use "Reiniciar bancada".');
     var usouEnt = ENT.some(function (e) { return usa(e.n); }) || usa('1M');
     if (usouEnt) {
       if (c.tg('1M') & TM) add('ok', 'Comum das entradas (1M) ligado ao 0 V da fonte.');
+      else if (c.tg('1M') & TP) add('ok', 'Comum das entradas (1M) ligado ao +24 V: também funciona. Neste caso o botão tem que levar o 0 V até a entrada.');
       else add('erro', 'Ligue 1M ao 0 V (F0) da fonte: é o retorno das entradas.');
     }
     ENT.forEach(function (e) {
       if (!usa(e.n)) return; var t = c.tg(e.n);
       if (t & (TL | TN)) add('perigo', 'Entrada ' + e.nome + ' ligada à rede de 220 V! As entradas do CLP são de 24 Vcc e podem queimar.');
+      else if ((t & (TP | TM)) && (c.tg('1M') & t)) add('erro', 'Entrada ' + e.nome + ' e 1M estão no mesmo lado da fonte: não passa corrente. Um vai no +24 V e o outro no 0 V.');
       else if (t & TP) add('ok', 'Entrada ' + e.nome + ' recebe +24 V pelo contato do botão.');
+      else if ((t & TM) && (c.tg('1M') & TP)) add('ok', 'Entrada ' + e.nome + ' recebe 0 V pelo contato do botão, com o 1M no +24 V.');
       else add('erro', 'Entrada ' + e.nome + ' sem caminho até +24 V: ligue F+ (+24 V) até o contato do botão e dele até ' + e.nome + '.');
     });
     LAMPADAS.forEach(function (lp) {
       if (!usa(lp.q) && !usa(lp.c)) return; var nq = lp.q === 'Q0' ? 'Q0.0' : 'Q0.1', t = c.tg(lp.q);
-      if (!(t & (TL | TP))) { add('erro', 'O comum de saída ' + lp.c.replace('1L', '1L').replace('2L', '2L') + ' está sem tensão: ligue-o a +24 V (F+) para carga de 24 Vcc, ou à fase (RL) para carga de 220 V.'); return; }
-      var dom = (t & TL) ? 'AC' : 'DC', rf = c.f(lp.q), alvo = null;
+      if (!(t & (TL | TP | TN | TM))) { add('erro', 'O comum de saída ' + lp.c.replace('1L', '1L').replace('2L', '2L') + ' está sem tensão: ligue-o a +24 V (F+) para carga de 24 Vcc, ou à fase (RL) para carga de 220 V.'); return; }
+      if (t & TN) add('aviso', 'A saída ' + nq + ' está cortando o neutro. A carga funciona, mas fica com fase mesmo desligada. O correto é o relé cortar a fase.');
+      var dom = (t & (TL | TN)) ? 'AC' : 'DC', neg = !!(t & (TN | TM)), rf = c.f(lp.q), alvo = null;
       LAMPADAS.forEach(function (l2) { if (c.f(l2.a) === rf) alvo = { l: l2, outro: l2.b }; else if (c.f(l2.b) === rf) alvo = { l: l2, outro: l2.a }; });
       if (!alvo) { add('aviso', 'Saída ' + nq + ' sem carga: ligue um sinaleiro entre ' + nq + ' e o retorno.'); return; }
-      var ret = c.tg(alvo.outro), retOk = dom === 'AC' ? (ret & TN) : (ret & TM);
-      if (!retOk) { add('erro', alvo.l.id + ' sem retorno: ligue o outro terminal ao ' + (dom === 'AC' ? 'neutro (RN)' : '0 V (F0)') + '.'); return; }
+      var ret = c.tg(alvo.outro), retOk = dom === 'AC' ? (ret & (neg ? TL : TN)) : (ret & (neg ? TP : TM));
+      if (!retOk) { add('erro', alvo.l.id + ' sem retorno: ligue o outro terminal ao ' + (dom === 'AC' ? (neg ? 'L da rede (RL)' : 'neutro (RN)') : (neg ? '+24 V (F+)' : '0 V (F0)')) + '.'); return; }
       if (dom === 'AC' && alvo.l.tipo === 'DC') add('perigo', alvo.l.id + ' é de 24 Vcc e receberia 220 V: ele queimaria! Use +24 V no comum e 0 V no retorno.');
       else if (dom === 'DC' && alvo.l.tipo === 'AC') add('aviso', alvo.l.id + ' é de 220 V e receberia só 24 Vcc: não acenderia. Use a fase no comum e o neutro no retorno.');
       else add('ok', nq + ' aciona ' + alvo.l.id + ' com a tensão correta.');
     });
     if (st.l1Queimada) add('perigo', 'O sinaleiro SL1 queimou: recebeu 220 V, mas é de 24 Vcc. Use "Reiniciar bancada".');
-    if (!(fios && fios.length)) add('dica', 'Comece pela alimentação: ligue a rede 220 V (RL e RN) ao CLP e à fonte 24 Vcc.');
+    if (!(fios && fios.length)) add('dica', 'Comece pela alimentação: rede de 220 V na fonte, e a saída de 24 V da fonte no CLP.');
     return rows;
   }
   return { NOS: NOS, LAMPADAS: LAMPADAS, novoEstado: novoEstado, avaliar: avaliar, diagnosticar: diagnosticar };
