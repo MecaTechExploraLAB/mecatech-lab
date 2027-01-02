@@ -70,5 +70,6 @@ body.bc.fixo{overflow-x:clip}.fixo .bc-palco{position:sticky;top:0;z-index:5}.fi
 .bc-corpo:not(:has(.lad))>.bc-palco>svg{height:calc(100svh - 100px);min-height:400px;max-height:none}
 .bc-corpo:not(:has(.lad)) .bc-fala{border:2px solid var(--n);border-radius:14px;min-height:132px}.bc-corpo:not(:has(.lad)) .bc-fala p{font-size:18px;padding:12px 0}
 .bc-corpo:not(:has(.lad)) .bc-act{padding:14px 0 6px;min-height:0}.bc-corpo:not(:has(.lad)) .bc-act .bt{max-width:none}.bc-corpo:not(:has(.lad)) .bc-act .bt:not(.p):not(.mini):not(.tri){flex-basis:100%}
+.bc-corpo:not(:has(.lad)) .bc-act:has(>.bt:nth-child(5)) .bt:not(.p):not(.mini):not(.tri):not(.larga){flex-basis:130px}
 .bc-corpo:not(:has(.lad)) .bc-li{padding:8px 0}.bc-corpo:not(:has(.lad)) .bc-li .bt{width:100%}.bc-corpo:not(:has(.lad)) .bc-fim{margin:6px 0}
 .bc-corpo .pecas{grid-template-columns:1fr;border:0;padding:12px 0;gap:8px}.bc-corpo .pecas a{min-height:0;padding:7px 12px 7px 8px}.bc-corpo .pecas svg{width:44px;height:44px}}
