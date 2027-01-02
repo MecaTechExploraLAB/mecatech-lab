@@ -86,7 +86,7 @@ function codigo(v) { var s = String(v || '').toLowerCase(); return /^[a-z0-9]{6,
 
 /* doGet: sem parâmetros só confirma que está no ar; ?acao=contagem devolve o total de entradas (guardado 5 min em cache) */
 function doGet(e) {
-  if (e && e.parameter && e.parameter.acao === 'certificado') return resp(conferir(e.parameter.c));
+  if (e && e.parameter && e.parameter.acao === 'certificado') return resp(conferir(e.parameter.cod));
   if (e && e.parameter && e.parameter.acao === 'ranking') return resp({ ok: true, lista: ranking() });
   if (e && e.parameter && e.parameter.acao === 'contagem') {
     var cache = CacheService.getScriptCache(), t = cache.get('total');
